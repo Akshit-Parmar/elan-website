@@ -57,6 +57,7 @@ Deno.serve(async req=>{
    const submissionId=b.submission_id?uuid(b.submission_id):crypto.randomUUID();
    const inserted=await db.from('elan_enquiries').insert({id:submissionId,kind,full_name:name,email:em,details}).select('id').single();
    if(inserted.error?.code==='23505'){const existing=checked(await db.from('elan_enquiries').select('id,email,kind').eq('id',submissionId).maybeSingle());if(!existing||existing.email!==em||existing.kind!==kind)throw new ApiError('Submission could not be confirmed.',409);return respond({id:existing.id,email_status:'pending'});}
+   if(inserted.error?.message?.startsWith('RECRUITMENT_DEPARTMENT:'))throw new ApiError(inserted.error.message.replace('RECRUITMENT_DEPARTMENT:','').trim(),409);
    const row=checked(inserted);let email_status='unavailable';try{email_status=await sendAcknowledgement(db,row.id,env,fetch,undefined,mailAuth());}catch{}return respond({...row,email_status});
   }
   const jwt=(req.headers.get('Authorization')||'').replace(/^Bearer /i,'');if(!jwt)throw new ApiError('Please sign in.',401);

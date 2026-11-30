@@ -3,7 +3,7 @@ import {inviteCallback,acceptInviteSession,authDestination,bindAuthForm,followVe
 import {receiptHTML} from './application-content.js';
 import {setupApplication} from './oc-application.js';
 function newId(){if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);}
-import {createClient} from './vendor/supabase.js';
+import {createClient} from './protected-client.js';
 const config=await fetch('/assets/public-config.json').then(r=>r.json());
 const invite=inviteCallback(document.querySelector('[data-app]')?.dataset.app,location.hash);
 if(invite)history.replaceState(history.state,'',location.pathname+location.search);

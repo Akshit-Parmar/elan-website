@@ -1,4 +1,4 @@
-import {createClient} from './vendor/supabase.js';
+import {createClient} from './protected-client.js';
 import {getPortal,portals} from './portal-access.js';
 const form=document.querySelector('#sign-in'),note=document.querySelector('#signin-status'),open=document.querySelector('#open-workspace'),out=document.querySelector('#home-signout'),account=document.querySelector('#account-note');
 let sb;

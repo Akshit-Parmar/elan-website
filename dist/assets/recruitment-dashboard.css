@@ -28,3 +28,5 @@
 @media(max-width:700px){.interview-agenda article{grid-template-columns:1fr;gap:12px}.agenda-actions{grid-template-columns:1fr 1fr}.interview-desk header{padding:20px}.review-shortcuts{position:static}.review-shortcuts button{flex:1 1 100px}}
 
 .recruitment-live{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;flex-wrap:wrap}.recruitment-live p{margin:0;max-width:65ch;font-size:.9rem}.recruitment-live button{min-height:44px;padding:10px 18px}[data-new-review]:not(:empty){padding:16px;background:#f0e4d5;border-left:3px solid #a66b43}
+
+.department-availability{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 0;border-bottom:1px solid #c9c0b2;min-width:0}.department-availability p{margin:.35rem 0}.department-availability button{flex-shrink:0}.department-availability strong{overflow-wrap:anywhere}@media(max-width:600px){.department-availability{align-items:stretch;flex-direction:column}.department-availability button{width:100%;white-space:normal}}
