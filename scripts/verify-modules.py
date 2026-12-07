@@ -2,7 +2,7 @@ from pathlib import Path
 import re
 root=Path(__file__).resolve().parents[1]/'dist'
 missing=[]
-for p in (root/'assets').glob('*.js'):
+for p in list((root/'assets').glob('*.js'))+list((root/'assets').glob('*.mjs')):
  for ref in re.findall(r'(?:from\s*|import\s*\(\s*)[\'\"]([^\'\"]+)[\'\"]',p.read_text()):
   if ref.startswith(('./','../','/assets/')):
    target=root/ref.lstrip('/') if ref.startswith('/') else p.parent/ref

@@ -1,3 +1,4 @@
+import {departmentGuide} from './department-guide.js';
 import {applicationDepartments} from './recruitment-departments.js';
 export const questions={
  'HR (Human Resource)':'A team member has missed two meetings and their department head is frustrated. How would you understand the situation, agree next steps and handle their information responsibly?',
@@ -37,3 +38,5 @@ export function setupApplication(form){
  form.addEventListener('reset',()=>{form.querySelectorAll('fieldset,.oc-form-actions').forEach(x=>x.hidden=true);form.dataset.completed='true';form.querySelectorAll('.oc-form-top,.oc-progress-track,.oc-required-note').forEach(x=>x.hidden=true);});
  conditional();show(0);applicationDepartments(form);
 }
+
+if(typeof document!=='undefined'&&document.querySelector('[data-department-guide-note]'))departmentGuide();

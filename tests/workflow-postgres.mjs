@@ -144,4 +144,35 @@ await db.exec(`update elan_oc_recruitment set notes='Manual review',version=vers
 assert.equal((await receive({...event,updated:'2030-01-05T00:00:00Z'})).status,'attention');
 await db.exec(fs.readFileSync(base+'scripts/member-welcome-meeting.sql','utf8'));
 console.log('PASS: Calendar auth, null credentials, exact matching, unrelated events, replay, no-op, duplicate booking, cancellation and manual edit protection');
+// Actor privacy applies to storage, claim output, digests and leadership health views.
+await db.exec(`reset role;update auth.users set email='parmarakshit90@gmail.com' where id='${admin}';`);
+await db.exec(fs.readFileSync(base+'scripts/admin-only-change-attribution.sql','utf8'));
+assert.equal((await db.query("select count(*)::int n from elan_private.work_mail where recipient<>$1 and title like '%Changed by:%'",[admin])).rows[0].n,0);
+await db.exec(`set app.uid='${assistant}';update elan_oc_recruitment set stage='shortlisted',applicant_message='' where enquiry_id='${ids[9]}';`);
+const privacyRows=(await db.query("select recipient,title from elan_private.work_mail where ref_id=$1 and title like '%Shortlisted%'",[ids[9]])).rows;
+assert(privacyRows.some(r=>r.recipient===admin&&r.title.includes('Changed by: Review Tester')));
+assert(privacyRows.filter(r=>r.recipient!==admin).every(r=>!r.title.includes('Changed by:')));
+await db.exec(`insert into elan_staff values('${ids[1]}','admin');insert into auth.users values('${ids[1]}','other-admin@example.invalid',now(),null);`);
+assert.equal((await db.query('select elan_private.can_view_change_actor($1) allowed',[ids[1]])).rows[0].allowed,false);
+await db.exec(`update elan_private.work_mail set title='Status updated · Changed by: Secret Person',status='failed',available_at=now(),attempts=0;set app.uid='${assistant}';set role authenticated;`);
+const desk=(await db.query('select elan_work_desk() d')).rows[0].d;
+assert(!JSON.stringify(desk).includes('Secret Person'));
+await assert.rejects(db.query('select * from elan_private.audit_identity_owner'),/permission denied/);
+await db.exec('reset role');
+const {workMailContent}=await import('../supabase/functions/elan-api/work-mail.mjs');let checkedOwner=false,checkedOther=false;
+for(let n=0;n<10;n++){const batch=(await db.query('select elan_claim_work_mail() b')).rows[0].b;if(!batch.length)break;for(const r of batch){const content=JSON.stringify(workMailContent(r));if(r.recipient===admin){assert.equal(r.actor_details,true);checkedOwner=true;}else{assert.equal(r.actor_details,false);assert(!content.includes('Secret Person'));checkedOther=true;}await db.query("select elan_finish_work_mail($1,'sent')",[r.events.map(e=>e.id)]);}}
+assert(checkedOwner&&checkedOther);
+await db.exec(fs.readFileSync(base+'scripts/recruitment-mail-recipient-isolation.sql','utf8'));
+await db.exec(`update elan_oc_access set department='HR (Human Resource)' where user_id='${member}';`);
+for(const recipient of [director,assistant,member,ids[1]])for(const topic of ['application','interview'])assert.equal((await db.query('select elan_private.work_mail_allowed($1,$2,$3) ok',[recipient,topic,ids[9]])).rows[0].ok,false);
+await db.query("select elan_private.queue_work_mail('routing-regression','application',$1,'Applicant updated',true)",[ids[9]]);
+assert.deepEqual((await db.query("select recipient from elan_private.work_mail where event_key='routing-regression'")).rows.map(r=>r.recipient),[admin]);
+await db.exec(`insert into elan_private.work_mail(recipient,event_key,topic,ref_id,title,status) values('${member}','old-queued','application','${ids[9]}','Another applicant','pending'),('${assistant}','old-retry','application','${ids[9]}','Another applicant','failed'),('${director}','in-flight','application','${ids[9]}','Another applicant','sending');`);
+assert.equal((await db.query("select elan_work_mail_current(array(select id from elan_private.work_mail where event_key='in-flight')) ok")).rows[0].ok,false);
+const routingBatch=(await db.query('select elan_claim_work_mail() b')).rows[0].b;
+assert(routingBatch.every(r=>r.recipient===admin||r.events.every(e=>!['Another applicant','Applicant updated'].includes(e.title))));
+assert.equal((await db.query("select count(*)::int n from elan_private.work_mail where event_key in ('old-queued','old-retry') and status='cancelled'")).rows[0].n,2);
+console.log('PASS: recruitment emails only to owner; HR, member, director, assistant and second admin denied; old queued and retry messages cancelled; in-flight recheck denied');
+await db.exec(`delete from elan_staff where user_id='${admin}'`);assert.equal((await db.query('select elan_private.can_view_change_actor($1) allowed',[admin])).rows[0].allowed,false);
+console.log('PASS: Akshit-only attribution; other admin/leader/member denial; stored cleanup; new events; claim-time redaction; rendered email and digest privacy; leadership health privacy; revoked owner denied');
 await db.close();

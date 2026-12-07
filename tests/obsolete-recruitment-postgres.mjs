@@ -1,0 +1,12 @@
+import {PGlite} from '@electric-sql/pglite';import fs from 'node:fs';import assert from 'node:assert/strict';
+const db=new PGlite();await db.exec(`create role anon;create role authenticated;create schema elan_private;create table elan_oc_recruitment(enquiry_id int primary key,stage text);create table elan_application_mail(enquiry_id int,status text,kind text,error_code text);create table elan_private.calendar_bookings(enquiry_id int,status text,note text,updated_at timestamptz);insert into elan_oc_recruitment values(1,'selected'),(2,'interview');insert into elan_application_mail values(1,'uncertain','interview_invitation','delivery_unknown'),(2,'uncertain','interview_invitation','delivery_unknown'),(1,'sent','selected',null);insert into elan_private.calendar_bookings values(1,'attention','Manual edit',now()),(2,'attention','Duplicate',now()),(1,'synced',null,now());`);
+await db.exec(fs.readFileSync('scripts/retire-obsolete-recruitment-alerts.sql','utf8'));
+assert.equal((await db.query("select status from elan_application_mail where enquiry_id=1 and kind='interview_invitation'")).rows[0].status,'cancelled');
+assert.equal((await db.query("select status from elan_application_mail where enquiry_id=2")).rows[0].status,'uncertain');
+assert.equal((await db.query("select count(*)::int as n from elan_private.calendar_bookings where status='synced'")).rows[0].n,1);
+await db.exec("update elan_oc_recruitment set stage='shortlisted' where enquiry_id=2");
+assert.equal((await db.query("select count(*)::int as n from elan_private.calendar_bookings where status='attention'")).rows[0].n,0);
+assert.match((await db.query("select note from elan_private.calendar_bookings where enquiry_id=2")).rows[0].note,/Duplicate/);
+assert.equal((await db.query("select has_function_privilege('authenticated','elan_private.retire_obsolete_recruitment_alerts()','execute') as allowed")).rows[0].allowed,false);
+assert.equal((await db.query("select count(*)::int as n from elan_application_mail where status='sent'")).rows[0].n,1);
+await db.close();console.log('PASS: obsolete alerts retired, history and current bookings preserved; active interview alerts untouched; trigger not client callable.');

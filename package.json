@@ -8,11 +8,13 @@
     "mobile:bundle": "npm run build && node scripts/build-mobile.mjs",
     "mobile:sync": "npm run mobile:bundle && cap sync",
     "mobile:android": "cap open android",
-    "mobile:ios": "cap open ios"
+    "mobile:ios": "cap open ios",
+    "check:browser": "playwright test"
   },
   "devDependencies": {
     "@capacitor/cli": "8.6.2",
     "@electric-sql/pglite": "0.5.16",
+    "@playwright/test": "1.58.2",
     "esbuild": "0.28.2",
     "jsdom": "26.1.0"
   },

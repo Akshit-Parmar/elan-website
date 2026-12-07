@@ -17,3 +17,9 @@ for(const role of Object.keys(portals)){
  assert.equal(dom.window.document.querySelector('#open-workspace').hidden,true);assert.equal(dom.window.document.querySelector('#home-signout').hidden,false);assert.match(dom.window.document.querySelector('#signin-status').textContent,/Could not verify/);dom.window.close();
 }
 console.log('PASS: app home routes all four roles using server result; failed role verification does not grant access and permits signout.');
+{
+ const dom=new JSDOM(html,{url:'https://elansummit.com/app.html'});let request;
+ const sb={auth:{getSession:async()=>({data:{session:null}}),resetPasswordForEmail:async(...args)=>{request=args;return {};}}};
+ await new AsyncFunction('document','window','location','fetch','createClient','getPortal','portals',code)(dom.window.document,dom.window,{origin:'https://elansummit.com'},async()=>({ok:true,json:async()=>({})}),()=>sb,async()=>null,portals);
+ const doc=dom.window.document;doc.querySelector('#sign-in').elements.email.value='test@example.test';doc.querySelector('#show-reset').click();const recovery=doc.querySelector('#password-help');assert.equal(recovery.hidden,false);assert.equal(recovery.elements.email.value,'test@example.test');await recovery.onsubmit({preventDefault(){}});assert.equal(request[0],'test@example.test');assert.equal(request[1].redirectTo,'https://elansummit.com/portal/set-password.html?next=app');assert.match(doc.querySelector('#reset-status').textContent,/If this address has an account/);doc.querySelector('#back-signin').click();assert.equal(recovery.hidden,true);dom.window.close();
+}

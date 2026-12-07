@@ -1,6 +1,6 @@
 // Cache only a generic offline page. Never store accounts, API replies, receipts,
 // applications, uploads, tokens or authenticated HTML in Cache Storage.
-const CACHE='elan-offline-1e34f9ca4ca2e6f0';
+const CACHE='elan-offline-6518aa593ca1d08f';
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.add('/offline.html'))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('elan-offline-')&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
 self.addEventListener('fetch',event=>{

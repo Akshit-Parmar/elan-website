@@ -46,5 +46,14 @@ console.log('PASS: under review with stale publish flag and no interview details
 assert.equal((await db.query("select has_function_privilege('anon','public.elan_claim_application_mail(uuid)','execute') ok")).rows[0].ok,false);
 assert.equal((await db.query("select has_function_privilege('authenticated','public.elan_claim_application_mail(uuid)','execute') ok")).rows[0].ok,false);
 assert.equal((await db.query("select has_table_privilege('anon','public.elan_application_mail','select') ok")).rows[0].ok,false);
+const routingMail=(await db.query('select * from elan_claim_application_mail()')).rows[0];
+assert(routingMail);
+assert.equal((await db.query('select elan_application_mail_current($1) ok',[routingMail.id])).rows[0].ok,true);
+for(const [field,value] of [['email','wrong@example.invalid'],['name','Other Applicant'],['id','00000000-0000-4000-8000-999999999999']]){
+ await db.query('update elan_application_mail set payload=jsonb_set(payload,array[$2],to_jsonb($3::text)) where id=$1',[routingMail.id,field,value]);
+ assert.equal((await db.query('select elan_application_mail_current($1) ok',[routingMail.id])).rows[0].ok,false);
+ await db.query('update elan_application_mail set payload=$2 where id=$1',[routingMail.id,JSON.stringify(routingMail.payload)]);
+}
+console.log('PASS: pre-send check rejects mismatched applicant email, name and application reference');
 await db.exec("delete from elan_oc_recruitment;delete from elan_enquiries");assert.equal((await db.query('select count(*)::int n from elan_application_mail')).rows[0].n,0);
 console.log('PASS: actual PostgreSQL triggers, final review snapshot, privacy, no duplicate claim, private-only edits, reschedule supersession, waitlist, uncertainty, role grants, deletion cascade');await db.close();

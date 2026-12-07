@@ -2,8 +2,9 @@ import {branded,site} from './mail-brand.mjs';
 import {emailConfigured} from './acknowledgement.mjs';
 export function workMailContent(row){
  if(!['/admin','/organisers'].includes(row.portal)||!row.events?.length)throw Error('Invalid notification');
- return branded(row.events.length===1?'Élan · '+row.events[0].title:'Élan · '+row.events.length+' workspace updates',[
- 'Here is the latest from your Élan workspace.',...row.events.map(e=>e.title),
+ const events=row.events.map(e=>({...e,title:row.actor_details===true?e.title:String(e.title).split(' · Changed by:')[0]}));
+ return branded(events.length===1?'Élan · '+events[0].title:'Élan · '+events.length+' workspace updates',[
+ 'Here is the latest from your Élan workspace.',...events.map(e=>e.title),
  'Open your workspace for the current details and any action needed. Only updates relevant to your responsibilities are included.',
  'You can choose immediate updates or a daily summary in Today → Email preferences. Account, applicant and interview messages remain immediate.'
  ],'Open your workspace',site+row.portal);

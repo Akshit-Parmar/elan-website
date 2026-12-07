@@ -1,7 +1,7 @@
 // Only named destinations are accepted; never redirect to an arbitrary query URL.
 export function authDestination(search=''){
  const next=new URLSearchParams(search).get('next');
- return ({application:'/application-status.html',admin:'/admin.html',organisers:'/organisers'})[next]||'/portal/index.html';
+ return ({app:'/app.html',application:'/application-status.html',admin:'/admin.html',organisers:'/organisers'})[next]||'/portal/index.html';
 }
 export function followVerifiedSignIn(auth,navigate){
  let stopped=false,queued=false;
