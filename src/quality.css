@@ -48,3 +48,14 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.world-camera,.world-grain{animation:none!important;transition:none!important}}
 
 @media(max-width:600px){.ed-header .nav-next{white-space:normal;max-width:100px;text-align:center;line-height:1.25}.ed-header .header-actions{min-width:0}.ed-header .wordmark{flex-shrink:0}}
+
+/* Five-person Crisis Command cabinet: three cards, then two wider cards. */
+.crisis-briefing #roles .role-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.crisis-briefing #roles .role-card{grid-column:span 2;min-width:0;border-bottom:1px solid #e9d4c344}
+.crisis-briefing #roles .role-card:nth-child(n+4){grid-column:span 3}
+.crisis-briefing #roles .role-card:nth-child(3){border-right:0}
+.crisis-briefing #roles .role-card h3{font-size:clamp(27px,2.5vw,36px);overflow-wrap:break-word}
+@media(max-width:1000px){.crisis-briefing #roles .role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.crisis-briefing #roles .role-card,.crisis-briefing #roles .role-card:nth-child(n+4){grid-column:span 1}.crisis-briefing #roles .role-card:last-child{grid-column:1/-1}}
+@media(max-width:600px){.crisis-briefing #roles .role-grid{grid-template-columns:minmax(0,1fr)}.crisis-briefing #roles .role-card,.crisis-briefing #roles .role-card:nth-child(n+4){grid-column:1}}
+
+.cabinet-composition{grid-template-columns:1fr}.cabinet-composition ul{columns:2;column-gap:40px;max-width:900px}.cabinet-composition li{break-inside:avoid;margin-bottom:10px}@media(max-width:600px){.cabinet-composition ul{columns:1}}
