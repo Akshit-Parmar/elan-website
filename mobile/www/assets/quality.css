@@ -51,23 +51,38 @@
 
 .cabinet-composition{grid-template-columns:1fr}.cabinet-composition ul{columns:2;column-gap:40px;max-width:900px}.cabinet-composition li{break-inside:avoid;margin-bottom:10px}@media(max-width:600px){.cabinet-composition ul{columns:1}}
 
-/* Crisis Command cabinet: consistent editorial rows, independent of legacy cards. */
-.crisis-briefing .cabinet-section{background:#19283b;color:#f7f2e9;padding:88px 0;scroll-margin-top:100px}
-.crisis-briefing .cabinet-layout{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,2fr);gap:64px;align-items:start;max-width:1320px}
-.crisis-briefing .cabinet-intro .section-label{color:#deb997;font-size:12px;letter-spacing:.14em}
-.crisis-briefing .cabinet-intro h2{color:#fbf7f0;font-size:clamp(40px,4.1vw,60px);line-height:1.08;letter-spacing:-.025em;margin:24px 0}
-.crisis-briefing .cabinet-intro h2 em{color:#deb997;font-weight:400}
-.crisis-briefing .cabinet-intro>p{color:#d5dce3;font-size:17px;line-height:1.75;max-width:32ch;margin:0}
-.crisis-briefing .cabinet-summary{border-top:1px solid #ffffff30;margin-top:32px;padding-top:24px;display:grid;gap:9px}
-.crisis-briefing .cabinet-summary span:first-child{font-size:12px;letter-spacing:.12em;color:#deb997}
-.crisis-briefing .cabinet-summary strong{font-size:25px;font-weight:500;color:#fbf7f0}
-.crisis-briefing .cabinet-summary span:last-child{font-size:14px;color:#c4ced8}
-.crisis-briefing .cabinet-roster{background:#fbf7f0;border-top:3px solid #bb8059;color:#1b293b;padding:0 30px;min-width:0}
-.crisis-briefing .cabinet-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;padding:28px 0;border-bottom:1px solid #d9d1c5}
-.crisis-briefing .cabinet-entry:last-child{border-bottom:0}
-.crisis-briefing .cabinet-specialism{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#805033;display:block;margin-bottom:10px;font-weight:600}
-.crisis-briefing .cabinet-entry h3{font-size:clamp(23px,2vw,29px);line-height:1.16;letter-spacing:-.02em;margin:0;color:#1b293b;font-weight:400;overflow-wrap:break-word}
-.crisis-briefing .cabinet-entry-copy p{font-size:16px;line-height:1.6;margin:0;color:#253448}
-.crisis-briefing .cabinet-entry-copy p+p{margin-top:8px;color:#655f58;font-size:14px;line-height:1.65}
-@media(max-width:1000px){.crisis-briefing .cabinet-layout{grid-template-columns:1fr;gap:32px}.crisis-briefing .cabinet-intro>p{max-width:60ch}.crisis-briefing .cabinet-summary{display:none}.crisis-briefing .cabinet-section{padding:60px 0}}
-@media(max-width:600px){.crisis-briefing .cabinet-section{padding:44px 0}.crisis-briefing .cabinet-layout{gap:26px}.crisis-briefing .cabinet-roster{padding:0 22px}.crisis-briefing .cabinet-entry{grid-template-columns:1fr;gap:14px;padding:24px 0}.crisis-briefing .cabinet-entry h3{font-size:28px;max-width:24ch}.crisis-briefing .cabinet-intro h2{font-size:44px;margin:18px 0}.crisis-briefing .cabinet-entry-copy p+p{font-size:15px}}
+
+/* Cabinet explorer. Scoped to avoid legacy card typography and spacing. */
+.crisis-briefing .cc-cabinet{background:#f6f1e8;color:#19283b;padding:76px 0;scroll-margin-top:100px}
+.crisis-briefing .cc-cabinet>.container{max-width:1240px}
+.crisis-briefing .cc-heading{display:flex;justify-content:space-between;align-items:end;gap:32px;margin-bottom:36px}
+.crisis-briefing .cc-kicker{font-size:12px;letter-spacing:.16em;color:#87543b;font-weight:600}
+.crisis-briefing .cc-heading h2{font-size:clamp(40px,4.6vw,64px);line-height:1.02;letter-spacing:-.035em;margin:16px 0 0;color:#19283b}
+.crisis-briefing .cc-heading h2 em{color:#87543b;font-weight:400}
+.crisis-briefing .cc-heading>p{font-size:20px;line-height:1.5;margin:0 0 4px;max-width:340px;color:#19283b}
+.crisis-briefing .cc-heading>p span{display:block;font-size:14px;color:#68635c;margin-top:12px}
+.crisis-briefing .cc-workspace{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.35fr);background:#fffdf8;border:1px solid #d5cbbb;box-shadow:0 14px 40px #19283b0a}
+.crisis-briefing .cc-seats{background:#192b3b;padding:18px;display:flex;flex-direction:column;gap:6px}
+.crisis-briefing .cc-seat{position:relative;display:block;text-align:left;width:100%;border:1px solid transparent;border-bottom-color:#ffffff21;background:transparent;color:#f8f1e6;padding:20px 46px 20px 20px;cursor:pointer;border-radius:3px;white-space:normal;font:inherit}
+.crisis-briefing .cc-seat span{display:block;font-size:11px;line-height:1.4;text-transform:uppercase;letter-spacing:.12em;color:#ccad8c;margin-bottom:7px}
+.crisis-briefing .cc-seat strong{display:block;font-size:19px;line-height:1.28;font-weight:500;color:inherit}
+.crisis-briefing .cc-seat b{position:absolute;right:19px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:400}
+.crisis-briefing .cc-seat:hover{background:#ffffff0c}
+.crisis-briefing .cc-seat[aria-selected="true"]{background:#e8d5bb;color:#192b3b;border-color:#e8d5bb}
+.crisis-briefing .cc-seat[aria-selected="true"] span{color:#67462e}
+.crisis-briefing .cc-seat:focus-visible{outline:3px solid #ca8f53;outline-offset:2px}
+.crisis-briefing .cc-details{padding:44px 48px;min-width:0}
+.crisis-briefing .cc-role-detail[hidden]{display:none!important}
+.crisis-briefing .cc-detail-label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#87543b;line-height:1.6;display:block}
+.crisis-briefing .cc-role-detail h3{font-size:clamp(32px,3.1vw,45px);line-height:1.08;letter-spacing:-.025em;color:#192b3b;margin:18px 0}
+.crisis-briefing .cc-description{font-size:17px;line-height:1.7;color:#4d5660;margin:0;max-width:48ch}
+.crisis-briefing .cc-role-detail h4{font-family:inherit;font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:28px 0 14px;color:#192b3b}
+.crisis-briefing .cc-role-detail ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.crisis-briefing .cc-role-detail li{position:relative;padding-left:20px;font-size:15px;line-height:1.6;color:#344350;margin:0}
+.crisis-briefing .cc-role-detail li:before{content:"";position:absolute;width:6px;height:6px;background:#b67d53;left:0;top:9px}
+.crisis-briefing .cc-question{border-top:1px solid #ded4c5;padding-top:20px;margin-top:28px}
+.crisis-briefing .cc-question span{font-size:10px;letter-spacing:.13em;color:#87543b;font-weight:600}
+.crisis-briefing .cc-question p{font-size:17px;line-height:1.5;color:#192b3b;margin:9px 0 0}
+.crisis-briefing .cc-footnote{font-size:13px;color:#68635c;margin:18px 0 0;line-height:1.6}
+.crisis-briefing .cc-cabinet:not(.cc-ready) .cc-role-detail+.cc-role-detail{border-top:1px solid #ddd;margin-top:30px;padding-top:30px}
+@media(max-width:760px){.crisis-briefing .cc-cabinet{padding:48px 0}.crisis-briefing .cc-heading{display:block;margin-bottom:24px}.crisis-briefing .cc-heading>p{margin-top:22px;font-size:17px;max-width:none}.crisis-briefing .cc-heading>p br{display:none}.crisis-briefing .cc-workspace{grid-template-columns:1fr}.crisis-briefing .cc-seats{padding:12px;gap:4px}.crisis-briefing .cc-seat{padding:13px 42px 13px 14px}.crisis-briefing .cc-seat strong{font-size:16px}.crisis-briefing .cc-seat span{font-size:10px;margin-bottom:4px}.crisis-briefing .cc-details{padding:28px 24px}.crisis-briefing .cc-role-detail h3{font-size:35px}.crisis-briefing .cc-description{font-size:16px}}

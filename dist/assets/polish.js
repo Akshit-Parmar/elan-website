@@ -34,3 +34,14 @@
  const observer=new ResizeObserver(entries=>{for(const e of entries){const height=Math.ceil(e.target.getBoundingClientRect().height);if(e.target===header)document.documentElement.style.setProperty('--header-height',`${height}px`);else e.target.closest('.journey-act')?.style.setProperty('--frame-height',`${height}px`);}});
  if(header)observer.observe(header);frames.forEach(frame=>observer.observe(frame));
 })();
+
+// Progressive enhancement: all role descriptions remain readable without JavaScript.
+(()=>{
+ const root=document.querySelector('.cc-cabinet');if(!root)return;
+ const nav=root.querySelector('.cc-seats'), tabs=[...nav.querySelectorAll('.cc-seat')];
+ const panels=tabs.map(t=>document.getElementById(t.getAttribute('aria-controls')));
+ const select=(index,focus=false)=>{tabs.forEach((t,i)=>{t.setAttribute('aria-selected',String(i===index));t.tabIndex=i===index?0:-1;t.querySelector('b').textContent=i===index?'−':'+';panels[i].hidden=i!==index;});if(focus)tabs[index].focus();};
+ nav.setAttribute('role','tablist');nav.setAttribute('aria-orientation','vertical');
+ tabs.forEach((t,i)=>{t.setAttribute('role','tab');panels[i].setAttribute('role','tabpanel');panels[i].tabIndex=0;t.addEventListener('click',()=>select(i));t.addEventListener('keydown',e=>{let n;if(e.key==='ArrowDown')n=(i+1)%tabs.length;else if(e.key==='ArrowUp')n=(i+tabs.length-1)%tabs.length;else if(e.key==='Home')n=0;else if(e.key==='End')n=tabs.length-1;else return;e.preventDefault();select(n,true);});});
+ select(0);root.classList.add('cc-ready');
+})();

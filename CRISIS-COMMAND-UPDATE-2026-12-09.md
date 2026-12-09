@@ -1,9 +1,7 @@
-# Crisis Command update — 9 December 2026
+# Crisis Command cabinet explorer
 
-Replaced the uneven cabinet card grid with a navy introduction and five consistent cream role entries. Shortened descriptions and added a single-column phone layout. All five specified roles remain present.
+Replaced the cabinet table with an interactive five-role selector and a focused responsibility panel. Includes keyboard navigation, selected-state styling, responsive phone layout and readable content without JavaScript. Cent$ible promotion remains removed; its archive remains intact.
 
-Removed the Cent$ible promotion and archived prize block from Crisis Command. The Cent$ible archive page and archive navigation remain available.
+Verified in headless Chromium at 320, 390, 768 and 1440 pixels: all five role selections, keyboard switching, and no horizontal overflow in the cabinet section. Inspected desktop and phone screenshots. External requests were blocked during these local checks, so live CMS overrides were not tested. Static routes, local references, module imports and search checks passed. Mobile bundle rebuilt.
 
-Validation: static build, original routes, local links, module imports and search metadata checks passed. Confirmed five roles and no Cent$ible promotion in Crisis Command main content. Mobile assets rebuilt. Browser rendering was not verified because the installed Chromium executable is unavailable.
-
-Deploy this complete package through the existing GitHub workflow. No SQL changes are required.
+Deploy the full package through the existing GitHub workflow. No database migration required.
