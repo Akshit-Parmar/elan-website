@@ -2,7 +2,7 @@ import {getPortal,wrongPortal,watchWorkspace} from './portal-access.js';
 import {dueLabel,leadershipSummary} from './workspace-summary.js';
 import {submitReview,reviewView} from './leadership-review.js';
 import {finance,registry,toolNames,handoffDesk} from './department-tools.js';
-import {createClient} from './vendor/supabase.js';
+import {createClient} from './protected-client.js';
 import {esc} from './organiser-utils.js';
 const table='elan_oc_board';
 const read=async q=>{const r=await q;if(r.error)throw r.error;return r.data;};

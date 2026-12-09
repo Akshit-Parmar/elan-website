@@ -14,8 +14,11 @@ export function watchWorkspace(sb,session,host){
  let leaving=false;
  const refresh=()=>{if(leaving)return;leaving=true;host.replaceChildren();setTimeout(()=>location.reload(),0);};
  const {data:{subscription}}=sb.auth.onAuthStateChange((event,next)=>{
-  if(event==='SIGNED_OUT'||(next?.user?.id&&next.user.id!==session.user.id))refresh();
+  if((event==='INITIAL_SESSION'&&!next)||event==='SIGNED_OUT'||(next?.user?.id&&next.user.id!==session.user.id))refresh();
  });
- window.addEventListener('pageshow',e=>{if(e.persisted)refresh();});
+ const expired=()=>{if(leaving)return;leaving=true;host.innerHTML='<section class="app-card ops-paper" role="alert"><h2>Please sign in again</h2><p>Your session has ended. Sign in to continue in your assigned portal.</p><button type="button" data-login-again>Return to sign in</button></section>';host.querySelector('[data-login-again]').onclick=()=>location.reload();};
+ window.addEventListener('elan:session-required',expired);
+ document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||leaving)return;const {data,error}=await sb.auth.getSession();if(!error&&!data.session)expired();});
+ window.addEventListener('pageshow' ,e=>{if(e.persisted)refresh();});
  window.addEventListener('pagehide',()=>{subscription.unsubscribe();},{once:true});
 }
