@@ -112,3 +112,9 @@
 @media(hover:hover){.crisis-briefing .cc-seat:not([aria-selected="true"]):hover{background:#ffffff0b}}
 @media(max-width:760px){.crisis-briefing .cc-workspace{grid-template-columns:1fr;border-radius:8px}.crisis-briefing .cc-ready .cc-seats{display:none}.crisis-briefing .cc-ready .cc-mobile-picker{display:block;background:#192b3b;padding:20px}.crisis-briefing .cc-mobile-picker label{display:block;color:#dec09d;font-size:12px;margin-bottom:10px;letter-spacing:.03em}.crisis-briefing .cc-mobile-picker select{box-sizing:border-box;display:block;width:100%;min-width:0;max-width:100%;min-height:48px;font-size:16px;font-family:inherit;color:#fff8ed;background:#304454;border:1px solid #60717e;border-radius:4px;padding:10px 30px 10px 12px;text-overflow:ellipsis}.crisis-briefing .cc-mobile-picker select:focus-visible{outline:2px solid #d7ac7e;outline-offset:3px}.crisis-briefing .cc-details{padding:26px 22px}.crisis-briefing .cc-role-detail h3{font-size:34px}.crisis-briefing .cc-question{padding:15px}.crisis-briefing .cc-footnote{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.crisis-briefing .cc-seat{transition:none}}
+
+/* Keep long editorial headings inside narrow phones without hiding overflow. */
+@media(max-width:360px){
+ .elan-journal .about-cover h1{font-size:48px;letter-spacing:-2px;overflow-wrap:anywhere}
+ .motion-home #stage-title{font-size:44px;letter-spacing:-1.5px;overflow-wrap:anywhere}
+}

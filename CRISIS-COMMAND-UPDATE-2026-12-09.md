@@ -9,3 +9,7 @@ Deploy the full package through the existing GitHub workflow. No database migrat
 ## Visual refinement
 
 Replaced plus/minus controls with directional indicators, refined the selected role highlight and panel spacing, and added an inset decision prompt. Phones use a labeled native role selector to keep details near the control. Tested all five selections at 320, 390, 768 and 1440 pixels, including desktop keyboard navigation and horizontal overflow checks. Inspected desktop and phone renders.
+
+## Audit fixes
+
+Removed the duplicate three-role summary from Next Edition. The existing five-role summary and link to the cabinet explorer remain. Adjusted only the About cover heading and Home stage heading at widths up to 360px; the Home hero is unchanged. Verified both headings fit at 320px without clipping or hiding page overflow. Added About to the responsive browser regression suite and checks for the five-role Next Edition summary. No SQL changes required.
