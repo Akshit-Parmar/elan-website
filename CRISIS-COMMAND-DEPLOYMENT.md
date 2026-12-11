@@ -7,7 +7,7 @@ Updated 11 December 2026. The package contains the complete website (based on su
 - The `crisis_access` migration has ALREADY been applied to Élan’s Supabase project `aptaodflhiopzjibyyzn`. Do not apply the included initial migration again to that project.
 - The `elan-crisis-access` Edge Function is deployed and active. An anonymous request was verified to return HTTP 401.
 - Event access is CLOSED. There is no configured edition or game room yet. Existing registration, recruitment, email and calendar functions were not replaced.
-- The website and Cloudflare game Worker have NOT been published. Cloudflare authentication and the target website repository are still needed. Do not assume this ZIP has changed the live website.
+- The website integration is tracked in Akshit-Parmar/elan-website. Publishing the website preview does not deploy the game Worker. Cloudflare authentication and a provisioned D1 database are still required for full gameplay.
 
 ## Website deployment
 
