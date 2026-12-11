@@ -12,7 +12,7 @@
     {
       "binding": "DB",
       "database_name": "elan-crisis-command",
-      "database_id": "00000000-0000-4000-8000-000000000000",
+      "database_id": "7863dbc3-43d0-45b8-b2fd-637b024ccbfb",
       "migrations_dir": "drizzle"
     }
   ],

@@ -7,7 +7,7 @@ Updated 11 December 2026. The package contains the complete website (based on su
 - The `crisis_access` migration has ALREADY been applied to Élan’s Supabase project `aptaodflhiopzjibyyzn`. Do not apply the included initial migration again to that project.
 - The `elan-crisis-access` Edge Function is deployed and active. An anonymous request was verified to return HTTP 401.
 - Event access is CLOSED. There is no configured edition or game room yet. Existing registration, recruitment, email and calendar functions were not replaced.
-- The website integration is tracked in Akshit-Parmar/elan-website. Publishing the website preview does not deploy the game Worker. Cloudflare authentication and a provisioned D1 database are still required for full gameplay.
+- The website integration is tracked in Akshit-Parmar/elan-website. Publishing the website preview does not deploy the game Worker. The D1 database has been created in the Élan Cloudflare account. The game Worker and its database tables have NOT been deployed yet.
 
 ## Website deployment
 
@@ -19,13 +19,33 @@ The `crisis-integration/` directory contains the source preview and assets. Do N
 
 ## Deploy the protected game
 
-1. Sign in to the correct Cloudflare account with `npx wrangler login` from `game-server/`.
-2. Create the D1 database: `npx wrangler d1 create elan-crisis-command`. Replace the placeholder database_id in `wrangler.jsonc` with the returned ID.
-3. Install and check: `npm ci`, `npm test`, `npm run test:website`, `npm run build`.
-4. Apply the game database migrations: `npx wrangler d1 migrations apply DB --remote`.
-5. Deploy: `npm run deploy`. A predeploy guard rejects the placeholder ID, disabled website gate or unprotected static assets.
-6. Use the actual deployed HTTPS Worker address, or configure a custom domain such as command.elansummit.com. Keep WEBSITE_ORIGIN=https://elansummit.com and WEBSITE_GATE=enabled.
-7. Put that actual origin in the website's crisis-config.json, rebuild and publish the website. Do not publish the game dist as an unprotected static Pages site.
+The database already exists: `elan-crisis-command`, ID `7863dbc3-43d0-45b8-b2fd-637b024ccbfb`, in account `93f29f63f8dad17ffcd37aa59cf843fd`. Its ID is already in `game-server/wrangler.jsonc`. Do not create another database.
+
+Uploading this complete package to the existing repository deploys the website through its existing Cloudflare connection. It does not, by itself, create a second Worker.
+
+For a separate Cloudflare Worker connected to this repository, use:
+
+| Setting | Value |
+| --- | --- |
+| Worker name | `elan-crisis-command` |
+| Root directory | `game-server` |
+| Build command | `npm ci && npm run build` |
+| Deploy command | `npx wrangler d1 migrations apply DB --remote && npm run deploy` |
+| Node version | `22` or newer |
+
+The deployment identity must have permission to deploy Workers and apply D1 migrations in the Élan account. Do not change the existing website Worker's root directory or deployment command to these values.
+
+Alternatively, from `game-server/` on a computer with Node 22.13 or newer:
+
+```sh
+npm ci
+npx wrangler login
+npm run deploy:cloudflare
+```
+
+The included command validates configuration, builds the game, applies pending database migrations and deploys the Worker. It stops if any step fails. It requires authenticated Cloudflare access; no account token is included in this package.
+
+After successful deployment, copy the actual HTTPS Worker origin from Cloudflare into `crisis-integration/assets/crisis-config.json` as `gameOrigin`, then rebuild/push the website. That value is intentionally blank until the server is deployed and its address verified. Keep `WEBSITE_ORIGIN=https://elansummit.com` and `WEBSITE_GATE=enabled`. Do not publish the game `dist` as an unprotected static site.
 
 No private Supabase service key belongs in the game frontend. The Edge Function authenticates every request with Supabase getUser and invokes the role-checked database function using that user's JWT.
 

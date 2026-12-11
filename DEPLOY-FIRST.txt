@@ -1,3 +1,10 @@
+CRISIS COMMAND UPDATE — 11 DECEMBER 2026
+This ZIP contains the complete repository contents. Extract and copy its contents into your existing repository root, replacing matching files. Do not copy the ZIP itself or add an extra parent folder. Commit and push normally.
+
+The game database is already created and configured. The separate game Worker still needs deployment; pushing the website alone does not activate it. Read CRISIS-COMMAND-DEPLOYMENT.md for the exact settings and included deployment command. The game origin remains blank until deployment is verified.
+
+The historical instructions below are retained for reference. Do not rerun old Supabase migrations.
+
 LATEST RECRUITMENT TOOLS UPDATE: Backend already installed. Upload this package for scorecards, ownership/deadlines and overdue filters. Daily admin email alerts are live. See docs/RECRUITMENT-TEAM-TOOLS.md. Do not rerun older SQL instructions below.
 
 NOVEMBER 17 UPDATE: The elan-v2 backend is already updated. Do not rerun the historical SQL files. See docs/UPDATE-2026-11-17.md for the live status and current worker setup. The old APPLICANT_MAIL_JOB_TOKEN environment setup below is superseded by the Vault-verification worker.
