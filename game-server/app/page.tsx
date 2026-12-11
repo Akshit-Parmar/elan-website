@@ -133,6 +133,7 @@ export default function Game() {
         return;
       }
       if (!r.ok) throw Error(v.error);
+      if(!dataRef.current && v.country) setSelected(v.country);
       setData(v);
       dataRef.current = v;
       roomRef.current = v.room;
@@ -417,6 +418,8 @@ export default function Game() {
     roomRef.current = "";
     history.replaceState(null, "", gamePath("/"));
   }
+  if (!data && location.pathname.startsWith('/crisis-command/'))
+    return <main className="auth-screen"><section className="auth-card"><h1>Élan Crisis Command</h1><p role="status">{error || 'Loading your command room…'}</p><p>Use your existing Élan website account. No separate game password is needed.</p>{error&&<button onClick={()=>load()}>Try again</button>}<p><a href="/admin?section=crisis_command">Return to admin portal</a></p><p><a href="/crisis-preview.html">Check participant access</a></p></section></main>;
   if (!data)
     return (
       <Auth
@@ -652,7 +655,7 @@ export default function Game() {
               )}
               <BaselineStrip country={data.country} />
               <div className="atlas-switch"><div><span className="eyebrow">OPERATIONS THEATRE</span><strong>{meta(selected).name}</strong></div><div className="segmented"><button className={atlasMode ? "selected" : ""} onClick={()=>setAtlasMode(true)}>Terrain & places</button><button className={!atlasMode ? "selected" : ""} onClick={()=>setAtlasMode(false)}>Strategy map</button></div></div>
-              {atlasMode && <Suspense fallback={<p role="status">Loading this panel…</p>}><Atlas crisisFocus={regionalFocus} incidents={w.regional||[]} onCrisis={cr=>{setRegionalFocus(cr);setTab("crisis")}} country={selected} cabinetCountry={data.country} onCountry={setSelected}/></Suspense>}
+              {atlasMode && <Suspense fallback={<p role="status">Loading this panel…</p>}><Atlas workspaceScope={`${data.room}:${data.country}`} crisisFocus={regionalFocus} incidents={w.regional||[]} onCrisis={cr=>{setRegionalFocus(cr);setTab("crisis")}} country={selected} cabinetCountry={data.country} onCountry={setSelected}/></Suspense>}
               <div className={"world-grid " + (atlasMode ? "atlas-active" : "")}>
                 <section className="map-card">
                   <div className="map-top">

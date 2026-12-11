@@ -1,0 +1,50 @@
+{
+  "year": 2026,
+  "retrieved": "2026-12-11",
+  "source": "Institute for Economics & Peace \u00b7 Global Peace Index 2026, printed pages 10\u201311",
+  "url": "https://www.visionofhumanity.org/wp-content/uploads/2026/06/Global-Peace-Index-2026-Report.pdf",
+  "scale": "1\u20135; lower is more peaceful",
+  "scope": "national",
+  "countries": {
+    "IN": {
+      "rank": 127,
+      "score": 2.409
+    },
+    "US": {
+      "rank": 134,
+      "score": 2.535
+    },
+    "GB": {
+      "rank": 39,
+      "score": 1.73
+    },
+    "JP": {
+      "rank": 10,
+      "score": 1.489
+    },
+    "CN": {
+      "rank": 118,
+      "score": 2.231
+    },
+    "AE": {
+      "rank": 73,
+      "score": 1.927
+    },
+    "SA": {
+      "rank": 95,
+      "score": 2.067
+    },
+    "BR": {
+      "rank": 124,
+      "score": 2.333
+    },
+    "ZA": {
+      "rank": 123,
+      "score": 2.308
+    },
+    "AU": {
+      "rank": 20,
+      "score": 1.602
+    }
+  }
+}

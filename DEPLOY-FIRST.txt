@@ -1,14 +1,11 @@
-CRISIS COMMAND — SAME DOMAIN + PRIVATE CONTROLS — 11 DECEMBER 2026
+ÉLAN — COMPLETE ATLAS WORKSPACE — 11 DECEMBER 2026
 
-Extract this complete package into your existing elan-website repository root, replacing matching files. Keep the folder layout. Commit and push yourself as usual.
+Extract this complete package into your existing repository root and replace matching files. Commit and push. Wait for both Cloudflare builds to succeed. Keep both Workers. No new database migration is required for this atlas update.
 
-Wait for BOTH Cloudflare builds to succeed: elan-website and elan-crisis-command.
-The website command has been changed to npx wrangler deploy; the old external-address override was removed.
-The new root wrangler.jsonc binds the existing game Worker to the website Worker. Game pages, assets, login exchange and API calls stay under https://elansummit.com/crisis-command/.
+Open through Admin → Crisis Command → Open full game. The game stays under elansummit.com/crisis-command/ and retains the website access checks. This package includes the previous routing, UTF-8 and single-login fixes.
 
-Included: public preview has no management forms even for signed-in admins; management remains in the admin portal. The detailed atlas is the initial map; 3D terrain, shaded relief and street modes remain available. Strategy overview is optional. The briefing appears below the map.
+Added: official local-record browser for India and the US; selectable mapped facilities; dated indicator history and compatible-year comparisons; scenario incident/service/deployment panels; assigned-country start and browser-saved locations; on-demand data files and weekly review artifacts.
 
-No new database or migrations are required. The existing game room and paused/closed settings remain in the existing databases.
-After both builds, refresh the admin portal and select Open full game. The browser must stay on elansummit.com/crisis-command/. Check terrain rendering on your device; online map tiles require network access. Participants still need the authorised payment, assignment and open-event checks.
+The update becomes live only after you push and deployments succeed. Verify the game from your authorised account after deployment and confirm unauthorised visitors remain blocked.
 
-This package has passed TypeScript/build, routing, session/cabinet access and public-page isolation checks. The new domain routing is NOT live until pushed and both builds complete. A live browser check follows deployment.
+Data coverage is not universal. See game-server/docs/ATLAS-DATA-COVERAGE.md for sources, limitations and maintenance. No real-time facility capacity, complete village statistics or measured disaster footprints are claimed.

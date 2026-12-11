@@ -1,0 +1,34 @@
+name: Atlas data review
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: game-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/refresh-indicators.py
+      - run: node scripts/build-atlas-data.mjs
+      - run: node --test tests/national-indicators.test.mjs
+      - run: git diff --stat > data-review.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-reviewed-snapshot
+          path: |
+            game-server/data/world-profiles.json
+            game-server/data/world-raw/
+            game-server/public/atlas-data/coverage.json
+            game-server/data-review.txt

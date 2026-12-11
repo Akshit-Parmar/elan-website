@@ -1,0 +1,289 @@
+[
+  {
+    "key": "population",
+    "label": "Population",
+    "unit": "people",
+    "indicator": "SP.POP.TOTL",
+    "group": "People"
+  },
+  {
+    "key": "birthRate",
+    "label": "Birth rate",
+    "unit": "per 1,000 people",
+    "indicator": "SP.DYN.CBRT.IN",
+    "group": "People"
+  },
+  {
+    "key": "deathRate",
+    "label": "Death rate",
+    "unit": "per 1,000 people",
+    "indicator": "SP.DYN.CDRT.IN",
+    "group": "People"
+  },
+  {
+    "key": "fertility",
+    "label": "Fertility",
+    "unit": "births per woman",
+    "indicator": "SP.DYN.TFRT.IN",
+    "group": "People"
+  },
+  {
+    "key": "populationGrowth",
+    "label": "Population growth",
+    "unit": "% annually",
+    "indicator": "SP.POP.GROW",
+    "group": "People"
+  },
+  {
+    "key": "density",
+    "label": "Population density",
+    "unit": "people per km² land",
+    "indicator": "EN.POP.DNST",
+    "group": "People"
+  },
+  {
+    "key": "urban",
+    "label": "Urban population",
+    "unit": "% of population",
+    "indicator": "SP.URB.TOTL.IN.ZS",
+    "group": "People"
+  },
+  {
+    "key": "ageYoung",
+    "label": "Ages 0–14",
+    "unit": "% of population",
+    "indicator": "SP.POP.0014.TO.ZS",
+    "group": "People"
+  },
+  {
+    "key": "ageOld",
+    "label": "Ages 65+",
+    "unit": "% of population",
+    "indicator": "SP.POP.65UP.TO.ZS",
+    "group": "People"
+  },
+  {
+    "key": "life",
+    "label": "Life expectancy",
+    "unit": "years",
+    "indicator": "SP.DYN.LE00.IN",
+    "group": "Health"
+  },
+  {
+    "key": "infantMortality",
+    "label": "Infant mortality",
+    "unit": "per 1,000 live births",
+    "indicator": "SP.DYN.IMRT.IN",
+    "group": "Health"
+  },
+  {
+    "key": "maternalMortality",
+    "label": "Maternal mortality · modelled",
+    "unit": "per 100,000 live births",
+    "indicator": "SH.STA.MMRT",
+    "group": "Health"
+  },
+  {
+    "key": "physicians",
+    "label": "Physicians",
+    "unit": "per 1,000 people",
+    "indicator": "SH.MED.PHYS.ZS",
+    "group": "Health"
+  },
+  {
+    "key": "beds",
+    "label": "Hospital beds",
+    "unit": "per 1,000 people",
+    "indicator": "SH.MED.BEDS.ZS",
+    "group": "Health"
+  },
+  {
+    "key": "healthSpend",
+    "label": "Health expenditure",
+    "unit": "% of GDP",
+    "indicator": "SH.XPD.CHEX.GD.ZS",
+    "group": "Health"
+  },
+  {
+    "key": "gdp",
+    "label": "Nominal GDP",
+    "unit": "US$",
+    "indicator": "NY.GDP.MKTP.CD",
+    "group": "Economy"
+  },
+  {
+    "key": "gdpPerCapita",
+    "label": "GDP per person",
+    "unit": "US$",
+    "indicator": "NY.GDP.PCAP.CD",
+    "group": "Economy"
+  },
+  {
+    "key": "growth",
+    "label": "GDP growth",
+    "unit": "% annually",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "group": "Economy"
+  },
+  {
+    "key": "inflation",
+    "label": "Consumer inflation",
+    "unit": "% annually",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "group": "Economy"
+  },
+  {
+    "key": "unemployment",
+    "label": "Unemployment · ILO estimate",
+    "unit": "% of labour force",
+    "indicator": "SL.UEM.TOTL.ZS",
+    "group": "Economy"
+  },
+  {
+    "key": "debt",
+    "label": "Central government debt",
+    "unit": "% of GDP",
+    "indicator": "GC.DOD.TOTL.GD.ZS",
+    "group": "Economy"
+  },
+  {
+    "key": "trade",
+    "label": "Trade",
+    "unit": "% of GDP",
+    "indicator": "NE.TRD.GNFS.ZS",
+    "group": "Economy"
+  },
+  {
+    "key": "fdi",
+    "label": "Foreign direct investment · net inflows",
+    "unit": "% of GDP",
+    "indicator": "BX.KLT.DINV.WD.GD.ZS",
+    "group": "Economy"
+  },
+  {
+    "key": "literacy",
+    "label": "Adult literacy · ages 15+",
+    "unit": "%",
+    "indicator": "SE.ADT.LITR.ZS",
+    "group": "Education"
+  },
+  {
+    "key": "primary",
+    "label": "Primary enrolment · gross",
+    "unit": "% (can exceed 100)",
+    "indicator": "SE.PRM.ENRR",
+    "group": "Education"
+  },
+  {
+    "key": "secondary",
+    "label": "Secondary enrolment · gross",
+    "unit": "% (can exceed 100)",
+    "indicator": "SE.SEC.ENRR",
+    "group": "Education"
+  },
+  {
+    "key": "educationSpend",
+    "label": "Government education expenditure",
+    "unit": "% of GDP",
+    "indicator": "SE.XPD.TOTL.GD.ZS",
+    "group": "Education"
+  },
+  {
+    "key": "electricity",
+    "label": "Electricity access",
+    "unit": "% of population",
+    "indicator": "EG.ELC.ACCS.ZS",
+    "group": "Infrastructure"
+  },
+  {
+    "key": "water",
+    "label": "At least basic drinking water",
+    "unit": "% of population",
+    "indicator": "SH.H2O.BASW.ZS",
+    "group": "Infrastructure"
+  },
+  {
+    "key": "sanitation",
+    "label": "At least basic sanitation",
+    "unit": "% of population",
+    "indicator": "SH.STA.BASS.ZS",
+    "group": "Infrastructure"
+  },
+  {
+    "key": "internet",
+    "label": "Internet users",
+    "unit": "% of population",
+    "indicator": "IT.NET.USER.ZS",
+    "group": "Infrastructure"
+  },
+  {
+    "key": "mobile",
+    "label": "Mobile subscriptions",
+    "unit": "per 100 people",
+    "indicator": "IT.CEL.SETS.P2",
+    "group": "Infrastructure"
+  },
+  {
+    "key": "forest",
+    "label": "Forest area",
+    "unit": "% of land area",
+    "indicator": "AG.LND.FRST.ZS",
+    "group": "Environment"
+  },
+  {
+    "key": "agriculture",
+    "label": "Agricultural land",
+    "unit": "% of land area",
+    "indicator": "AG.LND.AGRI.ZS",
+    "group": "Environment"
+  },
+  {
+    "key": "renewables",
+    "label": "Renewable energy consumption",
+    "unit": "% of final energy consumption",
+    "indicator": "EG.FEC.RNEW.ZS",
+    "group": "Environment"
+  },
+  {
+    "key": "pm25",
+    "label": "PM2.5 exposure",
+    "unit": "µg/m³",
+    "indicator": "EN.ATM.PM25.MC.M3",
+    "group": "Environment"
+  },
+  {
+    "key": "freshwater",
+    "label": "Freshwater withdrawals",
+    "unit": "% of internal resources",
+    "indicator": "ER.H2O.FWTL.ZS",
+    "group": "Environment"
+  },
+  {
+    "key": "homicide",
+    "label": "Intentional homicide",
+    "unit": "per 100,000 people",
+    "indicator": "VC.IHR.PSRC.P5",
+    "group": "Security"
+  },
+  {
+    "key": "militarySpend",
+    "label": "Military expenditure",
+    "unit": "US$",
+    "indicator": "MS.MIL.XPND.CD",
+    "group": "Security"
+  },
+  {
+    "key": "militaryShare",
+    "label": "Military expenditure",
+    "unit": "% of GDP",
+    "indicator": "MS.MIL.XPND.GD.ZS",
+    "group": "Security"
+  },
+  {
+    "key": "personnel",
+    "label": "Armed forces personnel",
+    "unit": "people",
+    "indicator": "MS.MIL.TOTL.P1",
+    "group": "Security"
+  }
+]

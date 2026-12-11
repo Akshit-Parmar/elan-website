@@ -38,3 +38,9 @@ test('same-domain session scopes cookie and normalizes only the asset path',asyn
   const asset=await websiteFetch(new Request('https://elansummit.com/crisis-command/assets/main.js',{headers:{cookie:'elan_website=abc.def.sig'}}),e);assert.equal(asset.status,200);assert.equal(assetPath,'/assets/main.js');
  }finally{globalThis.fetch=original}
 });
+
+test('access page declares UTF-8 and explains the single website login',async()=>{
+ const response=await websiteFetch(new Request('https://game.test/access'),env);
+ assert.equal(response.headers.get('content-type'),'text/html; charset=utf-8');
+ const html=await response.text();assert.ok(html.includes('<meta charset="utf-8">'));assert.ok(html.includes('Élan Crisis Command'));assert.ok(html.includes('No separate game account or cabinet password is needed.'));assert.ok(html.includes('AbortSignal.timeout(15000)'));assert.ok(!html.includes('type="password"'));
+});

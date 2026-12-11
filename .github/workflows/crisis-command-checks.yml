@@ -22,5 +22,6 @@ jobs:
           cache-dependency-path: game-server/package-lock.json
       - run: npm ci
       - run: npm test
+      - run: npm run test:atlas
       - run: npm run test:website
       - run: npm run build
