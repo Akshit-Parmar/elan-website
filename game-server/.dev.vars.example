@@ -1,0 +1,2 @@
+# Local development only. Replace with your own random secret (24+ characters).
+ORGANISER_KEY="REPLACE_WITH_YOUR_OWN_RANDOM_SECRET"

@@ -420,3 +420,6 @@ verify_jwt = false
 
 [functions.elan-applicant-mail]
 verify_jwt = false
+
+[functions.elan-crisis-access]
+verify_jwt = false # The function authenticates via getUser before calling the role-checked RPC.

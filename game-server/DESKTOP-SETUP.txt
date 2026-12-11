@@ -1,0 +1,18 @@
+ÉLAN DESKTOP LAUNCHER — ONE-TIME SETUP
+
+Node.js must already be installed (you have completed that step).
+
+1. Stop your currently running game. Copy this package's contents into your existing elan-crisis-command folder, replacing matching files. Keep .wrangler and .dev.vars so your saves and key stay intact.
+2. In that folder, open CMD and run this ONE TIME:
+
+   node scripts/install-desktop.mjs
+
+3. Close CMD. Double-click Elan Crisis Command on your desktop.
+
+A browser launcher opens with startup progress. Click Open game when ready. Use Show organiser key if creating a room. When finished, return to the launcher tab and click Stop game. Closing the browser alone does not stop the local server.
+
+The desktop shortcut runs the local server in the background. You do not need to leave CMD open or type commands again. Clicking the shortcut while the launcher is running opens the existing launcher instead of starting a second server.
+
+Keep the game folder in the same location. If you move it, repeat the shortcut setup command from its new location. No security settings or PowerShell execution-policy changes are required by this installer. This is a locally created shortcut, not a signed Windows installer; managed Windows policies may still restrict it.
+
+Validated here: background localhost runtime, ready-state reporting, and protected local stop controls. Windows shortcut creation itself cannot be executed in this Linux environment.

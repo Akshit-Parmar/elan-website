@@ -1,0 +1,1 @@
+The original towns2011.xlsx census workbook is retained in the downloadable integration archive and is not needed for builds or gameplay. To regenerate the derived town data, run scripts/research-intelligence.py, which downloads it from the Census of India, then scripts/extract-intelligence.py. The derived data remains committed.

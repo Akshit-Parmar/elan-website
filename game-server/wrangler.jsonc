@@ -1,0 +1,25 @@
+{
+  "name": "elan-crisis-command",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-05-22",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "elan-crisis-command",
+      "database_id": "00000000-0000-4000-8000-000000000000",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "vars": {
+    "WEBSITE_GATE": "enabled",
+    "WEBSITE_ORIGIN": "https://elansummit.com",
+    "CRISIS_ACCESS_URL": "https://aptaodflhiopzjibyyzn.supabase.co/functions/v1/elan-crisis-access",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_TzzdMGanAxC5O-5KceHlXg_pGUiu5tK"
+  }
+}
