@@ -20,3 +20,10 @@ ios/App/App.xcodeproj/xcuserdata/
 
 playwright-report/
 test-results/
+
+# Crisis Command Worker build and local state
+game-server/dist/
+game-server/.wrangler/
+
+# Original census workbook is fetched by the research script, not served.
+game-server/data/raw/towns2011.xlsx

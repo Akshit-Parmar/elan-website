@@ -1,0 +1,13 @@
+UPDATE WITHOUT LOSING YOUR SAVES
+
+1. Stop the old game with Ctrl+C and make a backup copy of its folder.
+2. Extract this ZIP somewhere temporary.
+3. Copy the contents of the new elan-crisis-command folder INTO your existing game folder. Replace matching files.
+4. Keep your existing .wrangler folder and .dev.vars file. Neither is included in this ZIP, so copying this update should leave them alone. Do not delete the old folder.
+5. Start using your existing desktop shortcut, or run: node scripts/local.mjs
+
+The launcher installs the patched dependencies once, rebuilds once, and applies local database migrations without prompting. Later launches reuse the existing build unless source files have changed. No GitHub or Cloudflare account needed.
+
+Patched versions: Wrangler 4.172.1, Vite 8.4.2. npm audit reported zero known vulnerabilities on 9 December 2026. This is not a guarantee against undiscovered vulnerabilities.
+
+Tested: 44 automated tests, production build, actual local Worker/D1 game integration, browser map selection, and localhost launcher. Windows-specific launch behavior and cross-device video still require testing on Windows/event networks.

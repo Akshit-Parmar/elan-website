@@ -45,6 +45,7 @@ for path,doc in docs.items():
         elif url.fragment and target in docs and url.fragment not in docs[target].ids:errors.append(f'Broken anchor {path.relative_to(OUT)} -> {ref}')
     scripts=[a.get('src','') for tag,a in doc.tags if tag=='script' and a.get('type')!='application/ld+json']
     expected=(['/assets/team-panel.js'] if path.name=='organisers.html' else ['/assets/site.js','/assets/polish.js']+(['/assets/winners.js'] if path.name=='winners-2026.html' else [])+['/assets/visitor-metrics.js','/assets/enquiry-journey.js','/assets/edition-moments.js'])+['/assets/pwa.js']
+    if path.name=='crisis-preview.html':expected.insert(-1,'/assets/crisis-preview.js')
     if path.name=='app.html':expected=['/assets/pwa.js','/assets/app-home.js']
     if path.name=='offline.html':expected=[]
     if scripts!=expected:errors.append(f'Unexpected script in {path.name}: {scripts}')
