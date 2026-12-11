@@ -1,0 +1,25 @@
+LATEST: VERSION 0.4.0 — SCENARIO STUDIO
+Open Organiser controls to preview and publish custom incidents.
+Cabinets share response slots across incidents, can cancel before departure,
+and can prioritise specific services during recovery. See
+elan-crisis-command/docs/SCENARIO-STUDIO-RELEASE.md.
+
+QUICK PLAY WITHOUT CMD: Open the Elan-Crisis-Command-Open-and-Play.html file at the ZIP root (one folder above this source directory). Internet is needed for map tiles. See docs/REGIONAL-RELEASE.md.
+
+OPTIONAL SERVER EDITION INSTRUCTIONS FOLLOW:
+
+ÉLAN CRISIS COMMAND — RUN LOCALLY FIRST
+
+1. Install Node.js 22.13 or later once (nodejs.org).
+2. Extract this ZIP into a folder on your computer.
+3. Windows: double-click Start-Local.bat.
+   macOS/Linux: open a terminal in this folder and run npm run local.
+4. Let the first setup finish. The game opens at http://127.0.0.1:8787.
+5. Your local organiser key appears in the terminal. Use it in the Organiser tab to create a room.
+
+Keep the terminal open while playing. Stop with Ctrl+C. Run the same launcher to return. Game saves remain in this folder.
+
+NO GITHUB UPLOAD OR CLOUDFLARE ACCOUNT IS REQUIRED.
+Internet is needed for initial dependency installation. This launcher is for this computer; other computers need network hosting configuration.
+
+GitHub deployment remains optional. See README.md for both local and online instructions.

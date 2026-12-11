@@ -42,7 +42,7 @@ def nav(path):
     def group(label,kicker,items):
         active=' nav-group-current' if any(url=='/'+path for url,_ in items) else ''
         return '<details class="nav-group'+active+'"><summary>'+label+'<span aria-hidden="true">+</span></summary><div class="nav-dropdown"><small>'+kicker+'</small>'+''.join(link(*item) for item in items)+'</div></details>'
-    primary=group('About Élan','ABOUT THE EVENT',ABOUT_LINKS)+link('/flagship.html','Crisis Command')+group('Take part','PARTICIPATION & APPLICATIONS',join)+link('/contact.html','Contact')
+    primary=group('About Élan','ABOUT THE EVENT',ABOUT_LINKS)+group('Crisis Command','EXPLORE THE EVENT',[('/flagship.html','Event overview'),('/crisis-preview.html','Game preview')])+group('Take part','PARTICIPATION & APPLICATIONS',join)+link('/contact.html','Contact')
     mobile=link('/index.html','Home')+primary+link('/portal/login.html','Participant login')
     return '<a class="skip-link" href="#main">Skip to content</a><header class="ed-header editorial-header"><div class="header-inner wrap"><a class="wordmark" href="/index.html" aria-label="Élan Summit home"><span class="wordmark-crop"><img src="/assets/img/elan-horse-logo-512.png" alt="" width="838" height="898"></span><span><span class="wordmark-text">Élan.</span><small>YOUTH SUMMIT</small></span></a><nav class="desktop-nav" aria-label="Main navigation">'+primary+'</nav><div class="header-actions">'+link('/app.html','Sign in')+'<a class="nav-next" href="/next-edition.html#interest">Register interest <span aria-hidden="true">↗</span></a><button class="menu-button" aria-expanded="false" aria-controls="mobile-navigation">Menu +</button></div></div><nav class="mobile-nav" id="mobile-navigation" aria-label="Main navigation on mobile" hidden>'+mobile+'</nav></header>'
 
@@ -59,7 +59,7 @@ def original_nav(path):
     def group(label,kicker,items):
         active=' nav-group-current' if any(url=='/'+path for url,_ in items) else ''
         return '<details class="nav-group'+active+'"><summary>'+label+'<span aria-hidden="true">+</span></summary><div class="nav-dropdown"><small>'+kicker+'</small>'+''.join(link(*item) for item in items)+'</div></details>'
-    primary=group('About Élan','ABOUT THE EVENT',ABOUT_LINKS)+link('/flagship.html','Crisis Command')+group('First edition','THE 2026 ARCHIVE',archive)+group('Take part','PARTICIPATION & APPLICATIONS',join)+link('/contact.html','Contact')
+    primary=group('About Élan','ABOUT THE EVENT',ABOUT_LINKS)+group('Crisis Command','EXPLORE THE EVENT',[('/flagship.html','Event overview'),('/crisis-preview.html','Game preview')])+group('First edition','THE 2026 ARCHIVE',archive)+group('Take part','PARTICIPATION & APPLICATIONS',join)+link('/contact.html','Contact')
     mobile=link('/index.html','Home')+primary+link('/portal/login.html','Participant login')
     return '<a class="skip-link" href="#main">Skip to content</a><header class="ed-header editorial-header"><div class="header-inner wrap"><a class="wordmark" href="/index.html" aria-label="Élan Summit home"><span class="wordmark-crop"><img src="/assets/img/elan-horse-logo-512.png" alt="" width="838" height="898"></span><span><span class="wordmark-text">Élan.</span><small>YOUTH SUMMIT</small></span></a><nav class="desktop-nav" aria-label="Main navigation">'+primary+'</nav><div class="header-actions">'+link('/app.html','Sign in')+'<a class="nav-next" href="/next-edition.html#interest">Register interest <span aria-hidden="true">↗</span></a><button class="menu-button" aria-expanded="false" aria-controls="mobile-navigation">Menu +</button></div></div><nav class="mobile-nav" id="mobile-navigation" aria-label="Main navigation on mobile" hidden>'+mobile+'</nav></header>'
 
@@ -257,6 +257,15 @@ for name in SPECIAL:
     manifest.append({'path':name,'status':'redesigned' if name=='index.html' else 'route preserved; original source retained'})
 (ROOT/'parity-manifest.json').write_text(json.dumps({'original_pages':len(list(OLD.rglob('*.html'))),'pages':manifest,'preserved_assets':['favicon.ico','all original assets/img files'],'legal_policy':'Original legal main content is preserved except the explicitly requested contact email replacement.','launch_configuration_required':['Auth email delivery and redirect URLs','First administrator assignment','Next-edition dates, prices and terms','Payment merchant credentials and provider test'],'preview_forms':'Enquiries are saved through the authenticated server API with rate limiting.'},ensure_ascii=False,indent=2))
 print(f'Built {len(list(OUT.rglob("*.html")))} pages; all {len(list(OLD.rglob("*.html")))} original routes preserved.')
+
+# Build the game preview before search metadata, app copies and inventories.
+shutil.copytree(ROOT/'crisis-integration/assets', OUT/'assets', dirs_exist_ok=True)
+preview=(ROOT/'crisis-integration/crisis-preview.html').read_text()
+page('crisis-preview.html','Crisis Command · Game preview',main_of(preview))
+preview_path=OUT/'crisis-preview.html'
+preview=preview_path.read_text().replace('</head>','<link rel="stylesheet" href="/assets/crisis-preview.css"></head>')
+preview=preview.replace('</body>','<script type="module" src="/assets/crisis-preview.js"></script></body>')
+preview_path.write_text(preview)
 
 write_search_files(OUT)
 

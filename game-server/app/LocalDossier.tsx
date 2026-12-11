@@ -1,0 +1,38 @@
+import {useEffect,useMemo,useState} from 'react';
+import {ArrowUpRight,ChevronRight,Globe2,MapPin,Search,Users,House,BookOpen,Briefcase,LocateFixed} from 'lucide-react';
+import towns from '../data/india-towns.json';
+import india from '../data/india-intelligence.json';
+import {cityCandidates,automaticRecord,cityMetrics,type TownRecord} from '../lib/cityRecords';
+import type {MapPlace,RegionFeature,RegionData} from '../lib/localPlaces';
+import {publicCountries} from './CountryProfile';
+const fmt=(n:number)=>n.toLocaleString('en-IN');
+const pct=(n:number|null)=>n===null?'—':n.toFixed(1)+'%';
+export default function LocalDossier({place,region,regions,cabinet,onClose,onZoom,onRegion}:{place:MapPlace;region?:RegionFeature;regions?:RegionData;cabinet:string;onClose:()=>void;onZoom:()=>void;onRegion:(f:RegionFeature)=>void}){
+ const state=place.state||region?.properties.name||'',isRegion=place.source==='Boundary snapshot';
+ const candidates=useMemo(()=>cityCandidates(towns,place.name,state,place.country,place.kind),[place.name,state,place.country,place.kind]);
+ const [choice,setChoice]=useState<TownRecord|undefined>(),[tab,setTab]=useState('Overview');
+ useEffect(()=>{setChoice(undefined);setTab('Overview')},[place.name,place.country,place.lat,place.lon]);
+ const record=choice||automaticRecord(candidates),m=record?cityMetrics(record):null;
+ const stats=record&&m?[
+  {label:'Households',value:fmt(record.households),icon:House,note:'Occupied households'},
+  {label:'Children aged 0–6',value:fmt(record.children),icon:Users,note:pct(m.childrenShare)+' of residents'},
+  {label:'Literacy · age 7+',value:pct(m.literacy),icon:BookOpen,note:fmt(record.literate)+' literate residents'},
+  {label:'Workers',value:fmt(record.workers),icon:Briefcase,note:'Main + marginal workers'}]:[];
+ return <aside className="country-dossier local-dossier city-dossier" aria-label={`${place.name} local place profile`}>
+ <div className="dossier-top"><span><MapPin size={13}/>{isRegion?'REGIONAL BRIEF':'CITY & LOCAL BRIEF'}</span><span className="dossier-code">{place.country||'—'}</span></div>
+ <div className="place-breadcrumb"><button onClick={onClose}>{publicCountries[place.country]?.name||'Country brief'}</button>{region&&!isRegion&&<><ChevronRight size={11}/><button onClick={()=>onRegion(region)}>{region.properties.name}</button></>}</div>
+ <h2>{place.name}</h2><p className="place-type">{place.kind.replaceAll('_',' ')} · {place.country===cabinet?'Your country':'Public profile'}</p>
+ <div className="place-actions"><button onClick={onZoom}><LocateFixed size={14}/>{isRegion?'View region':'Locate on map'}</button><button onClick={onClose}><Globe2 size={14}/>Country brief</button></div>
+ <div className="city-tabs" role="tablist" aria-label="Local profile sections">{['Overview','People','Details'].map(t=><button key={t} role="tab" aria-selected={tab===t} onClick={()=>setTab(t)}>{t}</button>)}</div>
+ <div className="dossier-scroll" key={`${place.country}/${place.name}/${tab}`}>
+ {candidates.length>0&&(!automaticRecord(candidates)||(tab==='Details'&&candidates.length>1))&&<label className="city-record-picker">Choose census boundary<select aria-label="Choose census boundary" value={record?candidates.indexOf(record):''} onChange={e=>setChoice(e.target.value===''?undefined:candidates[Number(e.target.value)])}><option value="">Select the record to inspect</option>{candidates.map((r,i)=><option value={i} key={i}>{r.name} · {r.district}</option>)}</select><small>Separate parts and outgrowths are not added together.</small></label>}
+ {record&&m?<>
+ <div className="city-vintage">CENSUS 2011 <span>Historical city figures</span></div>
+ {tab==='Overview'&&<><div className="city-population"><span>Resident population</span><strong>{fmt(record.population)}</strong><small>{record.name}</small></div><div className="city-stat-grid">{stats.map(({label,value,icon:Icon,note})=><div key={label}><Icon size={16}/><span>{label}</span><strong>{value}</strong><small>{note}</small></div>)}</div><div className="city-insight"><House size={17}/><div><strong>{m.householdSize?.toFixed(2)??'—'} people per household</strong><span>Calculated from this census record</span></div></div></>}
+ {tab==='People'&&<><h3 className="city-section-heading">Population composition</h3><div className="city-gender-bar" aria-label={`Female ${pct(m.femaleShare)}, male ${pct(m.femaleShare===null?null:100-m.femaleShare)}`}><span style={{width:`${m.femaleShare||0}%`}}/></div><div className="city-stat-grid"><div><span>Female residents</span><strong>{fmt(record.female)}</strong><small>{pct(m.femaleShare)} of population</small></div><div><span>Male residents</span><strong>{fmt(record.male)}</strong><small>{pct(m.femaleShare===null?null:100-m.femaleShare)} of population</small></div><div><span>Children · 0–6</span><strong>{fmt(record.children)}</strong><small>{pct(m.childrenShare)} of residents</small></div><div><span>Sex ratio</span><strong>{m.sexRatio?.toFixed(0)??'—'}</strong><small>Women per 1,000 men</small></div></div><h3 className="city-section-heading">Education & work</h3><dl className="place-facts"><div><dt>Literate residents · age 7+</dt><dd>{fmt(record.literate)} · {pct(m.literacy)}</dd></div><div><dt>Workers · main + marginal</dt><dd>{fmt(record.workers)} · {pct(m.workerShare)} of all residents</dd></div></dl><p className="city-footnote">Work participation is not an employment or unemployment rate. Current generation counts and detailed age bands are not available for this city.</p></>}
+ {tab==='Details'&&<><h3 className="city-section-heading">Administrative record</h3><dl className="place-facts">{[['Census town',record.name],['District',record.district],['State · 2011',record.state],['Census code',record.id],['Reference year','2011'],['Population boundary','Selected census record; not the metropolitan area']].map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>}
+ </>:<div className="city-empty"><Users size={26}/><h3>{candidates.length?'Select a population boundary':isRegion?'Regional overview':'Local statistics not yet available'}</h3><p>{candidates.length?'Choose a record above to see its population, households, children, literacy and workers.':isRegion?'Explore this region on the map, then select a city for its local profile.':'This place is mapped, but a verified statistical record has not been matched. Country totals are kept in the country brief.'}</p></div>}
+ {tab==='Details'&&<dl className="place-facts"><div><dt>Country</dt><dd>{publicCountries[place.country]?.name||'Unresolved'}</dd></div><div><dt>State / province</dt><dd>{state||'Not resolved'}</dd></div><div><dt>Location</dt><dd>{place.lat.toFixed(5)}°, {place.lon.toFixed(5)}°</dd></div></dl>}
+ <details className="city-sources"><summary>Sources & data notes</summary>{record&&<><a href={india.townSource} target="_blank" rel="noreferrer">Census of India · Primary Census Abstract <ArrowUpRight size={12}/></a><p>2011 counts for {record.name}, {record.district}. These are not current estimates. Literacy uses residents aged seven and above as its denominator.</p></>}{region&&regions&&<p>Administrative boundary: {regions.metadata.source}; reference {regions.metadata.year}. Generalised boundaries may differ from the basemap.</p>}<a href={place.osmUrl||`https://www.openstreetmap.org/#map=14/${place.lat}/${place.lon}`} target="_blank" rel="noreferrer">Map location <ArrowUpRight size={12}/></a><p>Map labels identify places, not their census boundaries. National reserves fund regional scenario responses in the Crisis centre. A selected place is not automatically an affected area.</p></details>
+ </div></aside>
+}
