@@ -1,11 +1,16 @@
 import {useMemo,useState} from 'react';
 import india from '../data/india-intelligence.json';
-import towns from '../data/india-towns.json';
+import {useAtlasData} from './useAtlasData';
+import type {TownRecord} from '../lib/cityRecords';
 const fmt=(n:number)=>n.toLocaleString('en-IN');
-const states=[...new Set(towns.map(t=>t.state))].sort();
+
 export default function Intelligence({country}:{country:string}){
+ const {data:towns=[],loading,error,retry}=useAtlasData<TownRecord[]>(country==='IN'?'towns-IN':'');
+ const states=useMemo(()=>[...new Set(towns.map(t=>t.state))].sort(),[towns]);
  const [tab,setTab]=useState('Places'),[query,setQuery]=useState(''),[state,setState]=useState(''),[page,setPage]=useState(0),[chosen,setChosen]=useState<typeof towns[number]|null>(null),[sex,setSex]=useState<'total'|'male'|'female'>('total');
- const filtered=useMemo(()=>towns.filter(t=>(!state||t.state===state)&&`${t.name} ${t.district}`.toLowerCase().includes(query.toLowerCase())),[query,state]);
+ const filtered=useMemo(()=>towns.filter(t=>(!state||t.state===state)&&`${t.name} ${t.district}`.toLowerCase().includes(query.toLowerCase())),[towns,query,state]);
+ if(loading)return <p role="status">Loading country records…</p>;
+ if(error)return <p role="alert">{error}<button onClick={retry}>Retry records</button></p>;
  if(country!=='IN')return <section className="intelligence"><div className="intel-header"><div><span className="eyebrow">COUNTRY INTELLIGENCE</span><h2>Deeper coverage is next.</h2><p>Detailed town and demographic records currently cover India. National baselines remain available for all ten countries.</p></div></div></section>;
  const bands=india.ageBands.filter(x=>x.age!=='All ages'&&x.age!=='Age not stated');const max=Math.max(...bands.map(b=>b[sex]));
  return <section className="intelligence"><header className="intel-header"><div><span className="eyebrow">THE INDIA DOSSIER / PUBLIC DATA</span><h2>A country is its people.</h2><p>Local population. Age structure. Public safety. Every figure has a vintage.</p></div></header><div className="intel-tabs">{['Places','Demographics','Safety & peace','Coverage'].map(t=><button key={t} className={tab===t?'active':''} onClick={()=>setTab(t)}>{t}</button>)}</div><div className="intel-body">

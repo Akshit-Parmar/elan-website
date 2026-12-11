@@ -1,11 +1,16 @@
-ÉLAN — COMPLETE ATLAS WORKSPACE — 11 DECEMBER 2026
+ÉLAN — MAP, ACCESS & ADMIN FIXES — 11 DECEMBER 2026
 
-Extract this complete package into your existing repository root and replace matching files. Commit and push. Wait for both Cloudflare builds to succeed. Keep both Workers. No new database migration is required for this atlas update.
+Extract the complete ZIP into your existing website repository and replace matching files. Commit and push. Wait for BOTH Cloudflare Workers to deploy successfully. Keep both Workers. No new Supabase or D1 migration is required for this update; it uses the existing Crisis Command assignment API.
 
-Open through Admin → Crisis Command → Open full game. The game stays under elansummit.com/crisis-command/ and retains the website access checks. This package includes the previous routing, UTF-8 and single-login fixes.
+Open Admin → Crisis Command → Open full game. The game remains under elansummit.com/crisis-command/ with the existing website login.
 
-Added: official local-record browser for India and the US; selectable mapped facilities; dated indicator history and compatible-year comparisons; scenario incident/service/deployment panels; assigned-country start and browser-saved locations; on-demand data files and weekly review artifacts.
+CHANGES
+- State-by-state local records instead of a whole-country download.
+- Building-footprint selection in street and 3D views, with honest unknown-data labels.
+- Map search for cities, villages and facilities; selecting a result moves the map.
+- Same-domain cached map/elevation resources, 3D retry and fallback controls.
+- Participant country-detail restrictions, enforced in API responses and local-data requests; organiser all-country access retained.
+- Team assignment and five-seat readiness directly in Admin control room.
+- Crisis bulletins and guarded forecast revisions with a recorded explanation.
 
-The update becomes live only after you push and deployments succeed. Verify the game from your authorised account after deployment and confirm unauthorised visitors remain blocked.
-
-Data coverage is not universal. See game-server/docs/ATLAS-DATA-COVERAGE.md for sources, limitations and maintenance. No real-time facility capacity, complete village statistics or measured disaster footprints are claimed.
+After both deployments succeed, refresh the game. Confirm a participant can inspect their own records but not another country's local dossier. Test admin team assignment with an existing verified account and registered attendee. Map providers and WebGL support still affect availability. This package has not been deployed by the assistant.

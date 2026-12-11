@@ -1,3 +1,4 @@
+import {mapFetch} from './maps.ts';
 import {websiteFetch} from './website.ts';
 import { handleGET, handlePOST } from "../lib/game/server.ts";
 import { authenticate, identity } from "./auth.ts";
@@ -5,6 +6,7 @@ export default {
   async fetch(r: Request, env: any) {
     if(env.WEBSITE_GATE!=="disabled")return websiteFetch(r,env);
     const path = new URL(r.url).pathname;
+    if(path.startsWith('/map/'))return await mapFetch(path,'',new URL(r.url).origin)||new Response('Not found',{status:404});
     let response: Response;
     if (path === "/api/auth") response = await authenticate(r, env);
     else if (path === "/api/game") {

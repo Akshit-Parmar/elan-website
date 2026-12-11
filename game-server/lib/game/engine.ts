@@ -1,6 +1,6 @@
 import {adminCommand,type AdminEvent} from './admin.ts';
 import {requestAid,sendAid,cancelAid,settleAid,type AidRequest} from './mutualAid.ts';
-import {publishScenario,withdrawScenario} from './scenarios.ts';
+import {publishScenario,withdrawScenario,updateScenario} from './scenarios.ts';
 import {createRegional,deployRegional,recallRegional,settleRegional,type RegionalCrisis} from './regional.ts';
 export const countries = [
   {
@@ -411,6 +411,7 @@ export function command(
     "regionalRecall",
     "publishScenario",
     "withdrawScenario",
+    "updateScenario",
     "review",
   ];
   if (economic.includes(a.type))
@@ -425,6 +426,9 @@ export function command(
     case "publishScenario":
       need(admin,"Only the organiser can publish scenarios.");
       publishScenario(w,a.scenario);break;
+    case "updateScenario":
+      need(admin,"Only the organiser can update scenarios.");
+      updateScenario(w,a.incident,a.note,a.patch);break;
     case "withdrawScenario":
       need(admin,"Only the organiser can withdraw scenarios.");
       withdrawScenario(w,a.incident);break;

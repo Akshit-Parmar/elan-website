@@ -1,3 +1,4 @@
+import {mapFetch} from './maps.ts';
 import {handleGET,handlePOST} from '../lib/game/server.ts';
 import {allowed,denial,mayCommand,type Access} from './access-policy.ts';
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Permissions-Policy':'camera=(self), microphone=(self), geolocation=()'};
@@ -9,6 +10,7 @@ export async function websiteFetch(r:Request,env:any){
  if(base&&url.pathname===base)return Response.redirect(url.origin+base+'/',308);
  if(base&&!url.pathname.startsWith(base+'/'))return json({error:'Not found'},404);
  const path=base?url.pathname.slice(base.length):url.pathname;
+ if(path.startsWith('/map/'))return await mapFetch(path,base,url.origin)||json({error:'Map resource not found'},404);
  if(path==='/access')return new Response(landing(base),{headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
  if(!env.CRISIS_ACCESS_URL||!env.SUPABASE_PUBLISHABLE_KEY)return json({error:'Website access is not configured.'},503);
  const check=async(token:string):Promise<Access>=>{const response=await fetch(env.CRISIS_ACCESS_URL,{method:'POST',headers:{Authorization:'Bearer '+token,apikey:env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{"action":"access"}',signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error('Website session expired or access unavailable. Return to the website and sign in.');return await response.json() as Access};
@@ -31,6 +33,22 @@ export async function websiteFetch(r:Request,env:any){
   if(!token)return path.startsWith('/api/')?json({error:'Open the game from your Élan website account.'},401):Response.redirect(url.origin+base+'/access',302);
   const access=await check(token);if(!allowed(access))return json({error:denial(access)},403);
   const context={room:access.room!,country:(access.manager||access.observer)?'IN':access.country!,admin:access.manager,observer:access.observer,seat:access.seat,humans:access.humans||[]};
+  // Country-level public facts remain public; local dossiers require cabinet ownership.
+  const decodedPath=decodeURIComponent(path);
+  if(decodedPath.startsWith('/atlas-data/')&&(decodedPath.includes('%')||!/^\/atlas-data\/[A-Za-z0-9-]+\.json$/.test(decodedPath)))return json({error:'Not found'},404);
+  const localFile=decodedPath.match(/^\/atlas-data\/(?:local|towns)-([A-Z]{2})(?:-[A-Za-z0-9]+)?\.json$/);
+  if(localFile&&!access.manager&&localFile[1]!==access.country)return json({error:'Local intelligence is restricted to your assigned country.'},403);
+  if(path==='/api/teams'){
+   if(!access.manager)return json({error:'Management access required'},403);
+   let body:any={action:'list'};
+   if(r.method==='POST'){
+    if(r.headers.get('origin')!==url.origin)return json({error:'Origin rejected'},403);
+    const raw=await r.text();if(raw.length>4096)return json({error:'Request too large'},413);body=JSON.parse(raw);
+    if(!['assign','event'].includes(body.action))return json({error:'Unsupported team action'},400);
+   }else if(r.method!=='GET')return json({error:'Method not allowed'},405);
+   const result=await fetch(env.CRISIS_ACCESS_URL,{method:'POST',headers:{Authorization:'Bearer '+token,apikey:env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+   return new Response(result.body,{status:result.status,headers:{...headers,'Content-Type':'application/json'}});
+  }
   let result:Response;
   if(path==='/api/auth')return json({error:'Use your Élan website account.'},403);
   if(path==='/api/game'){

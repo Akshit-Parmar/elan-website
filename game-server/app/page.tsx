@@ -1,5 +1,6 @@
 import {gamePath} from "./gamePath";
 import {mayCommand} from "../worker/access-policy";
+const TeamManager=lazy(()=>import("./TeamManager"));
 const AdminConsole = lazy(() => import("./AdminConsole"));
 "use client";
 import CabinetBriefing from "./CabinetBriefing";
@@ -655,7 +656,7 @@ export default function Game() {
               )}
               <BaselineStrip country={data.country} />
               <div className="atlas-switch"><div><span className="eyebrow">OPERATIONS THEATRE</span><strong>{meta(selected).name}</strong></div><div className="segmented"><button className={atlasMode ? "selected" : ""} onClick={()=>setAtlasMode(true)}>Terrain & places</button><button className={!atlasMode ? "selected" : ""} onClick={()=>setAtlasMode(false)}>Strategy map</button></div></div>
-              {atlasMode && <Suspense fallback={<p role="status">Loading this panel…</p>}><Atlas workspaceScope={`${data.room}:${data.country}`} crisisFocus={regionalFocus} incidents={w.regional||[]} onCrisis={cr=>{setRegionalFocus(cr);setTab("crisis")}} country={selected} cabinetCountry={data.country} onCountry={setSelected}/></Suspense>}
+              {atlasMode && <Suspense fallback={<p role="status">Loading this panel…</p>}><Atlas manager={data.admin} workspaceScope={`${data.room}:${data.country}`} crisisFocus={regionalFocus} incidents={w.regional||[]} onCrisis={cr=>{setRegionalFocus(cr);setTab("crisis")}} country={selected} cabinetCountry={data.country} onCountry={setSelected}/></Suspense>}
               <div className={"world-grid " + (atlasMode ? "atlas-active" : "")}>
                 <section className="map-card">
                   <div className="map-top">
@@ -986,7 +987,7 @@ export default function Game() {
                 </aside>
               </div>
               <CabinetBriefing world={w} country={data.country} onNavigate={setTab}/>
-              <Suspense fallback={<p role="status">Loading this panel…</p>}><Intelligence country={selected}/></Suspense>
+              <Suspense fallback={<p role="status">Loading this panel…</p>}><Intelligence country={data.admin?selected:data.country}/></Suspense>
               <div className="simulation-label">
                 <span>YOUR CABINET PERFORMANCE</span>
                 <small>
@@ -1636,7 +1637,7 @@ export default function Game() {
                 </button>,
               )}
               <MutualAid world={w} country={data.country} busy={busy} onAction={act}/>
-              <Suspense fallback={<p role="status">Loading this panel…</p>}><RegionalCommand focus={regionalFocus} world={w} country={data.country} busy={busy} onAction={act} onLocate={cr=>{setRegionalFocus({...cr});setSelected(cr.country);setAtlasMode(true);setTab("world")}}/></Suspense>
+              <Suspense fallback={<p role="status">Loading this panel…</p>}><RegionalCommand manager={data.admin} focus={regionalFocus} world={w} country={data.country} busy={busy} onAction={act} onLocate={cr=>{setRegionalFocus({...cr});setSelected(cr.country);setAtlasMode(true);setTab("world")}}/></Suspense>
               <div className="cards two">
                 {w.crises.map((cr: any) => (
                   <section className="panel crisis-card" key={cr.id}>
@@ -2170,15 +2171,13 @@ export default function Game() {
                   <h2>Room {data.room}</h2>
                   <p>
                     {data.humans.length} human cabinet ·{" "}
-                    {10 - data.humans.length} autonomous cabinets. Share the
-                    room link and have each team claim its cabinet before the
-                    first tick.
+                    {10 - data.humans.length} autonomous cabinets. Assign verified delegates to the five cabinet seats in Teams below.
                   </p>
                   <button
                     className="secondary"
                     onClick={() => setModal({ type: "session" })}
                   >
-                    <Users size={16} /> Session access
+                    <Users size={16} /> Session information
                   </button>
                 </section>
                 <section className="panel">
@@ -2197,6 +2196,7 @@ export default function Game() {
                   </button>
                 </section>
               </div>
+              <Suspense fallback={<p role="status">Loading teams…</p>}><TeamManager/></Suspense>
               <Suspense fallback={<p role="status">Loading this panel…</p>}><AdminConsole world={w} humans={data.humans} busy={busy} onAction={act}/></Suspense>
               <Suspense fallback={<p role="status">Loading this panel…</p>}><ScenarioEditor room={data.room} world={w} busy={busy} onAction={act}/></Suspense>
               <section className="panel">

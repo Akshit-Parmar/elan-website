@@ -44,3 +44,11 @@ test('access page declares UTF-8 and explains the single website login',async()=
  assert.equal(response.headers.get('content-type'),'text/html; charset=utf-8');
  const html=await response.text();assert.ok(html.includes('<meta charset="utf-8">'));assert.ok(html.includes('Élan Crisis Command'));assert.ok(html.includes('No separate game account or cabinet password is needed.'));assert.ok(html.includes('AbortSignal.timeout(15000)'));assert.ok(!html.includes('type="password"'));
 });
+
+test('local dataset URLs enforce cabinet ownership; managers can inspect all',async()=>{
+ const original=globalThis.fetch;
+ try{for(const manager of [false,true]){globalThis.fetch=async()=>Response.json({...base,manager});for(const file of ['local-US-index','local-US-0','towns-IN']){const response=await websiteFetch(new Request('https://game.test/atlas-data/'+file+'.json',{headers:{cookie:'elan_website=abc'}}),env);assert.equal(response.status,manager||file==='towns-IN'?200:403)}}}finally{globalThis.fetch=original}
+});
+test('participants cannot load or mutate team assignments',async()=>{const original=globalThis.fetch;globalThis.fetch=async()=>Response.json(base);try{for(const method of ['GET','POST'])assert.equal((await websiteFetch(new Request('https://game.test/api/teams',{method,headers:{cookie:'elan_website=abc',Origin:'https://game.test'},...(method==='POST'?{body:'{"action":"assign"}'}:{})}),env)).status,403)}finally{globalThis.fetch=original}});
+
+test('encoded dataset paths cannot bypass ownership checks',async()=>{const original=globalThis.fetch;globalThis.fetch=async()=>Response.json(base);try{for(const path of ['/atlas-data/%6cocal-US-index.json','/%61tlas-data/local-US-0.json'])assert.equal((await websiteFetch(new Request('https://game.test'+path,{headers:{cookie:'elan_website=abc'}}),env)).status,403)}finally{globalThis.fetch=original}});

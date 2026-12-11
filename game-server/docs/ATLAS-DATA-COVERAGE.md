@@ -41,3 +41,15 @@ Data requests have loading, retry and timeout handling; map and search depend on
 ## Verification
 
 Production build and TypeScript checks; game/access/source regression suites; browser checks with controlled fixtures for assigned-country start, history/common-year comparison, scenario panel, US/India record selection, facility search, bookmark persistence, mobile width and unavailable map tiles. Fixture-based tests do not prove live third-party availability or production deployment. After pushing, verify both Cloudflare deployments and authorised/unauthorised access on the live domain.
+
+## Map reliability, access and organiser update
+
+Local records are split by state: a small country index loads first, followed by the selected state. The legacy town dataset is fetched separately only for India. Building polygons can be selected on both street and 3D maps; unnamed footprints are described as mapped buildings, with no invented occupancy or capacity. The map has a direct city/place search field.
+
+Map tiles, fonts and elevation use fixed-provider proxy paths under /crisis-command/map/, with browser/edge caching and upstream timeouts. These endpoints contain public geographic data only. Game sessions, local-record endpoints and team actions retain their access checks. The map still depends on upstream coverage, network availability and WebGL support; retry and relief/street options remain available.
+
+Participants receive only their own cabinet's regional operational records. Local statistical file requests for other countries are rejected server-side, and the UI offers public geographic exploration without foreign dossiers. Organisers retain all-country inspection. Public aid requests retain only the destination/status/transport information needed to offer assistance; foreign deployment boards, service scores and internal logs are not transmitted.
+
+Admin control room now includes five-seat team assignment, verified account email matching, registered attendee selection, per-country readiness and event opening/closing. It uses the existing elan_crisis_control authority, not a second identity or team database. Existing registration/payment conditions still apply. Staff permissions remain in website admin, linked from this panel.
+
+Scenario Studio supports situation bulletins and forecast revisions. Forecast intensity, timing and exposure can change only before impact, with no committed responses. All changes require an explanatory note and are recorded in the incident log/news. Active impacts cannot be silently rewritten. Existing pause/run, manual tick, consequences, broadcasts and directive-review controls remain available.

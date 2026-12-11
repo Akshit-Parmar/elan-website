@@ -35,3 +35,19 @@ export function withdrawScenario(w:World,id:string){
  c.phase='Resolved';c.withdrawn=true;c.log.push({tick:w.tick,text:'Organiser withdrew this forecast before responses were committed. No impact applied.'});
  w.news.unshift({id:c.id+'-withdrawn',title:`Exercise withdrawn: ${c.name}`,body:'The organiser withdrew this forecast. Its history is retained.',country:c.country,kind:'Regional',tick:w.tick,at:Date.now()});w.news=w.news.slice(0,100);
 }
+
+export function updateScenario(w:World,id:string,note:string,patch?:{start:number;severity:number;exposed:number}){
+ if(w.status==='Closed')throw Error('The session is closed.');
+ const c=w.regional?.find(c=>c.id===id);if(!c||c.withdrawn)throw Error('Select an existing incident.');
+ if(typeof note!=='string'||note.trim().length<8||note.length>500)throw Error('Explain the update in 8–500 characters.');
+ let change='Situation update';
+ if(patch){
+  if(c.phase!=='Forecast'||c.deployments.some(d=>!d.cancelled))throw Error('Impact parameters can change only before impact, without committed responses. Publish a situation update instead.');
+  const draft={country:c.country,name:c.name,hazard:c.hazard,lat:c.lat,lon:c.lon,duration:c.end-c.start,...patch};
+  const error=scenarioError({...w,regional:(w.regional||[]).filter(r=>r.id!==id)},draft);if(error)throw Error(error);
+  change=`Forecast revised: impact tick ${c.start} → ${draft.start}; intensity ${c.severity} → ${draft.severity}; exposure ${c.exposed} → ${draft.exposed}`;
+  c.start=draft.start;c.end=draft.start+draft.duration;c.severity=draft.severity;c.exposed=draft.exposed;
+ }
+ c.log.push({tick:w.tick,text:`Organiser: ${change}. ${note.trim()}`});
+ w.news.unshift({id:crypto.randomUUID(),title:`Exercise update: ${c.name}`,body:`${change}. ${note.trim()}`,country:c.country,kind:'Regional',tick:w.tick,at:Date.now()});w.news=w.news.slice(0,100);
+}

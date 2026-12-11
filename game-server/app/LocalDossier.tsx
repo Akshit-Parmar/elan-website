@@ -1,7 +1,7 @@
 import NationalIndicators from './NationalIndicators';
 import {useEffect,useMemo,useState} from 'react';
 import {ArrowUpRight,ChevronRight,Globe2,MapPin,Search,Users,House,BookOpen,Briefcase,LocateFixed} from 'lucide-react';
-import towns from '../data/india-towns.json';
+import {useAtlasData} from './useAtlasData';
 import india from '../data/india-intelligence.json';
 import {cityCandidates,automaticRecord,cityMetrics,type TownRecord} from '../lib/cityRecords';
 import type {MapPlace,RegionFeature,RegionData} from '../lib/localPlaces';
@@ -9,8 +9,9 @@ import {publicCountries} from './CountryProfile';
 const fmt=(n:number)=>n.toLocaleString('en-IN');
 const pct=(n:number|null)=>n===null?'—':n.toFixed(1)+'%';
 export default function LocalDossier({place,region,regions,cabinet,onClose,onZoom,onRegion}:{place:MapPlace;region?:RegionFeature;regions?:RegionData;cabinet:string;onClose:()=>void;onZoom:()=>void;onRegion:(f:RegionFeature)=>void}){
+ const {data:towns=[]}=useAtlasData<TownRecord[]>(place.country==='IN'?'towns-IN':'');
  const state=place.state||region?.properties.name||'',isRegion=place.source==='Boundary snapshot';
- const candidates=useMemo(()=>cityCandidates(towns,place.name,state,place.country,place.kind),[place.name,state,place.country,place.kind]);
+ const candidates=useMemo(()=>cityCandidates(towns,place.name,state,place.country,place.kind),[towns,place.name,state,place.country,place.kind]);
  const [choice,setChoice]=useState<TownRecord|undefined>(),[tab,setTab]=useState('Overview');
  useEffect(()=>{setChoice(undefined);setTab('Overview')},[place.name,place.country,place.lat,place.lon]);
  const record=choice||automaticRecord(candidates),m=record?cityMetrics(record):null;

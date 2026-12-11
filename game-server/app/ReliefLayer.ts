@@ -1,3 +1,4 @@
+import {gamePath} from './gamePath';
 import L from 'leaflet';
 import {DEM_URL,TERRAIN_CREDIT,shadeTerrain} from '../lib/terrain';
 export function createReliefLayer(onError:()=>void,onLoaded:()=>void){
@@ -8,7 +9,7 @@ export function createReliefLayer(onError:()=>void,onLoaded:()=>void){
   const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
   queue.push(()=>{if(discarded.has(canvas)){active--;pump();return}const controller=new AbortController();pending.add(controller);controllers.set(canvas,controller);const timer=setTimeout(()=>controller.abort(),15000);
    (async()=>{try{
-    const url=DEM_URL.replace('{z}',String(coords.z)).replace('{x}',String(coords.x)).replace('{y}',String(coords.y));
+    const url=gamePath('/map/elevation/{z}/{x}/{y}.png').replace('{z}',String(coords.z)).replace('{x}',String(coords.x)).replace('{y}',String(coords.y));
     const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw Error('Elevation unavailable');
     const bitmap=await createImageBitmap(await response.blob());if(stopped||discarded.has(canvas)){bitmap.close();return}
     const ctx=canvas.getContext('2d',{willReadFrequently:true})!;ctx.drawImage(bitmap,0,0,256,256);bitmap.close();

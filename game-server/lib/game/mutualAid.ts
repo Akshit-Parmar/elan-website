@@ -1,7 +1,7 @@
 import type {World} from './engine.ts';
 export const aidPackages={medical:{name:'Medical supplies',resource:'medicine',quantity:5,effect:'Restore 20 regional health points on arrival.'},food:{name:'Emergency food',resource:'food',quantity:10,effect:'Reduce regional welfare disruption by 25% for two settlements from arrival.'},repair:{name:'Repair materials',resource:'materials',quantity:8,effect:'Restore 15 points each to roads, water and power on arrival.'}} as const;
 export type AidKind=keyof typeof aidPackages;
-export type AidRequest={id:string;incident:string;country:string;kind:AidKind;requested:number;expires:number;status:'Open'|'In transit'|'Delivered'|'Cancelled'|'Expired';donor?:string;due?:number;accepted?:number;delivered?:number};
+export type AidRequest={incidentName?:string;incidentResolved?:boolean;transportDelay?:number;id:string;incident:string;country:string;kind:AidKind;requested:number;expires:number;status:'Open'|'In transit'|'Delivered'|'Cancelled'|'Expired';donor?:string;due?:number;accepted?:number;delivered?:number};
 function requireThat(v:unknown,message:string):asserts v{if(!v)throw Error(message)}
 export function requestAid(w:World,country:string,incident:string,kind:AidKind){
  const c=w.regional?.find(c=>c.id===incident);requireThat(w.status!=='Closed','The simulation is closed.');requireThat(c&&c.country===country,'Only the affected cabinet can request aid.');requireThat(['Impact','Recovery'].includes(c.phase),'Aid can be requested during impact or recovery.');requireThat(Object.hasOwn(aidPackages,kind),'Choose a supported aid package.');requireThat(w.tick<=21,'There is not enough time for a new aid request.');
@@ -12,8 +12,8 @@ export function shipmentError(w:World,donor:string,r:AidRequest){
  if(w.status==='Closed')return 'The simulation is closed.';
  if(r.status!=='Open'||w.tick>=r.expires)return 'This request is no longer open.';
  if(donor===r.country)return 'Your cabinet cannot donate to itself.';
- const c=w.regional?.find(c=>c.id===r.incident);if(!c||c.phase==='Resolved')return 'This incident has ended.';
- const due=w.tick+2+(c.services.roads<50?1:0);if(due>24)return 'This shipment would arrive after the session ends.';
+ const c=w.regional?.find(c=>c.id===r.incident);if(c?c.phase==='Resolved':r.incidentResolved!==false)return 'This incident has ended.';
+ const due=w.tick+2+(c?(c.services.roads<50?1:0):(r.transportDelay||0));if(due>24)return 'This shipment would arrive after the session ends.';
  if((w.aid||[]).filter(a=>a.donor===donor&&a.status==='In transit').length>=2)return 'Both international shipment slots are in use.';
  const country=w.countries[donor],pack=aidPackages[r.kind];if(!country)return 'Country not found.';
  if(country.treasury<3||country.fuel<2||country[pack.resource]<pack.quantity)return `Requires 3 BU, 2 fuel and ${pack.quantity} ${pack.resource}.`;

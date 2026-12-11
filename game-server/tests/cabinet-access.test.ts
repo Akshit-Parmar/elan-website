@@ -11,5 +11,5 @@ test('five accounts share their assigned cabinet without foreign private data',a
   assert.equal(data.country,'US');assert.equal(data.access.seat,seat);assert.equal(data.admin,false);assert.equal(data.state.countries.IN.public,true);assert.notEqual(data.state.countries.US.public,true);
  }
  const observer=await (await handleGET(new Request(base+'?room='+created.room),db,'staff',false,{room:created.room,country:'IN',admin:false,observer:true,humans:['US']})).json() as any;
- assert.equal(observer.admin,false);assert.equal(observer.access.observer,true);assert.notEqual(observer.state.countries.US.public,true);
+ assert.equal(observer.admin,false);assert.equal(observer.access.observer,true);assert.equal(observer.state.countries.US.public,true);
 });

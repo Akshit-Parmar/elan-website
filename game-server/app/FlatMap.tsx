@@ -1,3 +1,4 @@
+import {gamePath} from './gamePath';
 import {useEffect,useRef,useState} from 'react';
 import L from 'leaflet';
 import {coastalCountry} from './regionCountries';
@@ -26,10 +27,10 @@ export default function FlatMap({incidents=[],onCrisis,lat,lon,zoom,reset=0,laye
   const reportView=()=>{const c=m.getCenter();viewCallback.current([c.lat,c.lng,m.getZoom()])};m.on('moveend',reportView);reportView();
   let disposed=false;const controller=new AbortController();let timer=window.setTimeout(()=>controller.abort(),20000);
   setStatus('Loading map…');
-  fetch('https://tiles.openfreemap.org/planet',{signal:controller.signal}).then(async response=>{
+  fetch(gamePath('/map/planet'),{signal:controller.signal}).then(async response=>{
    if(!response.ok)throw Error('Map service unavailable');
    const config=await response.json() as {tiles?:unknown[]};const url=config.tiles?.[0];
-   if(typeof url!=='string'||!url.startsWith('https://tiles.openfreemap.org/'))throw Error('Invalid map source');
+   if(typeof url!=='string'||!url.startsWith(window.location.origin+gamePath('/map/vector/')))throw Error('Invalid map source');
    if(disposed)return;
    const layer=leafletLayer({url,maxDataZoom:14,...rulesFor(layerOptions.current),backgroundColor:'#f0eee4',attribution:'<a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'});
    layer.on('tileload',()=>{if(!disposed)setStatus('')});
@@ -41,6 +42,10 @@ export default function FlatMap({incidents=[],onCrisis,lat,lon,zoom,reset=0,laye
    const places:MapPlace[]=[];const vectorLayer=vector.current;
    if(vectorLayer){const z=m.getZoom(),pixel=m.project(e.latlng,z),index=vectorLayer.labelers?.getIndex(z);const labels=index?.searchBbox({minX:pixel.x-4,minY:pixel.y-4,maxX:pixel.x+4,maxY:pixel.y+4},Infinity)||[];for(const label of labels){const info=labelPlaces.get(label.draw);if(!info)continue;const ll=m.unproject(L.point(label.anchor.x,label.anchor.y),z);const owner=boundaries.features.find(f=>containsPoint(f.geometry,ll.lng,ll.lat));places.push({...info,lat:ll.lat,lon:ll.lng,country:owner?.properties.code||hit?.properties.code||coastalCountry(ll.lng,ll.lat),source:'Map tiles'})}places.sort((a,b)=>m.latLngToContainerPoint([a.lat,a.lon]).distanceTo(e.containerPoint)-m.latLngToContainerPoint([b.lat,b.lon]).distanceTo(e.containerPoint))}
 
+   if(!places.length&&m.getZoom()>=15&&vectorLayer){
+    const hits=vectorLayer.queryTileFeaturesDebug?.(e.latlng.lng,e.latlng.lat,2);
+    for(const features of hits?.values()||[])for(const item of features){if(item.layerName!=='building')continue;const p=item.feature.props;places.push({name:String(p['name:en']||p.name||'Mapped building'),kind:String(p.class||'building'),facility:true,lat:e.latlng.lat,lon:e.latlng.lng,country:hit?.properties.code||coastalCountry(e.latlng.lng,e.latlng.lat),source:'Map tiles'});break}
+   }
    localCallback.current?.({lat:e.latlng.lat,lon:e.latlng.lng,zoom:m.getZoom(),country:hit?.properties.code||'',places});marker.current?.remove();marker.current=L.circleMarker(e.latlng,{radius:7,color:'#a25029',fillColor:'#edac76',fillOpacity:1,weight:3}).addTo(m);setLocation(`${e.latlng.lat.toFixed(5)}°, ${e.latlng.lng.toFixed(5)}°`)});
   const resize=new ResizeObserver(()=>m.invalidateSize());resize.observe(element.current);
   return()=>{disposed=true;controller.abort();clearTimeout(timer);resize.disconnect();m.remove();map.current=null;marker.current=null;vector.current=null;selection.current=null;reliefLayer.current=null};

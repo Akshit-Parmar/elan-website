@@ -7,9 +7,11 @@ async function member(db: any, room: string, uid: string) {
     .bind(room, uid)
     .first();
 }
-function view(state: any, country: string, admin: boolean) {
+export function view(state: any, country: string, admin: boolean) {
   const s = structuredClone(state);
   if (!admin) {
+    s.aid=(s.aid||[]).map((a:any)=>{const incident=(s.regional||[]).find((c:any)=>c.id===a.incident);return {...a,incidentName:incident?.name,incidentResolved:!incident||incident.phase==='Resolved',transportDelay:incident&&incident.services.roads<50?1:0}});
+    s.regional=(s.regional||[]).filter((c:any)=>c.country===country);
     s.adminEvents=(s.adminEvents||[]).filter((e:any)=>e.country===country);
     for (const id of Object.keys(s.countries))
       if (id !== country) {
@@ -113,7 +115,7 @@ export async function handleGET(
       country: m.country,
       access:access?{manager:access.admin,observer:!!access.observer,seat:access.seat}:undefined,
       humans: access?access.humans:people.results.map((x:any)=>x.country),
-      state: view(state, m.country, (access?access.admin||!!access.observer:row.owner === uid)),
+      state: view(state, m.country, (access?access.admin:row.owner === uid)),
     });
   } catch (e: any) {
     return json(
