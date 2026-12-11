@@ -1,3 +1,4 @@
+import {gamePath} from "./gamePath";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { countries } from "../lib/game/engine";
@@ -14,7 +15,7 @@ export default function Auth({
   return (
     <main className="access-shell">
       <section className="access-story">
-        <img src="/elan-horse-logo-512.png" alt="Élan Summit horse logo" />
+        <img src={gamePath("/elan-horse-logo-512.png")} alt="Élan Summit horse logo" />
         <p className="eyebrow">ÉLAN SUMMIT / CRISIS COMMAND</p>
         <h1>
           Power is temporary.
@@ -57,7 +58,7 @@ export default function Auth({
             setError("");
             const fields = Object.fromEntries(new FormData(e.currentTarget));
             try {
-              const r = await fetch("/api/auth", {
+              const r = await fetch(gamePath("/api/auth"), {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ ...fields, mode }),

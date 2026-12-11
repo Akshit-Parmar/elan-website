@@ -1,0 +1,19 @@
+{
+  "name": "elan-website",
+  "main": "worker/site.mjs",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/crisis-command",
+      "/crisis-command/*"
+    ]
+  },
+  "services": [
+    {
+      "binding": "GAME",
+      "service": "elan-crisis-command"
+    }
+  ]
+}

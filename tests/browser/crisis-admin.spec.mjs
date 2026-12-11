@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
 for(const width of [390,1440])test(`Admin game controls show hosting blocker and preserve setup at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});
+ await page.route('**/assets/crisis-config.json',r=>r.fulfill({json:{gameOrigin:''}}));
  await page.route('**/assets/vendor/supabase.js',r=>r.fulfill({contentType:'text/javascript',body:`export function createClient(){return {auth:{getSession:async()=>({data:{session:{access_token:'test-only'}}})}}}` }));
  await page.route('**/functions/v1/elan-crisis-access',r=>{
   const action=r.request().postDataJSON().action;

@@ -1,32 +1,14 @@
-CRISIS COMMAND UPDATE — 11 DECEMBER 2026
-This ZIP contains the complete repository contents. Extract and copy its contents into your existing repository root, replacing matching files. Do not copy the ZIP itself or add an extra parent folder. Commit and push normally.
+CRISIS COMMAND — SAME DOMAIN + PRIVATE CONTROLS — 11 DECEMBER 2026
 
-The game database is already created and configured. All four database migrations are installed. The separate game Worker is provisioned with a placeholder and still needs the full game deployment; pushing the website alone does not activate it. Read CRISIS-COMMAND-DEPLOYMENT.md for the exact settings and included deployment command. The game origin remains blank until deployment is verified.
+Extract this complete package into your existing elan-website repository root, replacing matching files. Keep the folder layout. Commit and push yourself as usual.
 
-The historical instructions below are retained for reference. Do not rerun old Supabase migrations.
+Wait for BOTH Cloudflare builds to succeed: elan-website and elan-crisis-command.
+The website command has been changed to npx wrangler deploy; the old external-address override was removed.
+The new root wrangler.jsonc binds the existing game Worker to the website Worker. Game pages, assets, login exchange and API calls stay under https://elansummit.com/crisis-command/.
 
-LATEST RECRUITMENT TOOLS UPDATE: Backend already installed. Upload this package for scorecards, ownership/deadlines and overdue filters. Daily admin email alerts are live. See docs/RECRUITMENT-TEAM-TOOLS.md. Do not rerun older SQL instructions below.
+Included: public preview has no management forms even for signed-in admins; management remains in the admin portal. The detailed atlas is the initial map; 3D terrain, shaded relief and street modes remain available. Strategy overview is optional. The briefing appears below the map.
 
-NOVEMBER 17 UPDATE: The elan-v2 backend is already updated. Do not rerun the historical SQL files. See docs/UPDATE-2026-11-17.md for the live status and current worker setup. The old APPLICANT_MAIL_JOB_TOKEN environment setup below is superseded by the Vault-verification worker.
+No new database or migrations are required. The existing game room and paused/closed settings remain in the existing databases.
+After both builds, refresh the admin portal and select Open full game. The browser must stay on elansummit.com/crisis-command/. Check terrain rendering on your device; online map tiles require network access. Participants still need the authorised payment, assignment and open-event checks.
 
-APPOINTMENT FIX: Run scripts/fix-leadership-identity.sql in Supabase SQL Editor. Leadership conflicts now use account IDs instead of display labels; genuine conflicts name the assigned account.
-
-LEADERSHIP RECRUITMENT: Run scripts/leadership-recruitment.sql LAST, after the earlier recruitment upgrades; redeploy elan-api and the website. Read docs/LEADERSHIP-RECRUITMENT.md.
-
-RECRUITMENT UPDATE: Read docs/RECRUITMENT-READINESS.md. Run scripts/recruitment-readiness.sql after the prior applicant email and status fixes; redeploy elan-api and the website. No applicant withdrawal feature is included.
-
-STATUS FIX: Run scripts/fix-application-review-validation.sql in your existing Supabase SQL Editor, then deploy the website files. Under review and other non-interview stages no longer require interview details.
-
-ÉLAN SUMMIT | GITHUB AND CLOUDFLARE
-
-Extract the ZIP. Open the inner Elan-GitHub-Deployment folder. The existing repository has scripts/build.py and dist/index.html, not a root index.html. Keep that layout.
-
-For the source-build setup: copy the contents of Elan-GitHub-Deployment to the repository root, preserving the folders (src, scripts, dist and the other project files). Replace matching files. Do not flatten dist into the root, upload the ZIP itself, or nest the whole project inside another folder. Keep repository settings, .git and unrelated files.
-
-Check the Cloudflare Pages project settings: if it runs python3 scripts/build.py, the output directory should be dist. If it publishes prebuilt files from dist without building, keep dist in that same location. Confirm a preview deployment works before merging. The production project settings are not verified by this package.
-
-NEW: OC application email automation requires the database upgrade, both Edge Function deployments and scheduled worker setup in docs/APPLICANT-AUTOMATED-EMAILS.md. Uploading GitHub files alone does not activate automated emails.
-
-Keep the Supabase changes installed from previous releases. Do not run fresh-project.sql on an existing project. See docs/APPLICANT-PORTAL.md for the Auth dashboard settings and docs/HANDOUT.md for the invitation pilot. Do not commit private keys or passwords.
-
-After deployment: check About Élan on mobile and desktop; submit a test application with an inbox you control; use the newest setup email and verify the role and destination. Closing a browser window is not a guaranteed logout. Use Sign out on shared devices.
+This package has passed TypeScript/build, routing, session/cabinet access and public-page isolation checks. The new domain routing is NOT live until pushed and both builds complete. A live browser check follows deployment.

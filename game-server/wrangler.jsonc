@@ -20,6 +20,7 @@
     "WEBSITE_GATE": "enabled",
     "WEBSITE_ORIGIN": "https://elansummit.com",
     "CRISIS_ACCESS_URL": "https://aptaodflhiopzjibyyzn.supabase.co/functions/v1/elan-crisis-access",
-    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_TzzdMGanAxC5O-5KceHlXg_pGUiu5tK"
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_TzzdMGanAxC5O-5KceHlXg_pGUiu5tK",
+    "WEBSITE_BASE_PATH": "/crisis-command"
   }
 }

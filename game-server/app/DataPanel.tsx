@@ -1,3 +1,4 @@
+import {gamePath} from "./gamePath";
 import { ArrowUpRight, Download } from "lucide-react";
 import baselines from "../data/country-baselines.json";
 import { countries } from "../lib/game/engine";
@@ -108,7 +109,7 @@ export function DataPanel({ country }: { country: string }) {
             figure.
           </p>
         </div>
-        <a className="secondary" href="/country-baselines.json" download>
+        <a className="secondary" href={gamePath("/country-baselines.json")} download>
           Download source data <Download size={14} />
         </a>
       </div>

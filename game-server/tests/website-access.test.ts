@@ -21,3 +21,20 @@ test('cabinet duties reject unrelated and privileged commands',()=>{
  assert.equal(mayCommand({...base},'budget'),false);
 });
 test('observer cannot mutate through the gateway',async()=>{const original=globalThis.fetch;globalThis.fetch=async()=>Response.json({...base,observer:true});try{const response=await websiteFetch(new Request('https://game.test/api/game',{method:'POST',headers:{Origin:'https://game.test',cookie:'elan_website=abc','Content-Type':'application/json'},body:JSON.stringify({room:base.room,type:'tick'})}),env);assert.equal(response.status,403)}finally{globalThis.fetch=original}});
+
+test('same-domain gateway redirects old host and protects prefixed resources',async()=>{
+ const e={...env,WEBSITE_ORIGIN:'https://elansummit.com',WEBSITE_BASE_PATH:'/crisis-command'};
+ const old=await websiteFetch(new Request('https://old.workers.dev/'),e);assert.equal(old.status,308);assert.equal(old.headers.get('location'),'https://elansummit.com/crisis-command/');
+ const asset=await websiteFetch(new Request('https://elansummit.com/crisis-command/assets/main.js'),e);assert.equal(asset.status,302);assert.equal(asset.headers.get('location'),'https://elansummit.com/crisis-command/access');
+ assert.equal((await websiteFetch(new Request('https://elansummit.com/crisis-command/api/game'),e)).status,401);
+ const landing=await (await websiteFetch(new Request('https://elansummit.com/crisis-command/access'),e)).text();assert.ok(landing.includes("fetch('/crisis-command/access/session'"));assert.ok(landing.includes("location.replace('/crisis-command/')"));
+});
+test('same-domain session scopes cookie and normalizes only the asset path',async()=>{
+ const original=globalThis.fetch;let assetPath='';globalThis.fetch=async()=>Response.json(base);
+ const e={...env,WEBSITE_ORIGIN:'https://elansummit.com',WEBSITE_BASE_PATH:'/crisis-command',ASSETS:{fetch:async(r:Request)=>{assetPath=new URL(r.url).pathname;return new Response('asset')}}};
+ try{
+  const session=await websiteFetch(new Request('https://elansummit.com/crisis-command/access/session',{method:'POST',headers:{Origin:'https://elansummit.com'},body:JSON.stringify({token:'abc.def.sig'})}),e);
+  assert.equal(session.status,200);assert.match(session.headers.get('set-cookie')!,/Path=\/crisis-command\/; HttpOnly; Secure/);
+  const asset=await websiteFetch(new Request('https://elansummit.com/crisis-command/assets/main.js',{headers:{cookie:'elan_website=abc.def.sig'}}),e);assert.equal(asset.status,200);assert.equal(assetPath,'/assets/main.js');
+ }finally{globalThis.fetch=original}
+});

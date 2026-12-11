@@ -1,4 +1,4 @@
-> Start with \[DEPLOY-FIRST.txt](DEPLOY-FIRST.txt). For portal and email setup, see \[Applicant portal](docs/APPLICANT-PORTAL.md) and \[Organiser workspace](docs/ORGANISER-DESK.md).
+> Start with [DEPLOY-FIRST.txt](DEPLOY-FIRST.txt). For portal and email setup, see [Applicant portal](docs/APPLICANT-PORTAL.md) and [Organiser workspace](docs/ORGANISER-DESK.md).
 
 Latest admin controls: [People, account deletion and direct OC appointments](docs/PEOPLE-AND-APPLICATION-CONTROLS.md).
 
@@ -16,7 +16,7 @@ python -m http.server 8000 --directory dist
 
 Visit http://localhost:8000. On Windows, `py` can replace `python`. Do not double-click HTML files: navigation uses root-relative URLs.
 
-Edit `src/` and `scripts/application\_pages.py`, then run:
+Edit `src/` and `scripts/application_pages.py`, then run:
 
 ```sh
 python scripts/build.py
@@ -28,17 +28,17 @@ The browser Supabase SDK is vendored in `src/vendor/` (v2.118.0); its license is
 
 ## Main folders
 
-* `dist/`: deployable frontend, including all photographs, logos and favicons.
-* `src/`: editable page fragments, styles, JavaScript and assets.
-* `scripts/`: build, verification, configuration, content seed and first-admin bootstrap.
-* `supabase/functions/elan-api/`: server API, validation and payment verification.
-* `supabase/migrations/`: database changes applied to the existing project.
-* `supabase/fresh-project.sql`: complete initial setup for a NEW EMPTY Supabase project.
-* `supabase/config.toml`: local Supabase configuration; hosted Auth settings must be configured separately.
-* `docs/SETUP.md`: setup, administration and launch configuration.
-* `docs/VERIFICATION.md`: checks actually performed and their limits.
-* `tests/`: payment/validation tests and transactional database security tests.
-* `reference/v1/`: original website source retained for parity, not active or deployable production code.
+- `dist/`: deployable frontend, including all photographs, logos and favicons.
+- `src/`: editable page fragments, styles, JavaScript and assets.
+- `scripts/`: build, verification, configuration, content seed and first-admin bootstrap.
+- `supabase/functions/elan-api/`: server API, validation and payment verification.
+- `supabase/migrations/`: database changes applied to the existing project.
+- `supabase/fresh-project.sql`: complete initial setup for a NEW EMPTY Supabase project.
+- `supabase/config.toml`: local Supabase configuration; hosted Auth settings must be configured separately.
+- `docs/SETUP.md`: setup, administration and launch configuration.
+- `docs/VERIFICATION.md`: checks actually performed and their limits.
+- `tests/`: payment/validation tests and transactional database security tests.
+- `reference/v1/`: original website source retained for parity, not active or deployable production code.
 
 ## Included application features
 
@@ -57,7 +57,6 @@ This is source code and setup data, not an export of Supabase's managed Auth ser
 Host `dist/` with a static host and deploy the API/database to Supabase. See `docs/SETUP.md`. The `.openai/hosting.json` file identifies the existing Sites project; it is not needed on an independent host.
 
 ## Downloadable laptop edition
-
 Build a ZIP containing the full source and a direct-file browsing edition:
 
 ```sh
@@ -67,8 +66,4 @@ python scripts/package-laptop.py --output /path/to/output
 Extract the resulting ZIP and open OPEN-WEBSITE.html. The separate live-connected launcher requires Python 3 and internet. The browsing edition disables backend submissions; web fonts still use the network, with local fallback fonts when offline.
 
 
-
 For the latest recruitment, deadline and review update, see docs/RELEASE-2026-11-05.md.
-
-Game deployment connection configured.
-

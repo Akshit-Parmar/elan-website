@@ -1,3 +1,4 @@
+import {gamePath} from "./gamePath";
 import {mayCommand} from "../worker/access-policy";
 const AdminConsole = lazy(() => import("./AdminConsole"));
 "use client";
@@ -92,7 +93,7 @@ export default function Game() {
     [tab, setTab] = useState("world"),
     [selected, setSelected] = useState("IN"),
     [geo, setGeo] = useState<any[]>([]),
-    [atlasMode, setAtlasMode] = useState(false),
+    [atlasMode, setAtlasMode] = useState(true),
     [layer, setLayer] = useState("Political"),
     [zoom, setZoom] = useState(1),
     [modal, setModal] = useState<any>(null),
@@ -122,11 +123,11 @@ export default function Game() {
     if (previewRef.current) return;
     try {
       let r = await fetch(
-        "/api/game" + (roomRef.current ? "?room=" + roomRef.current : ""),
+        gamePath("/api/game") + (roomRef.current ? "?room=" + roomRef.current : ""),
       );
       let v: any = await r.json();
       if ([401,403].includes(r.status)) {
-        location.assign("/access");
+        location.assign(gamePath("/access"));
         setData(null);
         dataRef.current = null;
         return;
@@ -143,7 +144,7 @@ export default function Game() {
   useEffect(() => {
     roomRef.current = new URLSearchParams(location.search).get("room") || "";
     load();
-    fetch("/world.json")
+    fetch(gamePath("/world.json"))
       .then((r) => r.json())
       .then((v: any) => setGeo(v));
     const p = setInterval(load, 4000),
@@ -224,7 +225,7 @@ export default function Game() {
     setBusy(true);
     try {
       const d = dataRef.current;
-      const r = await fetch("/api/game", {
+      const r = await fetch(gamePath("/api/game"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -267,7 +268,7 @@ export default function Game() {
   }, [now]);
   async function signal(to: string, payload: any) {
     if (previewRef.current) return;
-    await fetch("/api/game", {
+    await fetch(gamePath("/api/game"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -300,7 +301,7 @@ export default function Game() {
     if (!data || previewRef.current) return;
     const timer = setInterval(async () => {
       try {
-        const r = await fetch("/api/game", {
+        const r = await fetch(gamePath("/api/game"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -346,7 +347,7 @@ export default function Game() {
   useEffect(() => {
     const interval = setInterval(() => {
       if (publishedRef.current && streamRef.current)
-        fetch("/api/game", {
+        fetch(gamePath("/api/game"), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ type: "heartbeat", room: roomRef.current }),
@@ -399,13 +400,13 @@ export default function Game() {
   }, [now]);
   async function logout() {
     if((window as any).__ELAN_OFFLINE__){location.reload();return;}
-    await fetch('/access/logout',{method:'POST'});
-    location.assign('/access');
+    await fetch(gamePath("/access/logout"),{method:'POST'});
+    location.assign(gamePath("/access"));
     return;
     previewRef.current = false;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     Object.values(peers.current).forEach((p) => p.close());
-    await fetch("/api/auth", {
+    await fetch(gamePath("/api/auth"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mode: "logout" }),
@@ -414,7 +415,7 @@ export default function Game() {
     dataRef.current = null;
     setModal(null);
     roomRef.current = "";
-    history.replaceState(null, "", "/");
+    history.replaceState(null, "", gamePath("/"));
   }
   if (!data)
     return (
@@ -436,7 +437,7 @@ export default function Game() {
         onReady={(id) => {
           roomRef.current = id;
           signalCursor.current = 0;
-          history.replaceState(null, "", "/?room=" + id);
+          history.replaceState(null, "", gamePath("/") + "?room=" + id);
           setTab("world");
           load();
         }}
@@ -500,10 +501,10 @@ export default function Game() {
   return (
     <div className={"app-shell " + (tab === "world" ? "map-first" : "")}>
       <aside className="sidebar">
-        <a className="brand" href="/" aria-label="Crisis Command home">
+        <a className="brand" href={gamePath("/")} aria-label="Crisis Command home">
           <img
             className="brand-logo"
-            src="/elan-horse-logo-512.png"
+            src={gamePath("/elan-horse-logo-512.png")}
             alt="Élan horse logo"
           />
           <span>
@@ -650,8 +651,7 @@ export default function Game() {
                 </button>,
               )}
               <BaselineStrip country={data.country} />
-              <CabinetBriefing world={w} country={data.country} onNavigate={setTab}/>
-              <div className="atlas-switch"><div><span className="eyebrow">OPERATIONS THEATRE</span><strong>{meta(selected).name}</strong></div><div className="segmented"><button className={atlasMode ? "selected" : ""} onClick={()=>setAtlasMode(true)}>Street atlas</button><button className={!atlasMode ? "selected" : ""} onClick={()=>setAtlasMode(false)}>Strategy map</button></div></div>
+              <div className="atlas-switch"><div><span className="eyebrow">OPERATIONS THEATRE</span><strong>{meta(selected).name}</strong></div><div className="segmented"><button className={atlasMode ? "selected" : ""} onClick={()=>setAtlasMode(true)}>Terrain & places</button><button className={!atlasMode ? "selected" : ""} onClick={()=>setAtlasMode(false)}>Strategy map</button></div></div>
               {atlasMode && <Suspense fallback={<p role="status">Loading this panel…</p>}><Atlas crisisFocus={regionalFocus} incidents={w.regional||[]} onCrisis={cr=>{setRegionalFocus(cr);setTab("crisis")}} country={selected} cabinetCountry={data.country} onCountry={setSelected}/></Suspense>}
               <div className={"world-grid " + (atlasMode ? "atlas-active" : "")}>
                 <section className="map-card">
@@ -982,6 +982,7 @@ export default function Game() {
                   </section>
                 </aside>
               </div>
+              <CabinetBriefing world={w} country={data.country} onNavigate={setTab}/>
               <Suspense fallback={<p role="status">Loading this panel…</p>}><Intelligence country={selected}/></Suspense>
               <div className="simulation-label">
                 <span>YOUR CABINET PERFORMANCE</span>
@@ -1180,7 +1181,6 @@ export default function Game() {
           {tab === "economy" && (
             <>
               <BaselineStrip country={data.country} />
-              <CabinetBriefing world={w} country={data.country} onNavigate={setTab}/>
               {heading(
                 "FINANCE & RESOURCES",
                 "Every decision has a cost.",
@@ -2766,7 +2766,7 @@ export default function Game() {
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(
-                        location.origin + "/?room=" + data.room,
+                        location.origin + gamePath("/") + "?room=" + data.room,
                       );
                       setToast("Room link copied.");
                     } catch {
