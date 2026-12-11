@@ -7,7 +7,7 @@ Updated 11 December 2026. The package contains the complete website (based on su
 - The `crisis_access` migration has ALREADY been applied to Élan’s Supabase project `aptaodflhiopzjibyyzn`. Do not apply the included initial migration again to that project.
 - The `elan-crisis-access` Edge Function is deployed and active. An anonymous request was verified to return HTTP 401.
 - Event access is CLOSED. There is no configured edition or game room yet. Existing registration, recruitment, email and calendar functions were not replaced.
-- The website integration is tracked in Akshit-Parmar/elan-website. Publishing the website preview does not deploy the game Worker. The D1 database has been created in the Élan Cloudflare account. The game Worker and its database tables have NOT been deployed yet.
+- The website integration is tracked in Akshit-Parmar/elan-website. Publishing the website preview does not deploy the game Worker. The D1 database has been created in the Élan Cloudflare account. All four D1 migrations are installed. A separate Worker named elan-crisis-command has been provisioned, but currently contains only the initial Cloudflare placeholder. The full game deployment still needs its own build connection. Do not enable gameOrigin until that deployment succeeds.
 
 ## Website deployment
 
@@ -33,7 +33,7 @@ For a separate Cloudflare Worker connected to this repository, use:
 | Deploy command | `npx wrangler d1 migrations apply DB --remote && npm run deploy` |
 | Node version | `22` or newer |
 
-The deployment identity must have permission to deploy Workers and apply D1 migrations in the Élan account. Do not change the existing website Worker's root directory or deployment command to these values.
+The deployment identity must have permission to deploy Workers and apply D1 migrations in the Élan account. Do not change the existing website Worker's root directory or deployment command to these values. Its deploy command remains `npx wrangler deploy`. Use a separate build connection for the game: Cloudflare binds each build to its own Worker identity. Do not clear WRANGLER_CI_MATCH_TAG or deploy the game through the website build. The included guard rejects a mismatched WRANGLER_CI_OVERRIDE_NAME before deployment.
 
 Alternatively, from `game-server/` on a computer with Node 22.13 or newer:
 

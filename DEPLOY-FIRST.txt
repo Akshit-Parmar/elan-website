@@ -1,7 +1,7 @@
 CRISIS COMMAND UPDATE — 11 DECEMBER 2026
 This ZIP contains the complete repository contents. Extract and copy its contents into your existing repository root, replacing matching files. Do not copy the ZIP itself or add an extra parent folder. Commit and push normally.
 
-The game database is already created and configured. The separate game Worker still needs deployment; pushing the website alone does not activate it. Read CRISIS-COMMAND-DEPLOYMENT.md for the exact settings and included deployment command. The game origin remains blank until deployment is verified.
+The game database is already created and configured. All four database migrations are installed. The separate game Worker is provisioned with a placeholder and still needs the full game deployment; pushing the website alone does not activate it. Read CRISIS-COMMAND-DEPLOYMENT.md for the exact settings and included deployment command. The game origin remains blank until deployment is verified.
 
 The historical instructions below are retained for reference. Do not rerun old Supabase migrations.
 
