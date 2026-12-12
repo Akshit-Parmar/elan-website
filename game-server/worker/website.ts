@@ -1,6 +1,8 @@
 import {mapFetch} from './maps.ts';
 import {handleGET,handlePOST} from '../lib/game/server.ts';
 import {allowed,denial,mayCommand,type Access} from './access-policy.ts';
+// Coalesce concurrent checks only; never reuse an authorisation after it completes.
+const pendingChecks=new Map<string,Promise<Access>>();
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Permissions-Policy':'camera=(self), microphone=(self), geolocation=()'};
 const json=(body:unknown,status=200)=>Response.json(body,{status,headers});
 const landing=(base:string)=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Élan · Game access</title><style>body{background:#13292f;color:#ecdfc7;font:18px/1.6 system-ui;max-width:700px;margin:12vh auto;padding:24px}h1{line-height:1.2}a{color:inherit;display:inline-block;margin:12px 20px 0 0}small{display:block;color:#b7c8c9}</style></head><body><main><h1>Élan Crisis Command</h1><p id="status" role="status">Use your existing Élan website account to open the game.</p><small>No separate game account or cabinet password is needed.</small><nav aria-label="Return to Élan"><a href="/admin?section=crisis_command">Return to admin portal</a><a href="/crisis-preview.html">Check participant access</a></nav></main><script>const p=new URLSearchParams(location.hash.slice(1));const token=p.get('token');history.replaceState(null,'',location.pathname);if(token){document.querySelector('#status').textContent='Checking your Élan access…';fetch('${base}/access/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:AbortSignal.timeout(15000)}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'Access could not be verified.');location.replace('${base}/')}).catch(e=>document.querySelector('#status').textContent=e.name==='TimeoutError'?'The access check timed out. Return to your portal and open the game again.':e.message)}</script></body></html>`;
@@ -13,7 +15,7 @@ export async function websiteFetch(r:Request,env:any){
  if(path.startsWith('/map/'))return await mapFetch(path,base,url.origin)||json({error:'Map resource not found'},404);
  if(path==='/access')return new Response(landing(base),{headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
  if(!env.CRISIS_ACCESS_URL||!env.SUPABASE_PUBLISHABLE_KEY)return json({error:'Website access is not configured.'},503);
- const check=async(token:string):Promise<Access>=>{const response=await fetch(env.CRISIS_ACCESS_URL,{method:'POST',headers:{Authorization:'Bearer '+token,apikey:env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{"action":"access"}',signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error('Website session expired or access unavailable. Return to the website and sign in.');return await response.json() as Access};
+ const check=(token:string):Promise<Access>=>{const key=env.CRISIS_ACCESS_URL+'|'+token;const pending=pendingChecks.get(key);if(pending)return pending;const task=(async()=>{const response=await fetch(env.CRISIS_ACCESS_URL,{method:'POST',headers:{Authorization:'Bearer '+token,apikey:env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{"action":"access"}',signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error('Website session expired or access unavailable. Return to the website and sign in.');return await response.json() as Access})().finally(()=>pendingChecks.delete(key));pendingChecks.set(key,task);return task};
  try{
   if(r.method==='OPTIONS'&&path==='/access/create-room'&&r.headers.get('origin')===env.WEBSITE_ORIGIN)return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Origin':env.WEBSITE_ORIGIN,'Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'POST'}});
   if(path==='/access/logout'){if(r.method!=='POST'||r.headers.get('origin')!==url.origin)return json({error:'Origin rejected'},403);return new Response('{}',{headers:{...headers,'Set-Cookie':`elan_website=; Path=${base||''}/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`}})}
@@ -60,6 +62,12 @@ export async function websiteFetch(r:Request,env:any){
    }else return json({error:'Method not allowed'},405);
   }else if(path.startsWith('/api/'))return json({error:'Not found'},404);
   else {const assetUrl=new URL(r.url);assetUrl.pathname=path;result=await env.ASSETS.fetch(new Request(assetUrl,r));}
-  const h=new Headers(result.headers);Object.entries(headers).forEach(([k,v])=>h.set(k,v));return new Response(result.body,{status:result.status,headers:h});
+  const h=new Headers(result.headers);Object.entries(headers).forEach(([k,v])=>h.set(k,v));
+  // Fingerprinted code contains no session data. Cache it privately; API and records stay no-store.
+  if(/^\/assets\/[A-Za-z0-9_-]+-[A-Za-z0-9_-]+\.(js|css)$/.test(path)&&result.ok){
+   const type=h.get('Content-Type')||'';if(type.includes('text/html'))return new Response('Asset missing; reload after deployment.',{status:404,headers:{'Cache-Control':'no-store'}});
+   h.set('Cache-Control','private, max-age=31536000, immutable');
+  }
+  return new Response(result.body,{status:result.status,headers:h});
  }catch{return json({error:'Access could not be verified. Return to the website and sign in again.'},503)}
 }

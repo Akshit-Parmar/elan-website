@@ -23,3 +23,5 @@ fs.writeFileSync(path.join(destination,'coverage.json'),JSON.stringify(report));
 console.log('Built on-demand country data and coverage report');
 
 for(const [code,regions] of Object.entries(read('admin1.json')))fs.writeFileSync(path.join(destination,'regions-'+code+'.json'),JSON.stringify(regions));
+
+fs.copyFileSync(path.join(root,'data','world-boundaries.json'),path.join(destination,'world-boundaries.json'));

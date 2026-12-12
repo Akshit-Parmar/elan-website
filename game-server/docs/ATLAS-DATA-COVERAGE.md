@@ -53,3 +53,17 @@ Participants receive only their own cabinet's regional operational records. Loca
 Admin control room now includes five-seat team assignment, verified account email matching, registered attendee selection, per-country readiness and event opening/closing. It uses the existing elan_crisis_control authority, not a second identity or team database. Existing registration/payment conditions still apply. Staff permissions remain in website admin, linked from this panel.
 
 Scenario Studio supports situation bulletins and forecast revisions. Forecast intensity, timing and exposure can change only before impact, with no committed responses. All changes require an explanatory note and are recorded in the incident log/news. Active impacts cannot be silently rewritten. Existing pause/run, manual tick, consequences, broadcasts and directive-review controls remain available.
+
+## Panel-loading correction
+
+The atlas controls are included in the initial UI. The street renderer starts loading immediately, and country-outline JSON is fetched independently rather than blocking renderer code. A loading/error boundary offers recovery if a renderer bundle is delayed or unavailable. Browser tests deliberately withhold country outlines and verify that the map container mounts first.
+
+Concurrent requests using the same session share only the currently pending authority check; there is no persisted authorisation cache. Later requests revalidate. Successful fingerprinted JS/CSS responses use private immutable browser caching. API responses, local records and authenticated HTML retain no-store. Missing bundles cannot fall through to HTML with a successful script response.
+
+### Tile latency update — 12 December 2026
+
+Both renderers now use the same verified, pinned OpenFreeMap release in `app/mapSource.ts` and start geographic requests without a serial TileJSON fetch. The compatibility `/map/planet` endpoint remains for older clients. Review `MAP_SNAPSHOT` when adopting a new provider release; a versioned URL deliberately keeps cached geography stable.
+
+The map proxy streams upstream `Content-Encoding` unchanged for binary resources; rewritten JSON must not retain that header. Dated vector paths receive immutable one-year browser caching. `worker/site.mjs` additionally caches only successful public geographic responses at the website edge; private game state, access, records and HTML bypass it. Both Workers must be redeployed. The map cache contains no participant records.
+
+Street tiles use a one-tile buffer and idle updates to avoid fetching large offscreen areas during panning. The initial renderer has a 12-second recovery notice. These changes remove avoidable overhead, not the cost of downloading uncached geographic detail. Measurements from the diagnostic environment are not a guarantee of participant latency.

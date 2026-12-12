@@ -4,12 +4,13 @@ import maplibregl,{type GeoJSONSource,type Map as GLMap} from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import {terrainStyle} from './terrainStyle';
 import type {StreetMapProps} from './StreetMap';
-import boundaries from '../data/world-boundaries.json';
+import {mapBoundaries as boundaries,useMapBoundaries} from './mapBoundaries';
 import {placeKinds,type MapPlace} from '../lib/localPlaces';
 import {containsPoint} from '../lib/geography';
 import L from 'leaflet';
 maplibregl.setWorkerCount(2);maplibregl.setMaxParallelImageRequests(8);
 export default function Terrain3D(props:StreetMapProps & {onUnavailable:()=>void}){
+ const boundariesReady=useMapBoundaries();
  const element=useRef<HTMLDivElement>(null),map=useRef<GLMap|null>(null),current=useRef(props);current.current=props;
  const incidentSignature=JSON.stringify((props.incidents||[]).map(c=>[c.id,c.lat,c.lon,c.phase]));
  const [retry,setRetry]=useState(0);
@@ -28,9 +29,9 @@ export default function Terrain3D(props:StreetMapProps & {onUnavailable:()=>void
   return()=>{disposed=true;clearTimeout(timer);resize.disconnect();m.remove();map.current=null};
  },[retry]);
  useEffect(()=>{map.current?.easeTo({center:[props.lon,props.lat],zoom:props.zoom-1,duration:500})},[props.lat,props.lon,props.zoom,props.reset]);
- useEffect(()=>{const m=map.current;if(!ready||!m)return;const f=boundaries.features.find(f=>f.properties.code===props.profile);(m.getSource('selection') as GeoJSONSource)?.setData((f||{type:'FeatureCollection',features:[]}) as any)},[ready,props.profile]);
+ useEffect(()=>{const m=map.current;if(!ready||!m)return;const f=boundaries.features.find(f=>f.properties.code===props.profile);(m.getSource('selection') as GeoJSONSource)?.setData((f||{type:'FeatureCollection',features:[]}) as any)},[ready,props.profile,boundariesReady]);
  useEffect(()=>{const m=map.current;if(!ready||!m)return;for(const [key,ids] of Object.entries({borders:['borders'],water:['rivers','water-names','river-names'],roads:['roads','rail','paths','road-names'],terrain:['landcover','parks','relief','peak-names']})){for(const id of ids)m.setLayoutProperty(id,'visibility',props.layers[key as keyof typeof props.layers]?'visible':'none')}m.setTerrain(props.layers.terrain?{source:'elevation',exaggeration:1}:null)},[props.layers,ready]);
- useEffect(()=>{const m=map.current;if(!m||!props.focusCountry)return;const f=boundaries.features.find(f=>f.properties.code===props.focusCountry);if(f){const b=L.geoJSON(f as any).getBounds();m.fitBounds([[b.getWest(),b.getSouth()],[b.getEast(),b.getNorth()]],{padding:35,maxZoom:7,duration:700})}},[props.focusCountry]);
+ useEffect(()=>{const m=map.current;if(!m||!props.focusCountry)return;const f=boundaries.features.find(f=>f.properties.code===props.focusCountry);if(f){const b=L.geoJSON(f as any).getBounds();m.fitBounds([[b.getWest(),b.getSouth()],[b.getEast(),b.getNorth()]],{padding:35,maxZoom:7,duration:700})}},[props.focusCountry,boundariesReady]);
  useEffect(()=>{const m=map.current;if(!ready||!m)return;(m.getSource('local-region') as GeoJSONSource)?.setData((props.regionFeature||{type:'FeatureCollection',features:[]}) as any)},[props.regionFeature,ready]);
  useEffect(()=>{const m=map.current;if(m&&props.areaFocus){const b=L.geoJSON(props.areaFocus.feature as any).getBounds();m.fitBounds([[b.getWest(),b.getSouth()],[b.getEast(),b.getNorth()]],{padding:35,maxZoom:8,duration:500})}},[props.areaFocus]);
  useEffect(()=>{const m=map.current;if(!m||!ready)return;const markers=(props.incidents||[]).filter(c=>c.phase!=='Resolved').map(cr=>{const button=document.createElement('button');button.className='regional-map-marker';button.textContent='!';button.title=`${cr.name} · ${cr.hazard} · ${cr.phase}`;button.setAttribute('aria-label',button.title+' — open Crisis centre');button.onclick=e=>{e.stopPropagation();current.current.onCrisis?.(cr)};return new maplibregl.Marker({element:button}).setLngLat([cr.lon,cr.lat]).addTo(m)});return()=>markers.forEach(m=>m.remove())},[ready,incidentSignature]);

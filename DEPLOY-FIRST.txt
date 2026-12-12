@@ -1,16 +1,21 @@
-ÉLAN — MAP, ACCESS & ADMIN FIXES — 11 DECEMBER 2026
+ÉLAN — MAP TILE LATENCY FIX — 12 DECEMBER 2026
 
-Extract the complete ZIP into your existing website repository and replace matching files. Commit and push. Wait for BOTH Cloudflare Workers to deploy successfully. Keep both Workers. No new Supabase or D1 migration is required for this update; it uses the existing Crisis Command assignment API.
+Complete website package, including all previous map, country access, teams and crisis changes.
 
-Open Admin → Crisis Command → Open full game. The game remains under elansummit.com/crisis-command/ with the existing website login.
+Replace matching files in your repository, commit and push. Wait for BOTH Cloudflare Workers to deploy: the website Worker and the game Worker. Then refresh the game once. Keep both Workers. No new database migration or credentials are needed.
 
-CHANGES
-- State-by-state local records instead of a whole-country download.
-- Building-footprint selection in street and 3D views, with honest unknown-data labels.
-- Map search for cities, villages and facilities; selecting a result moves the map.
-- Same-domain cached map/elevation resources, 3D retry and fallback controls.
-- Participant country-detail restrictions, enforced in API responses and local-data requests; organiser all-country access retained.
-- Team assignment and five-seat readiness directly in Admin control room.
-- Crisis bulletins and guarded forecast revisions with a recorded explanation.
+Changed:
+- Street and 3D maps request the verified versioned tiles directly, without waiting for remote TileJSON discovery.
+- The geographic proxy preserves upstream compression instead of stripping it.
+- Versioned tiles remain in the browser cache for return visits.
+- The website edge caches successful public geographic responses before forwarding to the game Worker. Game APIs, permissions, local records and HTML never use this cache.
+- Street map requests prioritize the visible area, with a smaller surrounding tile buffer.
+- A stalled initial map offers a retry instead of an endless loading message.
 
-After both deployments succeed, refresh the game. Confirm a participant can inspect their own records but not another country's local dossier. Test admin team assignment with an existing verified account and registered attendee. Map providers and WebGL support still affect availability. This package has not been deployed by the assistant.
+Verified: game production build; 15 atlas/proxy/cache checks; 23 website access checks; browser workflow checks; actual building-footprint selection. External provider requests in browser tests were relayed through the test environment's network proxy. These are not production latency measurements.
+
+Live diagnostic before changes: one configuration request took 7.8 seconds; one geographic tile was 1,275,658 bytes through the website and 600,323 bytes compressed upstream. Network conditions vary. No claim of instant first-time loading is made. Browser and edge caching improve repeat loads; new areas still require downloads.
+
+The tile snapshot is explicitly versioned in game-server/app/mapSource.ts. Review and update its MAP_SNAPSHOT value when adopting a newer OpenFreeMap release. This does not change game data or country permissions.
+
+NOT DEPLOYED by the assistant. Open through the existing website access flow at elansummit.com/crisis-command/ after deploying both Workers.

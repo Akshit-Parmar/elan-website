@@ -52,7 +52,7 @@ const RegionalCommand = lazy(() => import("./RegionalCommand"));
 import type {RegionalCrisis} from "../lib/game/regional";
 import Auth from "./Auth";
 import NewsTicker from "./NewsTicker";
-const Atlas = lazy(() => import("./Atlas"));
+import Atlas from "./Atlas";
 const Intelligence = lazy(() => import("./Intelligence"));
 import { BaselineStrip, DataPanel, MiniBaseline } from "./DataPanel";
 import {

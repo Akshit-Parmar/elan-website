@@ -14,7 +14,11 @@ try{
  await page.route('**/api/game*',r=>r.fulfill({json:fixture}));
  await page.route('**/map/**',r=>r.fulfill({status:502,body:'Test unavailable tiles'}));
  await page.route('https://api.worldbank.org/**',r=>{const u=new URL(r.request().url());const parts=u.pathname.split('/'),code=parts[3],indicator=parts[5];return r.fulfill({json:[{pages:1},[2020,2022,2024].map((year,i)=>({date:String(year),value:100+i*10,country:{id:code},indicator:{id:indicator}}))]})});
+ let releaseOutlines;const outlineGate=new Promise(r=>releaseOutlines=r);let outlinesFinished=false;
+ await page.route('**/atlas-data/world-boundaries.json',async r=>{await outlineGate;outlinesFinished=true;await r.fulfill({status:503,body:'Test delayed outlines'})});
  await page.goto(base);await page.getByLabel('Atlas country',{exact:true}).waitFor({timeout:30000});
+ await page.locator('.street-map').waitFor({timeout:10000});assert.equal(outlinesFinished,false,'Map must render before country outlines finish');releaseOutlines();
+
  assert.equal(await page.getByLabel('Atlas country',{exact:true}).inputValue(),'SA');
  await page.getByRole('button',{name:'History & comparison',exact:true}).first().click();
  await page.getByLabel('Compare country').selectOption('US');

@@ -1,4 +1,4 @@
-import {gamePath} from './gamePath';
+import {vectorTileURL} from './mapSource';
 import {useEffect,useRef,useState} from 'react';
 import L from 'leaflet';
 import {coastalCountry} from './regionCountries';
@@ -6,11 +6,12 @@ import {createReliefLayer} from './ReliefLayer';
 import type {StreetMapProps} from './StreetMap';
 import {leafletLayer} from 'protomaps-leaflet';
 import {pickableRulesFor as rulesFor,labelPlaces} from './mapPicking';
-import boundaries from '../data/world-boundaries.json';
+import {mapBoundaries as boundaries,useMapBoundaries} from './mapBoundaries';
 import {placeKinds,type MapPlace} from '../lib/localPlaces';
 import {containsPoint} from '../lib/geography';
 import 'leaflet/dist/leaflet.css';
 export default function FlatMap({incidents=[],onCrisis,lat,lon,zoom,reset=0,layers,profile,focusCountry,onInspect,onView,onLocalPick,regionFeature,areaFocus,relief=false}:StreetMapProps & {relief?:boolean}){
+ const boundariesReady=useMapBoundaries();
  const crisisCallback=useRef(onCrisis);crisisCallback.current=onCrisis;
  const incidentSignature=JSON.stringify(incidents.map(c=>[c.id,c.lat,c.lon,c.phase]));
  const element=useRef<HTMLDivElement>(null),map=useRef<L.Map|null>(null),marker=useRef<L.CircleMarker|null>(null);
@@ -25,18 +26,14 @@ export default function FlatMap({incidents=[],onCrisis,lat,lon,zoom,reset=0,laye
   const m=L.map(element.current,{scrollWheelZoom:true,worldCopyJump:true,minZoom:2,maxZoom:19}).setView([lat,lon],zoom);map.current=m;
   m.createPane('terrainRelief');m.getPane('terrainRelief')!.style.zIndex='350';m.getPane('terrainRelief')!.style.pointerEvents='none';
   const reportView=()=>{const c=m.getCenter();viewCallback.current([c.lat,c.lng,m.getZoom()])};m.on('moveend',reportView);reportView();
-  let disposed=false;const controller=new AbortController();let timer=window.setTimeout(()=>controller.abort(),20000);
+  let disposed=false;
   setStatus('Loading map…');
-  fetch(gamePath('/map/planet'),{signal:controller.signal}).then(async response=>{
-   if(!response.ok)throw Error('Map service unavailable');
-   const config=await response.json() as {tiles?:unknown[]};const url=config.tiles?.[0];
-   if(typeof url!=='string'||!url.startsWith(window.location.origin+gamePath('/map/vector/')))throw Error('Invalid map source');
-   if(disposed)return;
-   const layer=leafletLayer({url,maxDataZoom:14,...rulesFor(layerOptions.current),backgroundColor:'#f0eee4',attribution:'<a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'});
+  const url=vectorTileURL();
+   const layer=leafletLayer({url,maxDataZoom:14,keepBuffer:1,updateWhenIdle:true,...rulesFor(layerOptions.current),backgroundColor:'#f0eee4',attribution:'<a href="https://openfreemap.org/">OpenFreeMap</a> · © <a href="https://openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'});
    layer.on('tileload',()=>{if(!disposed)setStatus('')});
    layer.on('tileerror',()=>{if(!disposed)setStatus('Map data could not load. Check your internet connection and retry.')});
    layer.addTo(m);vector.current=layer;
-  }).catch(()=>{if(!disposed)setStatus('Map data could not load. Check your internet connection and retry.')}).finally(()=>clearTimeout(timer));
+  const timer=window.setTimeout(()=>{if(!disposed)setStatus(current=>current?'Map tiles are taking longer than expected. You can retry.':'')},12000);
   L.control.scale({imperial:false,position:'bottomleft'}).addTo(m);
   m.on('click',(e:L.LeafletMouseEvent)=>{const hit=boundaries.features.find(f=>containsPoint(f.geometry,e.latlng.lng,e.latlng.lat));if(hit)inspect.current(hit.properties.code);
    const places:MapPlace[]=[];const vectorLayer=vector.current;
@@ -48,12 +45,12 @@ export default function FlatMap({incidents=[],onCrisis,lat,lon,zoom,reset=0,laye
    }
    localCallback.current?.({lat:e.latlng.lat,lon:e.latlng.lng,zoom:m.getZoom(),country:hit?.properties.code||'',places});marker.current?.remove();marker.current=L.circleMarker(e.latlng,{radius:7,color:'#a25029',fillColor:'#edac76',fillOpacity:1,weight:3}).addTo(m);setLocation(`${e.latlng.lat.toFixed(5)}°, ${e.latlng.lng.toFixed(5)}°`)});
   const resize=new ResizeObserver(()=>m.invalidateSize());resize.observe(element.current);
-  return()=>{disposed=true;controller.abort();clearTimeout(timer);resize.disconnect();m.remove();map.current=null;marker.current=null;vector.current=null;selection.current=null;reliefLayer.current=null};
+  return()=>{disposed=true;clearTimeout(timer);resize.disconnect();m.remove();map.current=null;marker.current=null;vector.current=null;selection.current=null;reliefLayer.current=null};
  },[retry]);
  useEffect(()=>{map.current?.setView([lat,lon],zoom);marker.current?.remove();marker.current=null;setLocation('');if(zoom>=12&&map.current)marker.current=L.circleMarker([lat,lon],{radius:7,color:'#a25029',fillColor:'#edac76',fillOpacity:1}).addTo(map.current)},[lat,lon,zoom,reset,retry]);
  useEffect(()=>{if(vector.current){const rules=rulesFor(layers);vector.current.paintRules=rules.paintRules;vector.current.labelRules=rules.labelRules;vector.current.clearLayout();vector.current.redraw()}},[layers]);
- useEffect(()=>{const m=map.current;if(!m)return;selection.current?.remove();const f=boundaries.features.find(f=>f.properties.code===profile);if(f)selection.current=L.geoJSON(f as any,{interactive:false,style:{color:'#ba7441',weight:1.8,fillColor:'#d89b60',fillOpacity:.04}}).addTo(m);const visibility=()=>selection.current?.setStyle({opacity:m.getZoom()<9?1:0,fillOpacity:m.getZoom()<9?.04:0});visibility();m.on('zoomend',visibility);return()=>{m.off('zoomend',visibility)}},[profile,retry]);
- useEffect(()=>{const m=map.current;const f=boundaries.features.find(f=>f.properties.code===focusCountry);if(m&&f){marker.current?.remove();marker.current=null;setLocation('');const bounds=L.geoJSON(f as any).getBounds();m.fitBounds(bounds,{padding:[30,30],maxZoom:8})}},[focusCountry]);
+ useEffect(()=>{const m=map.current;if(!m)return;selection.current?.remove();const f=boundaries.features.find(f=>f.properties.code===profile);if(f)selection.current=L.geoJSON(f as any,{interactive:false,style:{color:'#ba7441',weight:1.8,fillColor:'#d89b60',fillOpacity:.04}}).addTo(m);const visibility=()=>selection.current?.setStyle({opacity:m.getZoom()<9?1:0,fillOpacity:m.getZoom()<9?.04:0});visibility();m.on('zoomend',visibility);return()=>{m.off('zoomend',visibility)}},[profile,retry,boundariesReady]);
+ useEffect(()=>{const m=map.current;const f=boundaries.features.find(f=>f.properties.code===focusCountry);if(m&&f){marker.current?.remove();marker.current=null;setLocation('');const bounds=L.geoJSON(f as any).getBounds();m.fitBounds(bounds,{padding:[30,30],maxZoom:8})}},[focusCountry,boundariesReady]);
  useEffect(()=>{const m=map.current;if(!m)return;reliefLayer.current?.remove();reliefLayer.current=null;setTerrainError('');if(relief&&layers.terrain){const layer=createReliefLayer(()=>setTerrainError('Some elevation tiles could not load. The street map remains available.'),()=>{});reliefLayer.current=layer;layer.addTo(m)}return()=>{reliefLayer.current?.remove();reliefLayer.current=null}},[relief,layers.terrain,retry]);
  useEffect(()=>{const m=map.current;if(!m||!regionFeature)return;const selected=L.geoJSON(regionFeature as any,{interactive:false,style:{color:'#1e777b',weight:2,fillColor:'#4bb5a5',fillOpacity:.09}}).addTo(m);return()=>{selected.remove()}},[regionFeature,retry]);
  useEffect(()=>{const m=map.current;if(m&&areaFocus){m.fitBounds(L.geoJSON(areaFocus.feature as any).getBounds(),{padding:[35,35],maxZoom:9})}},[areaFocus,retry]);

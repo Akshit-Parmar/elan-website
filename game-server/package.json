@@ -19,7 +19,7 @@
     "test:website": "node --experimental-strip-types --test tests/website-access.test.ts tests/cabinet-access.test.ts",
     "predeploy": "node scripts/check-deployment.mjs",
     "deploy:cloudflare": "node scripts/deploy-cloudflare.mjs",
-    "test:atlas": "node --experimental-strip-types --test tests/atlas-workspace.test.ts tests/national-indicators.test.mjs tests/atlas-permissions.test.ts tests/map-proxy.test.ts"
+    "test:atlas": "node --experimental-strip-types --test tests/atlas-workspace.test.ts tests/national-indicators.test.mjs tests/atlas-permissions.test.ts tests/map-proxy.test.ts tests/map-edge.test.ts"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

@@ -1,8 +1,9 @@
+import {vectorTileURL} from './mapSource';
 import {gamePath} from './gamePath.ts';
 import type {StyleSpecification} from 'maplibre-gl';
 import {DEM_URL,TERRAIN_CREDIT} from '../lib/terrain.ts';
 export function terrainStyle(origin=typeof location==='undefined'?'https://elansummit.com':location.origin):StyleSpecification{return {version:8,glyphs:new URL(gamePath('/map/fonts/{fontstack}/{range}.pbf'),origin).href.replaceAll('%7B','{').replaceAll('%7D','}'),sources:{
- world:{type:'vector',url:new URL(gamePath('/map/planet'),origin).href,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://openfreemap.org">OpenFreeMap</a>'},
+ world:{type:'vector',tiles:[vectorTileURL(origin)],minzoom:0,maxzoom:14,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://openfreemap.org">OpenFreeMap</a>'},
  elevation:{type:'raster-dem',tiles:[new URL(gamePath('/map/elevation/{z}/{x}/{y}.png'),origin).href.replaceAll('%7B','{').replaceAll('%7D','}')],tileSize:256,encoding:'terrarium',maxzoom:12,attribution:TERRAIN_CREDIT},
  'local-region':{type:'geojson',data:{type:'FeatureCollection',features:[]}},
  selection:{type:'geojson',data:{type:'FeatureCollection',features:[]}},
