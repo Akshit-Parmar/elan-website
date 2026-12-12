@@ -4,7 +4,7 @@ export type Lesson={title:string;screen:string;instruction:string;kind:string};
 export const roleLessons:Record<Seat,Lesson[]>={
  head:[
  {title:'Lead your cabinet',screen:'National record',kind:'open',instruction:'Open National record. Coordinate the five ministers; Finance controls taxes, Science assesses evidence, Foreign Affairs negotiates and Media communicates.'},
- {title:'Set a direction',screen:'World council',kind:'directive',instruction:'Submit a directive stating your priority and the responsibilities you are assigning. Submission means pending review, not automatic approval or an automatic game effect.'},
+ {title:'Set a direction',screen:'Crisis centre',kind:'directive',instruction:'Submit a directive stating your priority and the responsibilities you are assigning. Submission means pending review, not automatic approval or an automatic game effect.'},
  {title:'Protect people',screen:'Crisis centre',kind:'evacuateWorldCrisis',instruction:'Read the flood deadline, then organise evacuation. Science can also order evacuation; coordinate so you do not duplicate it. The server blocks duplicate orders.'},
  {title:'Explain the plan',screen:'Newsroom',kind:'statement',instruction:'Publish a statement explaining what is being done and what remains uncertain. Statements communicate; they do not automatically change welfare.'},
  {title:'Review the result',screen:'Session debrief',kind:'advance',instruction:'Advance the sample world to see the consequence. This instructor control is only for practice; organisers control live time.'}],

@@ -726,12 +726,13 @@ export function command(
         !w.broadcasts.some((b) => b.country === id && w.tick < b.endTick + 2),
         "Broadcast cooldown: wait two ticks.",
       );
+      const broadcastStarted=Date.now();
       w.broadcasts.push({
         id: crypto.randomUUID(),
         country: id,
         title: clean(a.title, 100),
-        start: Date.now(),
-        end: Date.now() + 240000,
+        start: broadcastStarted,
+        end: broadcastStarted + 240000,
         endTick: w.tick,
       });
       break;

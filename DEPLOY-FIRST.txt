@@ -1,3 +1,11 @@
+ÉLAN — INTERACTIVE FIELD TRAINING
+
+Read INTERACTIVE-FIELD-TRAINING-START-HERE.md. Full website package. Replace matching files, commit and push; wait for BOTH website and game Worker deployments. No new SQL. Not deployed by the assistant.
+
+Mira guides players through the ACTUAL game screens in isolated practice. Tasks advance only after the required action succeeds. Five role paths, branching consequences, replay and shared national scoring.
+
+Earlier release notes:
+
 ÉLAN — CABINET DECISIONS AND PRESS OFFICE
 
 Read CABINET-DECISIONS-AND-PRESS-START-HERE.md. Full website package; replace matching files and push. Wait for BOTH website and game Worker deployments. No new SQL. No separate minister leaderboard.

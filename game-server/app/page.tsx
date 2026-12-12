@@ -1,3 +1,4 @@
+import type {TrainingSession} from './training-contract';
 const CabinetDesk=lazy(()=>import('./CabinetDesk'));
 const PressDesk=lazy(()=>import('./PressDesk'));
 import CashFlow from './CashFlow';
@@ -102,14 +103,15 @@ const tabs = [
   ["council", "World council", Users],
   ["records", "National record", BookOpen],
 ] as const;
-export default function Game() {
+export default function Game({training}:{training?:TrainingSession}={}) {
   const [tourOpen,setTourOpen]=useState(false),[tourSuggested,setTourSuggested]=useState(false),[pendingReview,setPendingReview]=useState<any>(null);
   const pendingReviewRef=useRef<any>(null);
   useEffect(()=>()=>{pendingReviewRef.current?.resolve(false)},[]);
   const [regionalFocus,setRegionalFocus]=useState<RegionalCrisis|null>(null);
-  const [data, setData] = useState<any>(null),
+  const trainingData=training?{room:"ISOLATED-PRACTICE",country:"IN",humans:["IN","JP","CN"],admin:false,access:{manager:false,seat:training.seat},state:training.world}:null;
+  const [data, setData] = useState<any>(trainingData),
     [error, setError] = useState(""),
-    [tab, setTab] = useState("world"),
+    [tab, setTab] = useState(training?"attention":"world"),
     [selected, setSelected] = useState("IN"),
     [geo, setGeo] = useState<any[]>([]),
     [atlasMode, setAtlasMode] = useState(true),
@@ -126,7 +128,7 @@ export default function Game() {
     [watching, setWatching] = useState<string | null>(null),
     [mediaError, setMediaError] = useState(""),
     [remote, setRemote] = useState<MediaStream | null>(null);
-  useEffect(()=>{if(!data)return;try{setTourSuggested(!localStorage.getItem(`elan-tour-v1:${data.room}:${data.country}:${data.access?.seat||'admin'}`))}catch{setTourSuggested(true)}},[data?.room,data?.country,data?.access?.seat]);
+  useEffect(()=>{if(training||!data)return;try{setTourSuggested(!localStorage.getItem(`elan-tour-v1:${data.room}:${data.country}:${data.access?.seat||'admin'}`))}catch{setTourSuggested(true)}},[data?.room,data?.country,data?.access?.seat]);
   const previewRef = useRef(false);
   const roomRef = useRef(""),
     dataRef = useRef<any>(null),
@@ -139,8 +141,9 @@ export default function Game() {
     remoteVideo = useRef<HTMLVideoElement>(null),
     tickLock = useRef(false);
   useEffect(() => { window.scrollTo({top:0,behavior:"instant"}); }, [tab]);
+  useEffect(()=>{if(training){setData(trainingData);dataRef.current=trainingData}},[training?.world]);
   async function load() {
-    if (previewRef.current) return;
+    if (training||previewRef.current) return;
     try {
       let r = await fetch(
         gamePath("/api/game") + (roomRef.current ? "?room=" + roomRef.current : ""),
@@ -163,6 +166,7 @@ export default function Game() {
     }
   }
   useEffect(() => {
+    if(training)return;
     roomRef.current = new URLSearchParams(location.search).get("room") || "";
     load();
     fetch(gamePath("/world.json"))
@@ -194,6 +198,7 @@ export default function Game() {
     nodes()[0]?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        if(training)e.preventDefault();
         if (
           modal.type === "broadcast" &&
           !dataRef.current?.state.broadcasts.some(
@@ -253,6 +258,7 @@ export default function Game() {
     }
     setBusy(true);
     try {
+      if(training){const ok=await training.onAction(a);if(ok)setModal(null);return ok;}
       const d = dataRef.current;
       const r = await fetch(gamePath("/api/game"), {
         method: "POST",
@@ -299,7 +305,7 @@ export default function Game() {
   function cancelReview(){const review=pendingReviewRef.current;pendingReviewRef.current=null;setPendingReview(null);review?.resolve(false)}
   async function confirmReview(){const review=pendingReviewRef.current;if(!review)return;if(review.version!==dataRef.current.state.version){const updated={...review,version:dataRef.current.state.version};pendingReviewRef.current=updated;setPendingReview(updated);return}pendingReviewRef.current=null;setPendingReview(null);review.resolve(await act(review.a,review.close,true))}
   async function signal(to: string, payload: any) {
-    if (previewRef.current) return;
+    if (training||previewRef.current) return;
     await fetch(gamePath("/api/game"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -330,7 +336,7 @@ export default function Game() {
     return p;
   }
   useEffect(() => {
-    if (!data || previewRef.current) return;
+    if (training||!data || previewRef.current) return;
     const timer = setInterval(async () => {
       try {
         const r = await fetch(gamePath("/api/game"), {
@@ -377,6 +383,7 @@ export default function Game() {
     return () => clearInterval(timer);
   }, [data?.room]);
   useEffect(() => {
+    if(training)return;
     const interval = setInterval(() => {
       if (publishedRef.current && streamRef.current)
         fetch(gamePath("/api/game"), {
@@ -388,6 +395,7 @@ export default function Game() {
     return () => clearInterval(interval);
   }, []);
   async function camera() {
+    if(training){setMediaError("Practice broadcast: no camera or microphone is used.");return;}
     if((window as any).__ELAN_OFFLINE__){setMediaError("Live video needs the multiplayer server. Written statements work here.");return;}
     if (previewRef.current) {
       setMediaError("Enter an event room to broadcast.");
@@ -431,6 +439,7 @@ export default function Game() {
     }
   }, [now]);
   async function logout() {
+    if(training){training.onExit();return;}
     if((window as any).__ELAN_OFFLINE__){location.reload();return;}
     await fetch(gamePath("/access/logout"),{method:'POST'});
     location.assign(gamePath("/access"));
@@ -552,13 +561,14 @@ export default function Game() {
         </div>
         {data.access&&<p className="seat-label">{data.access.manager?'Event manager':data.access.observer?'Staff · Read only':({head:'Head of State',finance:'Finance Minister',foreign:'Foreign Affairs Minister',science:'Science and Policy Advisor',media:'Media and Public Relations Representative'} as Record<string,string>)[data.access.seat]}</p>}
         <nav>
-          {tabs.map(([id, label, Icon]) => (
+          {tabs.filter(([id])=>!training||training.tabs.includes(id)).map(([id, label, Icon]) => (
             <button
               key={id}
               aria-label={label}
               title={label}
               className={tab === id ? "nav active" : "nav"}
               onClick={() => {
+                if(training&&!training.onNavigate(id))return;
                 setTab(id);
                 setFilter("All");
               }}
@@ -572,7 +582,7 @@ export default function Game() {
             </button>
           ))}
         </nav>
-        <div className="sidebar-bottom">
+        <div className="sidebar-bottom" hidden={!!training}>
           <button className="nav" aria-label="Start guided tour" title="Start guided tour" onClick={()=>{setModal(null);setTab('practice');setTourOpen(false);setTourSuggested(false)}}><BookOpen size={18}/><span>Guided tour</span></button>
           <button className="nav" aria-label="Field guide" title="Field guide" onClick={() => setModal({ type: "guide" })}>
             <BookOpen size={18} />
@@ -663,8 +673,8 @@ export default function Game() {
             </button>
           </div>
         </header>
-        {tab!=='practice'&&<div className="broadcast-shortcut"><button className="primary" onClick={()=>setModal({type:"broadcast"})}><Video size={16}/> Go Live</button><span>{(window as any).__ELAN_OFFLINE__?"Camera broadcasts require the shared server edition":"Address every cabinet from your national channel"}</span></div>}
-        {tab!=='practice'&&<NewsTicker news={w.news} onOpen={()=>setTab("news")}/>}
+        {!training&&tab!=='practice'&&<div className="broadcast-shortcut"><button className="primary" onClick={()=>setModal({type:"broadcast"})}><Video size={16}/> Go Live</button><span>{(window as any).__ELAN_OFFLINE__?"Camera broadcasts require the shared server edition":"Address every cabinet from your national channel"}</span></div>}
+        {!training&&tab!=='practice'&&<NewsTicker news={w.news} onOpen={()=>setTab("news")}/>}
         {error && (
           <div className="connection-error">
             {error} Your last confirmed state remains visible.{" "}
@@ -673,7 +683,7 @@ export default function Game() {
         )}
         <main className="main-content">
           {tab!=='practice'&&<WorldTime world={w}/>}
-          {tourSuggested&&!tourOpen&&<aside className="tutorial-invite"><div><strong>New to Crisis Command?</strong><p>Take the guided tour or practise with sample resources.</p></div><button onClick={()=>{setModal(null);setTab('practice');setTourOpen(false);setTourSuggested(false)}}>Show me around</button><button onClick={()=>{setTab('practice');setTourSuggested(false)}}>Open practice</button><button aria-label="Dismiss tutorial invitation" onClick={()=>{setTourSuggested(false);try{localStorage.setItem(`elan-tour-v1:${data.room}:${data.country}:${data.access?.seat||'admin'}`,'dismissed')}catch{}}}>Not now</button></aside>}
+          {!training&&tourSuggested&&!tourOpen&&<aside className="tutorial-invite"><div><strong>New to Crisis Command?</strong><p>Take the guided tour or practise with sample resources.</p></div><button onClick={()=>{setModal(null);setTab('practice');setTourOpen(false);setTourSuggested(false)}}>Show me around</button><button onClick={()=>{setTab('practice');setTourSuggested(false)}}>Open practice</button><button aria-label="Dismiss tutorial invitation" onClick={()=>{setTourSuggested(false);try{localStorage.setItem(`elan-tour-v1:${data.room}:${data.country}:${data.access?.seat||'admin'}`,'dismissed')}catch{}}}>Not now</button></aside>}
           {tab==='cabinet'&&<Suspense fallback={<p>Opening cabinet decisions…</p>}><CabinetDesk world={w} country={data.country} seat={data.access?.seat} admin={!!data.admin} busy={busy} onAction={act}/></Suspense>}
           {tab==='press'&&<Suspense fallback={<p>Opening press office…</p>}><PressDesk world={w} country={data.country} seat={data.access?.seat} admin={!!data.admin} busy={busy} onAction={act}/></Suspense>}
           {tab==='attention'&&<Suspense fallback={<p>Loading your desk…</p>}><AttentionDesk world={w} country={data.country} onNavigate={setTab}/></Suspense>}
@@ -2651,8 +2661,7 @@ export default function Game() {
               <>
                 <h2>Your country has the floor.</h2>
                 <p className="muted">
-                  Preview your camera, then begin a live address. Other cabinets
-                  choose whether to watch.
+                  {training?"Rehearse the broadcast controls. No video, audio or messages leave this practice room.":"Preview your camera, then begin a live address. Other cabinets choose whether to watch."}
                 </p>
                 <div className="camera-preview">
                   {stream ? (
@@ -2660,8 +2669,8 @@ export default function Game() {
                   ) : (
                     <div>
                       <Video size={40} />
-                      <p>Your camera is off</p>
-                      <button className="secondary" onClick={camera}>
+                      <p>{training?"Practice broadcast · camera and microphone stay off":"Your camera is off"}</p>
+                      <button className="secondary" hidden={!!training} onClick={camera}>
                         Enable camera & microphone
                       </button>
                     </div>
@@ -2681,7 +2690,7 @@ export default function Game() {
                   <form
                     onSubmit={async (e) => {
                       e.preventDefault();
-                      if (!stream) return;
+                      if (!stream&&!training) return;
                       const f = new FormData(e.currentTarget);
                       if (
                         await act(
@@ -2701,7 +2710,7 @@ export default function Game() {
                         defaultValue={`${m.name}: presidential address`}
                       />
                     </label>
-                    <button className="primary full" disabled={!stream || busy}>
+                    <button className="primary full" disabled={(!stream&&!training) || busy}>
                       <Radio size={16} /> Go live · maximum 4 minutes
                     </button>
                   </form>
