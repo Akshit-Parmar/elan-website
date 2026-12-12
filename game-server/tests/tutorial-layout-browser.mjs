@@ -1,8 +1,8 @@
-import {chromium} from '@playwright/test';
+import {launchBrowser} from './browser-engine.mjs';
 import assert from 'node:assert/strict';
 import {createServer} from 'vite';
 const server=await createServer({server:{host:'127.0.0.1',port:4182}});await server.listen();
-const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/tmp/chromium',headless:true,args:['--no-sandbox']});const issues=[];
+const browser=await launchBrowser();const issues=[];
 try{for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768],[1440,900],[1920,1080]]){
  const page=await browser.newPage({viewport:{width,height}});page.setDefaultTimeout(6000);
  await page.goto('http://127.0.0.1:4182/crisis-command/tutorial');await page.getByLabel('Training role').waitFor();

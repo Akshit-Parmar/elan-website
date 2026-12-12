@@ -1,0 +1,6 @@
+PASS head real game controls, action gates, consequences, scoring, exit and replay
+PASS finance real game controls, action gates, consequences, scoring, exit and replay
+PASS foreign real game controls, action gates, consequences, scoring, exit and replay
+PASS science real game controls, action gates, consequences, scoring, exit and replay
+PASS media real game controls, action gates, consequences, scoring, exit and replay
+PASS no live commands, camera access or browser errors
