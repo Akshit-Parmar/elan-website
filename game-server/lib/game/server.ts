@@ -1,3 +1,4 @@
+import {syncRoomClock,syncRoomRoster} from './worldClock.ts';
 import { initial, command, countries, countryCatalogue, ensureCountries } from "./engine.ts";
 const json = (v: any, status = 200) =>
   Response.json(v, { status, headers: { "Cache-Control": "no-store" } });
@@ -10,6 +11,8 @@ async function member(db: any, room: string, uid: string) {
 export function view(state: any, country: string, admin: boolean) {
   const s = structuredClone(state);
   if (!admin) {
+    s.structures=(s.structures||[]).filter((x:any)=>x.country===country);
+    s.globalIncidents=(s.globalIncidents||[]).filter((e:any)=>e.audience==='public'||e.phase==='Active'||e.phase==='Ended'&&e.history.some((h:string)=>h==='Impact began')||e.audience==='targeted'&&e.targets.includes(country)).map((e:any)=>({...e,...(e.phase==='Scheduled'&&e.windowStart!==undefined?{start:e.windowStart,end:e.windowEnd}:{}),briefings:{[country]:e.briefings[country]||'No impact recorded yet.'},history:e.history}));
     s.aid=(s.aid||[]).map((a:any)=>{const incident=(s.regional||[]).find((c:any)=>c.id===a.incident);return {...a,incidentName:incident?.name,incidentResolved:!incident||incident.phase==='Resolved',transportDelay:incident&&incident.services.roads<50?1:0}});
     s.regional=(s.regional||[]).filter((c:any)=>c.country===country);
     s.adminEvents=(s.adminEvents||[]).filter((e:any)=>e.country===country);
@@ -98,6 +101,8 @@ export async function handleGET(
       .prepare("SELECT country FROM memberships WHERE room_id=?")
       .bind(row.id)
       .all();
+    if(access)row = await syncRoomRoster(db,row,access.humans);
+    row = await syncRoomClock(db,row);
     const state = ensureCountries(JSON.parse(row.state), [...new Set([...(access?.humans||people.results.map((p:any)=>p.country)),m.country])]);
     const beats = await db
       .prepare(
@@ -167,7 +172,7 @@ export async function handlePOST(r: Request, db: any, uid: string | null, access
       ]);
       return json({ room: id });
     }
-    const row = await db
+    let row = await db
       .prepare("SELECT * FROM rooms WHERE id=?")
       .bind(String(a.room || ""))
       .first();
@@ -195,6 +200,8 @@ export async function handlePOST(r: Request, db: any, uid: string | null, access
     }
     const m = access&&access.room===row.id?{country:access.country}:await member(db,row.id,uid);
     if (!m) return json({ error: "Cabinet access required." }, 403);
+    if(access)row = await syncRoomRoster(db,row,access.humans);
+    row = await syncRoomClock(db,row);
     const state = ensureCountries(JSON.parse(row.state), [...new Set([...(access?.humans||[]),m.country])]);
     const beats = await db
       .prepare(

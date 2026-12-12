@@ -1,8 +1,10 @@
+import {scheduledClocks} from '../lib/game/worldClock.ts';
 import {mapFetch} from './maps.ts';
 import {websiteFetch} from './website.ts';
 import { handleGET, handlePOST } from "../lib/game/server.ts";
 import { authenticate, identity } from "./auth.ts";
 export default {
+  async scheduled(_event:any,env:any,ctx:any){ctx.waitUntil(scheduledClocks(env.DB))},
   async fetch(r: Request, env: any) {
     if(env.WEBSITE_GATE!=="disabled")return websiteFetch(r,env);
     const path = new URL(r.url).pathname;

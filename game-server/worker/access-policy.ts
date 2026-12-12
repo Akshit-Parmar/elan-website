@@ -8,9 +8,9 @@ export function mayCommand(a:Access,type:string){
  const common=['heartbeat','signals','signal','review','motion','vote'];
  const roles:Record<string,string[]>={
  head:['directive','respond','broadcast','stopBroadcast','statement','message'],
- finance:['tax','budget','project','cancel','loan','trade','accept','reject','aid'],
+ finance:['buildStructure','cancelStructure','tax','budget','project','cancel','loan','trade','accept','reject','aid'],
  foreign:['trade','accept','reject','aid','message','requestAid','sendAid','cancelAid'],
- science:['regionalResponse','regionalRecall','respond','project','cancel'],
+ science:['buildStructure','cancelStructure','regionalResponse','regionalRecall','respond','project','cancel'],
  media:['statement','broadcast','stopBroadcast','message']};
  return common.includes(type)||(roles[a.seat||'']||[]).includes(type);
 }

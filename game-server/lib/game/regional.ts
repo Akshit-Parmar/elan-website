@@ -1,3 +1,4 @@
+import {localProtection} from './worldOperations.ts';
 import {geographicCountries} from './countryCatalogue.ts';
 import type { World } from './engine.ts';
 export type RegionalCrisis = {
@@ -39,7 +40,7 @@ export function responseError(w:World,id:string,cr:RegionalCrisis,key:ResponseKe
  if(cr.country!==id)return 'Only this country’s cabinet can deploy its resources.';
  if(cr.deployments.length>=100)return 'This incident has reached its 100-order history limit.';
  if(cr.phase==='Resolved')return 'This incident has been resolved.';
- if(w.tick+responseDelay(cr,key)>24)return 'The response cannot arrive before the session ends.';
+ if(!w.worldClock&&w.tick+responseDelay(cr,key)>24)return 'The response cannot arrive before the session ends.';
  if(key==='warning'&&(cr.phase!=='Forecast'||w.tick+responseDelay(cr,key)>cr.start))return 'Early warning must arrive before impact.';
  if(['medical','logistics'].includes(key)&&cr.phase==='Forecast')return 'Available after impact, when services need restoration.';
  if(key==='repair'&&cr.phase!=='Recovery')return 'Repairs become available during recovery.';
@@ -56,7 +57,7 @@ export function deployRegional(w:World,id:string,incident:string,key:ResponseKey
  const error=responseError(w,id,cr,key,target);if(error)throw Error(error);
  const action=responses[key];
  const delay=responseDelay(cr,key);
- if(w.tick+delay>24)throw Error('Road disruption prevents arrival before the session ends.');
+ if(!w.worldClock&&w.tick+delay>24)throw Error('Road disruption prevents arrival before the session ends.');
  for(const [r,cost]of Object.entries(action.cost))(w.countries[id] as any)[r]-=cost;
  cr.deployments.push({action:key,ordered:w.tick,due:w.tick+delay,done:false,...(key==='repair'?{target:target as 'all'|'roads'|'power'|'water'|'health'}:{})});
  cr.log.push({tick:w.tick,text:`${action.name} ordered; resources committed. Arrival tick ${w.tick+delay}.${key==='repair'?` Priority: ${target}.`:''}`});cr.log=cr.log.slice(-200);
@@ -85,8 +86,8 @@ export function settleRegional(w:World,humans:string[]){
   if(cr.phase==='Impact'&&w.tick>=cr.end){cr.phase='Recovery';announce('Hazard subsided; recovery begins')}
   if(cr.phase==='Impact'){
    const damage=hazardDamage[cr.hazard];
-   for(const k of Object.keys(cr.services) as (keyof typeof cr.services)[])cr.services[k]=clamp(cr.services[k]-Math.round(damage[k]*(cr.severity??1)*(1-cr.protection))); 
-   cr.displaced=Math.min(cr.exposed,cr.displaced+Math.round(cr.exposed*.08*(cr.severity??1)*(1-cr.protection)));
+   for(const k of Object.keys(cr.services) as (keyof typeof cr.services)[])cr.services[k]=clamp(cr.services[k]-Math.round(damage[k]*(cr.severity??1)*(1-Math.min(.8,cr.protection+localProtection(w,cr.country,cr.hazard,cr))))); 
+   cr.displaced=Math.min(cr.exposed,cr.displaced+Math.round(cr.exposed*.08*(cr.severity??1)*(1-Math.min(.8,cr.protection+localProtection(w,cr.country,cr.hazard,cr)))));
   }
   if(cr.phase==='Recovery')for(const k of Object.keys(cr.services) as (keyof typeof cr.services)[])cr.services[k]=clamp(cr.services[k]+4);
   if(cr.phase==='Impact'||cr.phase==='Recovery'){
@@ -108,7 +109,7 @@ export function settleRegional(w:World,humans:string[]){
  }
  w.news=w.news.slice(0,100);
 }
-export function validateRegional(value:any){
+export function validateRegional(value:any,extended=false){
  if(!Array.isArray(value)||value.length<locations.length||value.length>geographicCountries.length*3)throw Error('Invalid regional save.');
  const ids=new Set();for(const c of value){if(!c||typeof c!=='object')throw Error('Invalid regional location.');const model=createRegional().find(m=>m.id===c.id);
  if(!c||ids.has(c.id))throw Error('Invalid regional location.');
@@ -121,8 +122,8 @@ export function validateRegional(value:any){
  if(!c.services||Object.keys(c.services).length!==4)throw Error('Invalid regional service keys.');
  for(const k of ['roads','power','water','health'])if(!Number.isFinite(c.services?.[k])||c.services[k]<0||c.services[k]>100)throw Error('Invalid regional services.');
  if(!Array.isArray(c.deployments)||c.deployments.length>100||!Array.isArray(c.log)||c.log.length>200)throw Error('Invalid regional history.');
- for(const d of c.deployments)if(!Object.hasOwn(responses,d.action)||!Number.isInteger(d.ordered)||d.ordered<0||!Number.isInteger(d.due)||d.due<=d.ordered||d.due>24||typeof d.done!=='boolean'||(d.cancelled!==undefined&&typeof d.cancelled!=='boolean')||(d.cancelled&&d.done)||(d.target!==undefined&&(d.action!=='repair'||!['all','roads','power','water','health'].includes(d.target))))throw Error('Invalid regional deployment.');
- for(const l of c.log)if(!Number.isInteger(l.tick)||l.tick<0||l.tick>24||typeof l.text!=='string'||l.text.length>1000)throw Error('Invalid regional log.');
+ for(const d of c.deployments)if(!Object.hasOwn(responses,d.action)||!Number.isInteger(d.ordered)||d.ordered<0||!Number.isInteger(d.due)||d.due<=d.ordered||d.due>(extended?100000:24)||typeof d.done!=='boolean'||(d.cancelled!==undefined&&typeof d.cancelled!=='boolean')||(d.cancelled&&d.done)||(d.target!==undefined&&(d.action!=='repair'||!['all','roads','power','water','health'].includes(d.target))))throw Error('Invalid regional deployment.');
+ for(const l of c.log)if(!Number.isInteger(l.tick)||l.tick<0||l.tick>(extended?100000:24)||typeof l.text!=='string'||l.text.length>1000)throw Error('Invalid regional log.');
  }
  for(const m of createRegional())if(!ids.has(m.id))throw Error('Missing regional baseline incident.');
 }

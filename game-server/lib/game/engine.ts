@@ -1,3 +1,4 @@
+import {opsCommand,settleOperations,settleConstruction,type WorldClock,type GlobalIncident,type Structure} from './worldOperations.ts';
 import {geographicCountries} from './countryCatalogue.ts';
 import {adminCommand,type AdminEvent} from './admin.ts';
 import {requestAid,sendAid,cancelAid,settleAid,type AidRequest} from './mutualAid.ts';
@@ -207,6 +208,7 @@ export type Country = {
   aid: number;
 };
 export type World = {
+  worldClock?:WorldClock; globalIncidents?:GlobalIncident[]; structures?:Structure[];
   adminEvents?:AdminEvent[];
   broadcastBlocks?:Record<string,boolean>;
   aid?: AidRequest[];
@@ -431,6 +433,7 @@ export function command(
     need(w.status !== "Closed", "The simulation is closed.");
   // Paused practice allows planning; all effects still resolve at explicit settlement.
   switch (a.type) {
+    case "configureWorldClock": case "scheduleWorldCrisis": case "updateWorldCrisis": case "buildStructure": case "cancelStructure": opsCommand(w,id,a,admin);break;
     case "adminConsequence":
     case "adminBroadcast": adminCommand(w,id,a,admin);break;
     case "requestAid": requestAid(w,id,a.incident,a.kind);break;
@@ -453,13 +456,15 @@ export function command(
     case "clock":
       need(admin, "Only the organiser controls time.");
       need(w.status !== "Closed", "Session closed.");
+      if(w.worldClock){const cl=w.worldClock;if(w.status==='Running')cl.fraction=Math.min(.999999,cl.fraction+Math.max(0,Date.now()-cl.lastReal)/(cl.minutesPerHour*60000));cl.lastReal=Date.now();cl.humanCountries=humans;}
       w.status = w.status === "Running" ? "Paused" : "Running";
-      w.nextTick = Date.now() + 300000;
+      w.nextTick = Date.now() + (w.worldClock?(1-w.worldClock.fraction)*w.worldClock.minutesPerHour*60000:300000);
       break;
     case "tick":
       need(admin, "Only the organiser advances the world.");
       need(w.status !== "Closed", "Session closed.");
       settle(w, humans);
+      if(w.worldClock){w.worldClock.fraction=0;w.worldClock.lastReal=Date.now()}
       break;
     case "tax":
       number(a.value, 15, 25);
@@ -772,7 +777,8 @@ function accept(w: World, t: any) {
 }
 export function settle(w: World, humans: string[]) {
   w.tick++;
-  w.nextTick = Date.now() + 300000;
+  w.nextTick = Date.now() + (w.worldClock?(1-w.worldClock.fraction)*w.worldClock.minutesPerHour*60000:300000);
+  settleConstruction(w);
   for (const c of Object.values(w.countries)) {
     if ((c as any).pendingTax !== undefined) {
       c.tax = (c as any).pendingTax;
@@ -984,6 +990,7 @@ export function settle(w: World, humans: string[]) {
     }
 
   }
+  settleOperations(w);
   settleAid(w, humans);
   settleRegional(w, humans);
   for(const c of Object.values(w.countries))c.scoreHistory.push(total(c));
@@ -996,7 +1003,7 @@ export function settle(w: World, humans: string[]) {
       ]),
     ),
   });
-  if (w.tick >= 24) {
+  if (w.tick >= 24 && !w.worldClock) {
     w.status = "Closed";
     addNews(
       w,

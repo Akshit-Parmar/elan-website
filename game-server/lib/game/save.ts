@@ -1,3 +1,4 @@
+import {validateOperations} from './worldOperations.ts';
 import {validateAdmin} from './admin.ts';
 import {validateAid} from './mutualAid.ts';
 import {createRegional,validateRegional} from './regional.ts';
@@ -17,15 +18,16 @@ export function parseSave(text:string):World {
   else if(obj(t)){if(!obj(v))fail();for(const k of Object.keys(t))shape(v[k],t[k])}
  }
  if(value && value.regional===undefined)value.regional=createRegional(Number.isInteger(value.tick)?value.tick:0);
- validateRegional(value?.regional);
+ validateRegional(value?.regional,!!value?.worldClock);
  if(value&&value.aid===undefined)value.aid=[];
  if(value&&value.adminEvents===undefined)value.adminEvents=[];
  if(value&&value.broadcastBlocks===undefined)value.broadcastBlocks={};
  shape(value,base);
  if(value.regional.some((c:any)=>!Object.hasOwn(value.countries,c.country)))fail();
  validateAdmin(value);
+ validateOperations(value);
  validateAid(value);
- if(!Number.isInteger(value.version)||value.version<0||!Number.isInteger(value.tick)||value.tick<0||value.tick>24||!['Paused','Running','Closed'].includes(value.status))fail();
+ if(!Number.isInteger(value.version)||value.version<0||!Number.isInteger(value.tick)||value.tick<0||value.tick>(value.worldClock?100000:24)||!['Paused','Running','Closed'].includes(value.status))fail();
  const rows=(name:string,template:any)=>{for(const row of value[name])shape(row,template)};
  rows('treaties',{id:'',from:'',to:'',resource:'',quantity:0,price:0,status:'',expires:0,due:0});
  rows('messages',{id:'',from:'',to:'',text:'',tick:0});

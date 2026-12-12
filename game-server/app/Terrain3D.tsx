@@ -1,3 +1,4 @@
+import {structureMarker} from './structureMarker';
 import {coastalCountry} from './regionCountries';
 import {useEffect,useRef,useState} from 'react';
 import maplibregl,{type GeoJSONSource,type Map as GLMap} from 'maplibre-gl';
@@ -15,6 +16,12 @@ export default function Terrain3D(props:StreetMapProps & {onUnavailable:()=>void
  const incidentSignature=JSON.stringify((props.incidents||[]).map(c=>[c.id,c.lat,c.lon,c.phase]));
  const [retry,setRetry]=useState(0);
  const [ready,setReady]=useState(false),[error,setError]=useState(''),[tilt,setTilt]=useState(55);
+ const siteSignature=JSON.stringify(props.structures||[]);
+ const worldSignature=JSON.stringify(props.worldIncidents||[]);
+ useEffect(()=>{const m=map.current;if(!m||!ready)return;const source='elan-completed-defences',layer='elan-defence-walls';const features=(props.structures||[]).filter(s=>s.status==='Complete'&&['barrier','levee'].includes(s.kind)).map(s=>({type:'Feature' as const,properties:{},geometry:{type:'Polygon' as const,coordinates:[[[s.lon-.004,s.lat-.004],[s.lon-.0037,s.lat-.004],[s.lon+.0043,s.lat+.004],[s.lon+.004,s.lat+.004],[s.lon-.004,s.lat-.004]]]}}));m.addSource(source,{type:'geojson',data:{type:'FeatureCollection',features}});m.addLayer({id:layer,type:'fill-extrusion',source,paint:{'fill-extrusion-color':'#c7b698','fill-extrusion-height':8,'fill-extrusion-opacity':.85}});return()=>{if(m.getLayer(layer))m.removeLayer(layer);if(m.getSource(source))m.removeSource(source)}},[ready,siteSignature]);
+
+ useEffect(()=>{const m=map.current;if(!m||!ready)return;const markers=(props.worldIncidents||[]).filter(e=>e.lat!==undefined&&e.phase!=='Ended').map(e=>{const el=document.createElement('button');el.className='regional-map-marker';el.textContent='!';el.title=e.title+' · '+e.phase;const content=document.createElement('p');content.textContent=e.announcement;return new maplibregl.Marker({element:el}).setLngLat([e.lon!,e.lat!]).setPopup(new maplibregl.Popup().setDOMContent(content)).addTo(m)});return()=>markers.forEach(m=>m.remove())},[ready,worldSignature]);
+ useEffect(()=>{const m=map.current;if(!m||!ready)return;const markers=(props.structures||[]).filter(s=>s.status!=='Cancelled').map(s=>{const el=structureMarker(s,props.simulationTick||0,props.simulationEpoch,!!props.simulationRunning);const content=document.createElement('p');content.textContent=el.title;return new maplibregl.Marker({element:el}).setLngLat([s.lon,s.lat]).setPopup(new maplibregl.Popup().setDOMContent(content)).addTo(m)});return()=>markers.forEach(m=>m.remove())},[ready,siteSignature,props.simulationTick,props.simulationRunning]);
  useEffect(()=>{
   if(!element.current)return;setReady(false);setError('');let m:GLMap;let disposed=false;
   try{m=new maplibregl.Map({container:element.current,style:terrainStyle(),center:[props.lon,props.lat],zoom:props.zoom-1,minZoom:1,maxZoom:18,pitch:55,maxPitch:70,bearing:0,pixelRatio:Math.min(window.devicePixelRatio||1,1.5),maxTileCacheSize:80,renderWorldCopies:false,canvasContextAttributes:{antialias:false,preserveDrawingBuffer:false},attributionControl:{compact:true}})}catch(error){console.warn('Élan terrain initialization failed:',error);props.onUnavailable();return}

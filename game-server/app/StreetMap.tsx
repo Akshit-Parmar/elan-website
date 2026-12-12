@@ -1,10 +1,11 @@
+import type {Structure,GlobalIncident} from '../lib/game/worldOperations';
 import type {RegionalCrisis} from '../lib/game/regional';
 import {useRef,useState,lazy,Suspense} from 'react';
 import FlatMap from './FlatMap';
 const Terrain3D=lazy(()=>import('./Terrain3D'));
 import type {MapPick,RegionFeature} from '../lib/localPlaces';
 import type {MapLayers} from './mapStyle';
-export type StreetMapProps={incidents?:RegionalCrisis[];onCrisis?:(cr:RegionalCrisis)=>void;onLocalPick?:(pick:MapPick)=>void;regionFeature?:RegionFeature;areaFocus?:{id:number;feature:RegionFeature};lat:number;lon:number;zoom:number;reset?:number;layers:MapLayers;profile:string;focusCountry:string;onInspect:(code:string)=>void;onView:(view:[number,number,number])=>void};
+export type StreetMapProps={worldIncidents?:GlobalIncident[];structures?:Structure[];simulationTick?:number;simulationEpoch?:number;simulationRunning?:boolean;incidents?:RegionalCrisis[];onCrisis?:(cr:RegionalCrisis)=>void;onLocalPick?:(pick:MapPick)=>void;regionFeature?:RegionFeature;areaFocus?:{id:number;feature:RegionFeature};lat:number;lon:number;zoom:number;reset?:number;layers:MapLayers;profile:string;focusCountry:string;onInspect:(code:string)=>void;onView:(view:[number,number,number])=>void};
 export default function StreetMap(props:StreetMapProps){
  const [mode,setMode]=useState<'3d'|'relief'|'street'>('street'),[unavailable,setUnavailable]=useState(false);
  const [override,setOverride]=useState<{key:string;view:[number,number,number]}|null>(null);

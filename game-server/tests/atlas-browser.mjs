@@ -71,7 +71,7 @@ try{
  await page.getByRole('button',{name:'Save team assignment',exact:true}).click();
  await page.locator('.team-seat').getByText('Test delegate',{exact:true}).waitFor();
  assert.equal(savedTeam.data.country,'CA');assert.equal(savedTeam.action,'assign');assert.equal(savedTeam.data.seat,'head');
- await page.getByRole('heading',{name:'Update an existing crisis',exact:true}).waitFor();
+ await page.getByText('Legacy regional scenario editor',{exact:true}).click();await page.getByRole('heading',{name:'Update an existing crisis',exact:true}).waitFor();
  const participant=await browser.newPage({viewport:{width:390,height:844}});
  await participant.route('**/api/game*',r=>r.fulfill({json:{...fixture,country:'CA',admin:false,access:{manager:false,seat:'head'}}}));
  await participant.route('**/map/**',r=>r.fulfill({status:502,body:'Test unavailable'}));

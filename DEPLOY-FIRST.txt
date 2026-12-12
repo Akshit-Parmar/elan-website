@@ -1,3 +1,17 @@
+ÉLAN — WORLD OPERATIONS UPDATE — 12 DECEMBER 2026
+
+Read WORLD-OPERATIONS-START-HERE.md for activation and controls.
+
+Full source package. Replace matching files, commit and push; wait for BOTH Cloudflare Workers to deploy. Keep both Workers. No new SQL or credentials are needed for this update. The previous country-catalogue database migration was already applied.
+
+New: optional server-driven shared simulation clock; date/time and uncertain-window scheduling; 12 crisis templates with game-state spillover; private cabinet impact briefings; organiser updates/extension/ending; searched or map-selected construction sites; costs, progress, delays, completed schematic map structures and local protection.
+
+The game Worker now declares a one-minute scheduled trigger. It becomes live only when YOU deploy that Worker. Existing rooms remain in their current mode until an organiser enables the shared clock while paused. Test in a practice room before live event use.
+
+No live room was started or modified by this release. No repository push, deployment or participant email was performed.
+
+Earlier release notes follow for context:
+
 ÉLAN — EXPANDED COUNTRY TEAMS — 12 DECEMBER 2026
 
 Complete website package. Replace matching repository files, commit and push, then wait for BOTH the website Worker and game Worker to deploy. Keep both Workers. The assistant has not pushed or deployed this package.

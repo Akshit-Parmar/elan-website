@@ -1,3 +1,5 @@
+import {structureMarker} from './structureMarker';
+import {structures as structureTypes} from '../lib/game/worldModels';
 import {vectorTileURL} from './mapSource.ts';
 import {useEffect,useRef,useState} from 'react';
 import L from 'leaflet';
@@ -10,8 +12,11 @@ import {mapBoundaries as boundaries,useMapBoundaries} from './mapBoundaries';
 import {placeKinds,type MapPlace} from '../lib/localPlaces';
 import {containsPoint} from '../lib/geography';
 import 'leaflet/dist/leaflet.css';
-export default function FlatMap({incidents=[],onCrisis,lat,lon,zoom,reset=0,layers,profile,focusCountry,onInspect,onView,onLocalPick,regionFeature,areaFocus,relief=false}:StreetMapProps & {relief?:boolean}){
+export default function FlatMap({worldIncidents=[],structures=[],simulationTick=0,simulationEpoch,simulationRunning=false,incidents=[],onCrisis,lat,lon,zoom,reset=0,layers,profile,focusCountry,onInspect,onView,onLocalPick,regionFeature,areaFocus,relief=false}:StreetMapProps & {relief?:boolean}){
  const boundariesReady=useMapBoundaries();
+ const siteSignature=JSON.stringify(structures);
+ const worldSignature=JSON.stringify(worldIncidents);
+
  const crisisCallback=useRef(onCrisis);crisisCallback.current=onCrisis;
  const incidentSignature=JSON.stringify(incidents.map(c=>[c.id,c.lat,c.lon,c.phase]));
  const element=useRef<HTMLDivElement>(null),map=useRef<L.Map|null>(null),marker=useRef<L.CircleMarker|null>(null);
@@ -47,6 +52,8 @@ export default function FlatMap({incidents=[],onCrisis,lat,lon,zoom,reset=0,laye
   const resize=new ResizeObserver(()=>m.invalidateSize());resize.observe(element.current);
   return()=>{disposed=true;clearTimeout(timer);resize.disconnect();m.remove();map.current=null;marker.current=null;vector.current=null;selection.current=null;reliefLayer.current=null};
  },[retry]);
+ useEffect(()=>{const m=map.current;if(!m)return;const group=L.layerGroup().addTo(m);for(const e of worldIncidents.filter(e=>e.lat!==undefined&&e.phase!=='Ended')){const label=document.createElement('div');label.textContent=e.title+' · '+e.phase+' — '+e.announcement;L.marker([e.lat!,e.lon!],{icon:L.divIcon({className:'regional-map-marker',html:'!',iconSize:[28,28]}),bubblingMouseEvents:false}).bindPopup(label).addTo(group)}return()=>{group.remove()}},[worldSignature,retry]);
+ useEffect(()=>{const m=map.current;if(!m)return;const group=L.layerGroup().addTo(m);for(const s of structures.filter(s=>s.status!=='Cancelled')){if(s.status==='Complete'&&['barrier','levee'].includes(s.kind))L.polyline([[s.lat-.004,s.lon-.004],[s.lat+.004,s.lon+.004]],{color:'#c7b698',weight:7}).bindTooltip('Schematic flood defence · protection applies within its stated radius').addTo(group);const el=structureMarker(s,simulationTick,simulationEpoch,simulationRunning);const marker=L.marker([s.lat,s.lon],{icon:L.divIcon({html:el,className:'site-map-container',iconSize:[150,76],iconAnchor:[75,38]}),bubblingMouseEvents:false}).addTo(group);const tooltip=document.createElement('span');tooltip.textContent=el.title;marker.bindTooltip(tooltip);let ring:L.Circle|undefined;marker.on('click',()=>{if(ring){group.removeLayer(ring);ring=undefined}else{ring=L.circle([s.lat,s.lon],{radius:structureTypes[s.kind].radius*1000,color:'#c49b65',fillOpacity:.12}).addTo(group)}})}return()=>{group.remove()}},[siteSignature,simulationTick,simulationRunning,retry]);
  useEffect(()=>{map.current?.setView([lat,lon],zoom);marker.current?.remove();marker.current=null;setLocation('');if(zoom>=12&&map.current)marker.current=L.circleMarker([lat,lon],{radius:7,color:'#a25029',fillColor:'#edac76',fillOpacity:1}).addTo(map.current)},[lat,lon,zoom,reset,retry]);
  useEffect(()=>{if(vector.current){const rules=rulesFor(layers);vector.current.paintRules=rules.paintRules;vector.current.labelRules=rules.labelRules;vector.current.clearLayout();vector.current.redraw()}},[layers]);
  useEffect(()=>{const m=map.current;if(!m)return;selection.current?.remove();const f=boundaries.features.find(f=>f.properties.code===profile);if(f)selection.current=L.geoJSON(f as any,{interactive:false,style:{color:'#ba7441',weight:1.8,fillColor:'#d89b60',fillOpacity:.04}}).addTo(m);const visibility=()=>selection.current?.setStyle({opacity:m.getZoom()<9?1:0,fillOpacity:m.getZoom()<9?.04:0});visibility();m.on('zoomend',visibility);return()=>{m.off('zoomend',visibility)}},[profile,retry,boundariesReady]);

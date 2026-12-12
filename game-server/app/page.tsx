@@ -1,3 +1,5 @@
+import WorldTime,{gameDate} from './WorldTime';
+const WorldOperations=lazy(()=>import('./WorldOperations'));
 import {gamePath} from "./gamePath";
 import {mayCommand} from "../worker/access-policy";
 const TeamManager=lazy(()=>import("./TeamManager"));
@@ -257,6 +259,7 @@ export default function Game() {
   useEffect(() => {
     if (
       data?.admin &&
+      !data.state.worldClock &&
       data.state.status === "Running" &&
       now >= data.state.nextTick &&
       !busy &&
@@ -601,8 +604,7 @@ export default function Game() {
           </div>
           <div className="top-actions">
             <span className="clock">
-              <Clock size={14} /> ROUND {Math.floor(w.tick / 6) + 1} <b>·</b>{" "}
-              TICK {w.tick.toString().padStart(2, "0")}
+              <Clock size={14} /> {w.worldClock?"WORLD CLOCK":`ROUND ${Math.floor(w.tick/6)+1} · TICK ${w.tick.toString().padStart(2,"0")}`}
             </span>
             <span className={"state " + (w.status === "Running" ? "on" : "")}>
               {w.status}
@@ -642,6 +644,7 @@ export default function Game() {
           </div>
         )}
         <main className="main-content">
+          <WorldTime world={w}/>
           {tab === "world" && (
             <>
               {heading(
@@ -657,7 +660,7 @@ export default function Game() {
               )}
               <BaselineStrip country={data.country} />
               <div className="atlas-switch"><div><span className="eyebrow">OPERATIONS THEATRE</span><strong>{meta(selected).name}</strong></div><div className="segmented"><button className={atlasMode ? "selected" : ""} onClick={()=>setAtlasMode(true)}>Terrain & places</button><button className={!atlasMode ? "selected" : ""} onClick={()=>setAtlasMode(false)}>Strategy map</button></div></div>
-              {atlasMode && <Suspense fallback={<p role="status">Loading this panel…</p>}><Atlas activeCountryIds={Object.keys(w.countries)} manager={data.admin} workspaceScope={`${data.room}:${data.country}`} crisisFocus={regionalFocus} incidents={w.regional||[]} onCrisis={cr=>{setRegionalFocus(cr);setTab("crisis")}} country={selected} cabinetCountry={data.country} onCountry={setSelected}/></Suspense>}
+              {atlasMode && <Suspense fallback={<p role="status">Loading this panel…</p>}><Atlas worldIncidents={w.globalIncidents||[]} structures={w.structures||[]} simulationTick={w.tick} simulationEpoch={w.worldClock?.epoch} simulationRunning={w.status==='Running'} activeCountryIds={Object.keys(w.countries)} manager={data.admin} workspaceScope={`${data.room}:${data.country}`} crisisFocus={regionalFocus} incidents={w.regional||[]} onCrisis={cr=>{setRegionalFocus(cr);setTab("crisis")}} country={selected} cabinetCountry={data.country} onCountry={setSelected}/></Suspense>}
               <div className={"world-grid " + (atlasMode ? "atlas-active" : "")}>
                 <section className="map-card">
                   <div className="map-top">
@@ -1575,8 +1578,8 @@ export default function Game() {
                       </p>
                       <small>
                         {t.status === "Proposed"
-                          ? `Offer expires at tick ${t.expires}`
-                          : `Delivery due at tick ${t.due}`}
+                          ? `Offer expires: ${gameDate(w,t.expires)}`
+                          : `Delivery due: ${gameDate(w,t.due)}`}
                       </small>
                       {t.to === data.country && t.status === "Proposed" && (
                         <div className="button-row">
@@ -1637,6 +1640,8 @@ export default function Game() {
                   <FileText size={16} /> Submit directive
                 </button>,
               )}
+              {w.worldClock&&<Suspense fallback={<p>Loading operations…</p>}><WorldOperations world={w} country={data.country} admin={data.admin} busy={busy} onAction={act}/></Suspense>}
+              <details open={!w.worldClock}><summary>Regional response desk and earlier scenarios</summary>
               <MutualAid world={w} country={data.country} busy={busy} onAction={act}/>
               <Suspense fallback={<p role="status">Loading this panel…</p>}><RegionalCommand manager={data.admin} focus={regionalFocus} world={w} country={data.country} busy={busy} onAction={act} onLocate={cr=>{setRegionalFocus({...cr});setSelected(cr.country);setAtlasMode(true);setTab("world")}}/></Suspense>
               <div className="cards two">
@@ -1733,6 +1738,7 @@ export default function Game() {
                   <p>No directives submitted yet.</p>
                 )}
               </section>
+              </details>
             </>
           )}
           {tab === "news" && (
@@ -1918,7 +1924,7 @@ export default function Game() {
                         </div>
                         <p>{v.body}</p>
                         <small>
-                          Closes tick {v.end} · {Object.keys(v.votes).length}/10
+                          Closes {gameDate(w,v.end)} · {Object.keys(v.votes).length}/{Object.keys(w.countries).length}
                           votes
                         </small>
                         {v.status === "Open" && (
@@ -2144,11 +2150,9 @@ export default function Game() {
               <div className="cards three">
                 <section className="panel">
                   <p className="eyebrow">SIMULATION CLOCK</p>
-                  <h2>Tick {w.tick} of 24</h2>
+                  <h2>{w.worldClock?`Simulation hour ${w.tick}`:`Round ${w.tick} of 24`}</h2><WorldTime world={w}/>
                   <p>
-                    Automatic settlement runs every five minutes while this
-                    organiser room is open. Manual stepping is available for
-                    testing.
+                    {w.worldClock?'The shared clock runs on the server. Pause for breaks. Manual advancement processes the entire world.':'Legacy mode: automatic rounds require the organiser page. Enable the shared world clock below.'}
                   </p>
                   <div className="button-row">
                     <button
@@ -2156,7 +2160,7 @@ export default function Game() {
                       disabled={busy || w.status === "Closed"}
                       onClick={() => act({ type: "tick" }, false)}
                     >
-                      Advance one tick
+                      Advance one simulation hour
                     </button>
                     <button
                       className="secondary"
@@ -2172,7 +2176,7 @@ export default function Game() {
                   <h2>Room {data.room}</h2>
                   <p>
                     {data.humans.length} human cabinet ·{" "}
-                    {10 - data.humans.length} autonomous cabinets. Assign verified delegates to the five cabinet seats in Teams below.
+                    {Math.max(0,Object.keys(w.countries).length - data.humans.length)} autonomous cabinets. Assign verified delegates to the five cabinet seats in Teams below.
                   </p>
                   <button
                     className="secondary"
@@ -2199,7 +2203,8 @@ export default function Game() {
               </div>
               <Suspense fallback={<p role="status">Loading teams…</p>}><TeamManager/></Suspense>
               <Suspense fallback={<p role="status">Loading this panel…</p>}><AdminConsole world={w} humans={data.humans} busy={busy} onAction={act}/></Suspense>
-              <Suspense fallback={<p role="status">Loading this panel…</p>}><ScenarioEditor room={data.room} world={w} busy={busy} onAction={act}/></Suspense>
+              <Suspense fallback={<p role="status">Loading world operations…</p>}><WorldOperations world={w} country={data.country} admin={data.admin} busy={busy} onAction={act}/></Suspense>
+              <details><summary>Legacy regional scenario editor</summary><Suspense fallback={<p role="status">Loading this panel…</p>}><ScenarioEditor room={data.room} world={w} busy={busy} onAction={act}/></Suspense></details>
               <section className="panel">
                 <h2>Directive review queue</h2>
                 {w.directives
@@ -2483,7 +2488,7 @@ export default function Game() {
                       </div>
                       <div>
                         <span>Earliest completion</span>
-                        <strong>Tick {w.tick + 1 + p.duration}</strong>
+                        <strong>{gameDate(w,w.tick+1+p.duration)}</strong>
                       </div>
                     </div>
                     <p className="footnote">

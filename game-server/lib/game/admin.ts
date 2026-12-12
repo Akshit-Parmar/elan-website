@@ -24,7 +24,7 @@ export function adminCommand(w:World,actor:string,a:any,admin:boolean){
 }
 export function validateAdmin(w:World){
  if(!Array.isArray(w.adminEvents)||w.adminEvents.length>500)throw Error('Invalid admin history.');
- for(const e of w.adminEvents)if(!e||typeof e.id!=='string'||!Object.hasOwn(w.countries,e.country)||!Object.hasOwn(w.countries,e.actor)||!Number.isInteger(e.tick)||e.tick<0||e.tick>24||!['adminConsequence','adminBroadcast'].includes(e.type)||typeof e.reason!=='string'||e.reason.length<8||e.reason.length>500||typeof e.field!=='string'||!Number.isFinite(e.before)||!Number.isFinite(e.after))throw Error('Invalid admin event.');
+ for(const e of w.adminEvents)if(!e||typeof e.id!=='string'||!Object.hasOwn(w.countries,e.country)||!Object.hasOwn(w.countries,e.actor)||!Number.isInteger(e.tick)||e.tick<0||e.tick>(w.worldClock?100000:24)||!['adminConsequence','adminBroadcast'].includes(e.type)||typeof e.reason!=='string'||e.reason.length<8||e.reason.length>500||typeof e.field!=='string'||!Number.isFinite(e.before)||!Number.isFinite(e.after))throw Error('Invalid admin event.');
  if(!w.broadcastBlocks||typeof w.broadcastBlocks!=='object'||Array.isArray(w.broadcastBlocks))throw Error('Invalid broadcast settings.');
  for(const [id,value] of Object.entries(w.broadcastBlocks))if(!Object.hasOwn(w.countries,id)||typeof value!=='boolean')throw Error('Invalid broadcast settings.');
 }
