@@ -19,7 +19,8 @@ export async function websiteFetch(r:Request,env:any){
  const publicShell=path==='/tutorial'||path==='/tutorial/';
  const publicAsset=/^\/assets\/[A-Za-z0-9_-]+-[A-Za-z0-9_-]+\.(js|css|woff2?)$/.test(path)||/^\/tutorial\/mira-(poses|guide)\.png$/.test(path);
  if((r.method==='GET'||r.method==='HEAD')&&(publicShell||publicAsset)){
-  const assetUrl=new URL(r.url);assetUrl.pathname=publicShell?'/index.html':path;
+  const assetUrl=new URL(r.url);// Use the canonical asset URL: /index.html redirects to / in Workers Assets.
+  assetUrl.pathname=publicShell?'/':path;
   const response=await env.ASSETS.fetch(new Request(assetUrl,r));
   const h=new Headers(response.headers);Object.entries(headers).forEach(([k,v])=>h.set(k,v));
   if(publicAsset&&(h.get('Content-Type')||'').includes('text/html'))return json({error:'Asset not found'},404);

@@ -1,3 +1,6 @@
+LATEST FIX: Public tutorial homepage redirect
+See TUTORIAL-REDIRECT-FIX.md. Deploy the elan-crisis-command game Worker after pushing.
+
 ÉLAN — PUBLIC PLAYABLE TUTORIAL
 
 The public preview now includes Try the interactive tutorial. Route: /crisis-command/tutorial. Visitors can choose all five cabinet roles without signing in. The tutorial uses local sample data and cannot submit live decisions. Live event APIs, participant information, national dossiers and management controls remain protected.
