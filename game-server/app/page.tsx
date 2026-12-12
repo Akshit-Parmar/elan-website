@@ -1,3 +1,6 @@
+const CabinetDesk=lazy(()=>import('./CabinetDesk'));
+const PressDesk=lazy(()=>import('./PressDesk'));
+import CashFlow from './CashFlow';
 const AttentionDesk=lazy(()=>import('./SessionExperience').then(m=>({default:m.AttentionDesk})));
 const PracticeDesk=lazy(()=>import('./SessionExperience').then(m=>({default:m.PracticeDesk})));
 const Debrief=lazy(()=>import('./SessionExperience').then(m=>({default:m.Debrief})));
@@ -85,6 +88,8 @@ const n = (v: any) =>
     : "—";
 const tabs = [
   ["attention", "Your desk", Bell],
+  ["cabinet", "Cabinet decisions", Users],
+  ["press", "Press office", Radio],
   ["practice", "Practice & tutorial", BookOpen],
   ["debrief", "Session debrief", FileText],
   ["world", "World overview", Globe2],
@@ -239,7 +244,7 @@ export default function Game() {
     }
     if(dataRef.current?.access&&!mayCommand(dataRef.current.access,a.type)){setToast("This action belongs to another cabinet seat. Coordinate with your team.");return false;}
     if (busy) return false;
-    if(!reviewed&&['project','buildStructure','sendAid','accept'].includes(a.type)){
+    if(!reviewed&&['project','buildStructure','sendAid','accept','evacuateWorldCrisis','cabinetExecute'].includes(a.type)){
       const {spendingPreview}=await import('../lib/game/experience');
       if(spendingPreview(dataRef.current.state,dataRef.current.country,a,!!dataRef.current.admin)){
       if(pendingReviewRef.current)return false;
@@ -568,7 +573,7 @@ export default function Game() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <button className="nav" aria-label="Start guided tour" title="Start guided tour" onClick={()=>{setModal(null);setTourOpen(true)}}><BookOpen size={18}/><span>Guided tour</span></button>
+          <button className="nav" aria-label="Start guided tour" title="Start guided tour" onClick={()=>{setModal(null);setTab('practice');setTourOpen(false);setTourSuggested(false)}}><BookOpen size={18}/><span>Guided tour</span></button>
           <button className="nav" aria-label="Field guide" title="Field guide" onClick={() => setModal({ type: "guide" })}>
             <BookOpen size={18} />
             Field guide
@@ -658,8 +663,8 @@ export default function Game() {
             </button>
           </div>
         </header>
-        <div className="broadcast-shortcut"><button className="primary" onClick={()=>setModal({type:"broadcast"})}><Video size={16}/> Go Live</button><span>{(window as any).__ELAN_OFFLINE__?"Camera broadcasts require the shared server edition":"Address every cabinet from your national channel"}</span></div>
-        <NewsTicker news={w.news} onOpen={()=>setTab("news")}/>
+        {tab!=='practice'&&<div className="broadcast-shortcut"><button className="primary" onClick={()=>setModal({type:"broadcast"})}><Video size={16}/> Go Live</button><span>{(window as any).__ELAN_OFFLINE__?"Camera broadcasts require the shared server edition":"Address every cabinet from your national channel"}</span></div>}
+        {tab!=='practice'&&<NewsTicker news={w.news} onOpen={()=>setTab("news")}/>}
         {error && (
           <div className="connection-error">
             {error} Your last confirmed state remains visible.{" "}
@@ -668,9 +673,11 @@ export default function Game() {
         )}
         <main className="main-content">
           {tab!=='practice'&&<WorldTime world={w}/>}
-          {tourSuggested&&!tourOpen&&<aside className="tutorial-invite"><div><strong>New to Crisis Command?</strong><p>Take the guided tour or practise with sample resources.</p></div><button onClick={()=>{setModal(null);setTourOpen(true)}}>Show me around</button><button onClick={()=>{setTab('practice');setTourSuggested(false)}}>Open practice</button><button aria-label="Dismiss tutorial invitation" onClick={()=>{setTourSuggested(false);try{localStorage.setItem(`elan-tour-v1:${data.room}:${data.country}:${data.access?.seat||'admin'}`,'dismissed')}catch{}}}>Not now</button></aside>}
+          {tourSuggested&&!tourOpen&&<aside className="tutorial-invite"><div><strong>New to Crisis Command?</strong><p>Take the guided tour or practise with sample resources.</p></div><button onClick={()=>{setModal(null);setTab('practice');setTourOpen(false);setTourSuggested(false)}}>Show me around</button><button onClick={()=>{setTab('practice');setTourSuggested(false)}}>Open practice</button><button aria-label="Dismiss tutorial invitation" onClick={()=>{setTourSuggested(false);try{localStorage.setItem(`elan-tour-v1:${data.room}:${data.country}:${data.access?.seat||'admin'}`,'dismissed')}catch{}}}>Not now</button></aside>}
+          {tab==='cabinet'&&<Suspense fallback={<p>Opening cabinet decisions…</p>}><CabinetDesk world={w} country={data.country} seat={data.access?.seat} admin={!!data.admin} busy={busy} onAction={act}/></Suspense>}
+          {tab==='press'&&<Suspense fallback={<p>Opening press office…</p>}><PressDesk world={w} country={data.country} seat={data.access?.seat} admin={!!data.admin} busy={busy} onAction={act}/></Suspense>}
           {tab==='attention'&&<Suspense fallback={<p>Loading your desk…</p>}><AttentionDesk world={w} country={data.country} onNavigate={setTab}/></Suspense>}
-          {tab==='practice'&&<Suspense fallback={<p>Preparing isolated practice…</p>}><PracticeDesk onTour={()=>setTourOpen(true)}/></Suspense>}
+          {tab==='practice'&&<Suspense fallback={<p>Preparing isolated practice…</p>}><PracticeDesk seat={data.access?.seat} manager={!!data.access?.manager} identity={`${data.room}:${data.country}`}/></Suspense>}
           {tab==='debrief'&&<Suspense fallback={<p>Loading session record…</p>}><Debrief world={w} country={data.country} admin={!!data.admin}/></Suspense>}
           {tab === "world" && (
             <>
@@ -1215,6 +1222,7 @@ export default function Game() {
           )}
           {tab === "economy" && (
             <>
+              <CashFlow world={data.state} country={data.country}/>
               <BaselineStrip country={data.country} />
               {heading(
                 "FINANCE & RESOURCES",

@@ -1,3 +1,25 @@
+ÉLAN — CABINET DECISIONS AND PRESS OFFICE
+
+Read CABINET-DECISIONS-AND-PRESS-START-HERE.md. Full website package; replace matching files and push. Wait for BOTH website and game Worker deployments. No new SQL. No separate minister leaderboard.
+
+Earlier release notes:
+
+ÉLAN — FIVE CABINET ROLE TUTORIALS
+
+Read ROLE-TUTORIALS-START-HERE.md. Full website package; replace matching files, push, wait for BOTH Workers. No new SQL.
+
+Assigned-seat tutorial opens automatically. Guided tour and Practice & tutorial remain available for replay. Organisers can review all five roles. No deployment or live event changes were made.
+
+Earlier release notes:
+
+ÉLAN — INTERACTIVE BRANCHING TUTORIAL AND FINANCE
+
+Read BRANCHING-TUTORIAL-AND-FINANCE.md. Full package; replace matching files, push, wait for BOTH Workers. No SQL needed. Not deployed by the assistant.
+
+Action-gated adviser tutorial; four flood choices; live evacuation action; clear cash-flow panel. Existing Finance role keeps tax/budget/loan authority.
+
+Earlier release notes follow (the older Next-button tutorial is superseded):
+
 ÉLAN — GUIDED TUTORIAL AND CABINET EXPERIENCE — 12 DECEMBER 2026
 
 Read EXPERIENCE-AND-TUTORIAL-START-HERE.md. Full website package; replace matching files and push yourself. Wait for BOTH Workers. No new SQL.

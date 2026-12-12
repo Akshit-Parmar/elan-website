@@ -1,3 +1,5 @@
+> Superseded tutorial: read BRANCHING-TUTORIAL-AND-FINANCE.md for the new action-gated lessons. The notes below describe the earlier release.
+
 # Cabinet experience and guided tutorial
 
 Upload the complete package to your existing repository and push it yourself. Wait for both the website and game Workers to finish deploying. Keep both Workers. This update needs no new SQL, account credentials or map subscription. No live deployment or participant messaging was performed while preparing it.

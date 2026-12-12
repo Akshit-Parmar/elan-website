@@ -1,3 +1,5 @@
+import {cabinetCommand,pressCommand,prepareCommit,recordCommit,type CabinetPlan,type PressQuestion,type PressBriefing,type TrustedActor} from './cabinet.ts';
+import {taxRevenue} from './cashFlow.ts';
 import {opsCommand,settleOperations,settleConstruction,type WorldClock,type GlobalIncident,type Structure} from './worldOperations.ts';
 import {geographicCountries} from './countryCatalogue.ts';
 import {adminCommand,type AdminEvent} from './admin.ts';
@@ -208,6 +210,7 @@ export type Country = {
   aid: number;
 };
 export type World = {
+  cabinetPlans?:CabinetPlan[]; pressQuestions?:PressQuestion[]; pressBriefings?:PressBriefing[];
   worldClock?:WorldClock; globalIncidents?:GlobalIncident[]; structures?:Structure[];
   adminEvents?:AdminEvent[];
   broadcastBlocks?:Record<string,boolean>;
@@ -390,6 +393,7 @@ export function command(
   a: any,
   admin = false,
   humans: string[] = [],
+  actor: TrustedActor = {},
 ): World {
   const w = structuredClone(input),
     c = w.countries[id];
@@ -406,6 +410,9 @@ export function command(
     );
     return input;
   }
+  const requestedAction=a;
+  const commitment=a.type==='cabinetExecute'?prepareCommit(w,id,a,admin,actor):undefined;
+  if(commitment)a={...commitment.action,requestId:a.requestId};
   const economic = [
     "tax",
     "budget",
@@ -433,7 +440,9 @@ export function command(
     need(w.status !== "Closed", "The simulation is closed.");
   // Paused practice allows planning; all effects still resolve at explicit settlement.
   switch (a.type) {
-    case "configureWorldClock": case "scheduleWorldCrisis": case "updateWorldCrisis": case "buildStructure": case "cancelStructure": opsCommand(w,id,a,admin);break;
+    case "cabinetCreate": case "cabinetRevise": case "cabinetContribute": case "cabinetApprove": case "cabinetReopen": case "cabinetCancel": cabinetCommand(w,id,a,admin,actor);break;
+    case "pressQuestion": case "pressSchedule": case "pressPublish": case "pressCorrect": case "pressCancel": pressCommand(w,id,a,admin,actor);break;
+    case "configureWorldClock": case "scheduleWorldCrisis": case "updateWorldCrisis": case "buildStructure": case "cancelStructure": case "evacuateWorldCrisis": opsCommand(w,id,a,admin);break;
     case "adminConsequence":
     case "adminBroadcast": adminCommand(w,id,a,admin);break;
     case "requestAid": requestAid(w,id,a.incident,a.kind);break;
@@ -738,6 +747,8 @@ export function command(
     default:
       throw Error("Unknown action.");
   }
+  if(commitment)recordCommit(w,commitment,input,actor,admin);
+  a=requestedAction;
   w.version++;
   w.receipts.push({
     id: a.requestId,
@@ -790,7 +801,7 @@ export function settle(w: World, humans: string[]) {
       delete (c as any).pendingBudget;
     }
     c.treasury +=
-      money((((((300 * c.employment) / 100) * c.power) / 100) * c.tax) / 100) +
+      taxRevenue(c) +
       ((c as any).pendingLoan || 0);
     delete (c as any).pendingLoan;
     // Above addition must not depend on undefined pending credit.

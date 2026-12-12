@@ -1,3 +1,4 @@
+import {validateCabinet} from './cabinet.ts';
 import {validateOperations} from './worldOperations.ts';
 import {validateAdmin} from './admin.ts';
 import {validateAid} from './mutualAid.ts';
@@ -26,6 +27,7 @@ export function parseSave(text:string):World {
  if(value.regional.some((c:any)=>!Object.hasOwn(value.countries,c.country)))fail();
  validateAdmin(value);
  validateOperations(value);
+ validateCabinet(value);
  validateAid(value);
  if(!Number.isInteger(value.version)||value.version<0||!Number.isInteger(value.tick)||value.tick<0||value.tick>(value.worldClock?100000:24)||!['Paused','Running','Closed'].includes(value.status))fail();
  const rows=(name:string,template:any)=>{for(const row of value[name])shape(row,template)};

@@ -272,6 +272,7 @@ export async function handlePOST(r: Request, db: any, uid: string | null, access
       a,
       (access?access.admin:row.owner === uid),
       (access?access.humans:people.results.map((p:any)=>p.country)) as string[],
+      {seat:access?.seat,uid},
     );
     const writes = [
       db

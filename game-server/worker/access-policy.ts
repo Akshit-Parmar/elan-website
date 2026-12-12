@@ -7,10 +7,10 @@ export function mayCommand(a:Access,type:string){
  if(a.observer)return ['heartbeat','signals'].includes(type);
  const common=['heartbeat','signals','signal','review','motion','vote'];
  const roles:Record<string,string[]>={
- head:['directive','respond','broadcast','stopBroadcast','statement','message'],
- finance:['buildStructure','cancelStructure','tax','budget','project','cancel','loan','trade','accept','reject','aid'],
- foreign:['trade','accept','reject','aid','message','requestAid','sendAid','cancelAid'],
- science:['buildStructure','cancelStructure','regionalResponse','regionalRecall','respond','project','cancel'],
- media:['statement','broadcast','stopBroadcast','message']};
+ head:['cabinetCreate','cabinetRevise','cabinetApprove','cabinetReopen','cabinetCancel','cabinetExecute','pressQuestion','pressSchedule','pressPublish','pressCorrect','pressCancel','evacuateWorldCrisis','directive','respond','broadcast','stopBroadcast','statement','message'],
+ finance:['cabinetContribute','cabinetExecute','buildStructure','cancelStructure','tax','budget','project','cancel','loan','trade','accept','reject','aid'],
+ foreign:['cabinetContribute','cabinetExecute','trade','accept','reject','aid','message','requestAid','sendAid','cancelAid'],
+ science:['cabinetCreate','cabinetRevise','cabinetContribute','cabinetExecute','evacuateWorldCrisis','buildStructure','cancelStructure','regionalResponse','regionalRecall','respond','project','cancel'],
+ media:['pressQuestion','pressSchedule','pressPublish','pressCorrect','pressCancel','statement','broadcast','stopBroadcast','message']};
  return common.includes(type)||(roles[a.seat||'']||[]).includes(type);
 }

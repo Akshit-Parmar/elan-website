@@ -1,7 +1,7 @@
 import type {World} from './engine.ts';
 export const HOUR=3600000;
 export type WorldClock={epoch:number;minutesPerHour:number;lastReal:number;fraction:number;humanCountries:string[]};
-export type GlobalIncident={id:string;title:string;announcement:string;kind:string;targets:string[];audience:'public'|'targeted'|'surprise';start:number;end:number;windowStart?:number;windowEnd?:number;severity:number;phase:'Scheduled'|'Active'|'Ended';history:string[];briefings:Record<string,string>;impactLedger?:Record<string,{resource:string;loss:number;avoided:number;hours:number}>;lat?:number;lon?:number};
+export type GlobalIncident={id:string;title:string;announcement:string;kind:string;targets:string[];audience:'public'|'targeted'|'surprise';start:number;end:number;windowStart?:number;windowEnd?:number;severity:number;phase:'Scheduled'|'Active'|'Ended';history:string[];briefings:Record<string,string>;evacuations?:Record<string,{ordered:number;ready:number;cost:number}>;impactLedger?:Record<string,{resource:string;loss:number;avoided:number;hours:number}>;lat?:number;lon?:number};
 export type Structure={id:string;country:string;kind:string;name:string;lat:number;lon:number;ordered:number;work:number;duration:number;status:'Building'|'Complete'|'Cancelled';delay:string};
 export const crisisTemplates:Record<string,{label:string;resource:string;loss:number;duration:number;description:string}>={
  oil:{label:'Oil supply disruption',resource:'fuel',loss:8,duration:6,description:'Fuel loss in directly affected countries; pressure spreads through active fuel agreements and low reserves.'},

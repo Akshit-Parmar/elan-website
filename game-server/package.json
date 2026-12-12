@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "node scripts/build-atlas-data.mjs && tsc --noEmit && vite build",
-    "test": "node --experimental-strip-types --test tests/engine.test.ts tests/api.test.mjs tests/auth.test.ts tests/data.test.ts tests/save.test.ts tests/geography.test.ts tests/terrain.test.ts tests/local-places.test.ts tests/city-records.test.ts tests/regional.test.ts tests/checkpoints.test.ts tests/scenarios.test.ts tests/mutual-aid.test.ts tests/briefing.test.ts tests/response-preview.test.ts tests/admin.test.ts tests/world-operations.test.ts tests/experience.test.ts",
+    "test": "node --experimental-strip-types --test tests/engine.test.ts tests/api.test.mjs tests/auth.test.ts tests/data.test.ts tests/save.test.ts tests/geography.test.ts tests/terrain.test.ts tests/local-places.test.ts tests/city-records.test.ts tests/regional.test.ts tests/checkpoints.test.ts tests/scenarios.test.ts tests/mutual-aid.test.ts tests/briefing.test.ts tests/response-preview.test.ts tests/admin.test.ts tests/world-operations.test.ts tests/experience.test.ts tests/branching.test.ts tests/role-tutorial.test.ts tests/cabinet.test.ts",
     "preview": "wrangler dev --config wrangler.jsonc --ip 127.0.0.1 --inspector-port 0",
     "db:local": "wrangler d1 migrations apply DB --local",
     "deploy": "wrangler deploy",
