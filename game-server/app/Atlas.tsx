@@ -15,10 +15,11 @@ const StreetMap=lazy(()=>streetModule);
 import CountryProfile,{publicCountries} from './CountryProfile';
 import {defaultLayers} from './mapStyle';
 import { MapPin, ArrowUpRight, Search, Globe2, Crosshair, Layers, Mountain, Waves, Route, ScanLine } from 'lucide-react';
-import { countries } from '../lib/game/engine';
-const centres:Record<string,[number,number]>={IN:[22.5,79],US:[39,-98],GB:[54,-2],JP:[37,138],CN:[35,104],AE:[24,54],SA:[24,45],BR:[-14,-52],ZA:[-29,25],AU:[-25,134]};
+import { countryCatalogue } from '../lib/game/engine';
+const centres:Record<string,[number,number]>={...Object.fromEntries(countryCatalogue.map(c=>[c.id,[c.lat,c.lon] as [number,number]])),IN:[22.5,79],US:[39,-98],GB:[54,-2],JP:[37,138],CN:[35,104],AE:[24,54],SA:[24,45],BR:[-14,-52],ZA:[-29,25],AU:[-25,134]};
 const cities:[string,number,number][]=[['Mumbai',19.076,72.878],['Delhi',28.614,77.209],['Bengaluru',12.972,77.595],['Hyderabad',17.385,78.487],['Chennai',13.083,80.271],['Kolkata',22.573,88.364],['Ahmedabad',23.023,72.571],['Pune',18.520,73.857],['Surat',21.170,72.831],['Jaipur',26.912,75.787],['Lucknow',26.847,80.946],['Kolhapur',16.705,74.243]];
-export default function Atlas({manager=false,workspaceScope,country,onCountry,cabinetCountry=country,crisisFocus,incidents=[],onCrisis}:{manager?:boolean;workspaceScope?:string;country:string;cabinetCountry?:string;onCountry:(x:string)=>void;crisisFocus?:RegionalCrisis|null;incidents?:RegionalCrisis[];onCrisis?:(cr:RegionalCrisis)=>void}) {
+export default function Atlas({manager=false,activeCountryIds,workspaceScope,country,onCountry,cabinetCountry=country,crisisFocus,incidents=[],onCrisis}:{manager?:boolean;activeCountryIds?:string[];workspaceScope?:string;country:string;cabinetCountry?:string;onCountry:(x:string)=>void;crisisFocus?:RegionalCrisis|null;incidents?:RegionalCrisis[];onCrisis?:(cr:RegionalCrisis)=>void}) {
+ const countries=countryCatalogue.filter(c=>(activeCountryIds||[country]).includes(c.id));
  const [profile,setProfile]=useState(country),[focusCountry,setFocusCountry]=useState(''),[layers,setLayers]=useState(defaultLayers);
  useEffect(()=>{setProfile(country);setFocusCountry('')},[country]);
  const [view,setView]=useState<[number,number,number]>([22.5,79,5]);

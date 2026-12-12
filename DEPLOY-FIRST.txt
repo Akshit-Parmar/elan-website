@@ -1,3 +1,24 @@
+ÉLAN — EXPANDED COUNTRY TEAMS — 12 DECEMBER 2026
+
+Complete website package. Replace matching repository files, commit and push, then wait for BOTH the website Worker and game Worker to deploy. Keep both Workers. The assistant has not pushed or deployed this package.
+
+The database migration has already been applied to the Élan Supabase project. No manual SQL or new credentials are needed. The migration file is included for reproducibility.
+
+Country teams:
+- Choose from 236 mapped countries and territories, instead of the original ten.
+- Each country retains the five cabinet seats. Assigning its first delegate activates that country in the game; existing room progress remains intact.
+- Verified account, registration, seat uniqueness and access checks remain in place.
+- Admins can manage new-country teams and crises. Participants retain private access only to their own country's details.
+- Additional countries use clearly simulated starting resources and zones. Real-world baseline statistics load from dated source datasets where available; unavailable statistics are not invented.
+
+Map:
+- Building footprints and place labels appear earlier while zooming in.
+- Buildings can be selected in street and 3D map views where the source includes them.
+- This keeps the existing OpenStreetMap-based provider. It cannot guarantee every building or Google Maps listing.
+- All previous map latency, compression, direct-tile and public-cache fixes are included below.
+
+Validated: production game build; website build; 112 game tests; 19 atlas/expanded-country tests; 23 website access checks; database constraint and access tests; browser team assignment and participant isolation; actual street-map building selection. These are test-environment results, not a guarantee of zero production bugs or instant downloads. Full live 3D provider rendering was not verified.
+
 ÉLAN — MAP TILE LATENCY FIX — 12 DECEMBER 2026
 
 Complete website package, including all previous map, country access, teams and crisis changes.

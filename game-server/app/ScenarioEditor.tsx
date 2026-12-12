@@ -1,10 +1,11 @@
 import {useState,useEffect} from 'react';
 import {MapPin,ShieldAlert,ClipboardCheck} from 'lucide-react';
-import {countries,type World} from '../lib/game/engine';
+import {activeCountries,countryCatalogue,type World} from '../lib/game/engine';
 import {scenarioError,scenarioProjection,type ScenarioDraft} from '../lib/game/scenarios';
 import {hazardDamage} from '../lib/game/regional';
-const references:Record<string,[number,number]>={IN:[18.52,73.857],US:[39,-98],GB:[52,-1],JP:[36,138],CN:[35,104],AE:[24,54],SA:[24,45],BR:[-14,-52],ZA:[-29,25],AU:[-25,134]};
+const references:Record<string,[number,number]>=Object.fromEntries(countryCatalogue.map(c=>[c.id,[c.lat,c.lon]]));
 export default function ScenarioEditor({world,busy,onAction,room}:{room:string;world:World;busy:boolean;onAction:(a:any,close?:boolean)=>Promise<any>}){
+ const countries=activeCountries(world);
  const defaultDraft:ScenarioDraft={country:'IN',name:'Pune flood exercise',hazard:'Flood',lat:18.52,lon:73.857,start:world.tick+3,duration:2,exposed:50000,severity:1};
  const draftKey='elan-scenario-draft-v1:'+room;
  const [draft,setDraft]=useState<ScenarioDraft>(()=>{try{const stored=JSON.parse(sessionStorage.getItem(draftKey)||'null');if(stored&&Object.keys(defaultDraft).every(k=>typeof stored[k]===typeof (defaultDraft as any)[k])&&Object.hasOwn(references,stored.country))return stored}catch{}return defaultDraft});

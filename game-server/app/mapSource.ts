@@ -1,4 +1,4 @@
-import {gamePath} from './gamePath';
+import {gamePath} from './gamePath.ts';
 // Versioned, verified OpenFreeMap snapshot. Both renderers start tiles immediately,
 // without waiting for the remote TileJSON discovery request. Update with the
 // reviewed map snapshot when upgrading geographic data; old URLs stay cacheable.

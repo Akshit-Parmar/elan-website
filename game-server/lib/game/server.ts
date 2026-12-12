@@ -1,4 +1,4 @@
-import { initial, command, countries } from "./engine.ts";
+import { initial, command, countries, countryCatalogue, ensureCountries } from "./engine.ts";
 const json = (v: any, status = 200) =>
   Response.json(v, { status, headers: { "Cache-Control": "no-store" } });
 async function member(db: any, room: string, uid: string) {
@@ -98,7 +98,7 @@ export async function handleGET(
       .prepare("SELECT country FROM memberships WHERE room_id=?")
       .bind(row.id)
       .all();
-    const state = JSON.parse(row.state);
+    const state = ensureCountries(JSON.parse(row.state), [...new Set([...(access?.humans||people.results.map((p:any)=>p.country)),m.country])]);
     const beats = await db
       .prepare(
         "SELECT country,heartbeat FROM broadcast_heartbeats WHERE room_id=?",
@@ -181,7 +181,7 @@ export async function handlePOST(r: Request, db: any, uid: string | null, access
           },
           409,
         );
-      if (!countries.some((c) => c.id === a.country))
+      if (!countryCatalogue.some((c) => c.id === a.country))
         return json({ error: "Choose a country." }, 400);
       if (await member(db, row.id, uid))
         return json({ error: "You already have a cabinet in this room." }, 409);
@@ -195,7 +195,7 @@ export async function handlePOST(r: Request, db: any, uid: string | null, access
     }
     const m = access&&access.room===row.id?{country:access.country}:await member(db,row.id,uid);
     if (!m) return json({ error: "Cabinet access required." }, 403);
-    const state = JSON.parse(row.state);
+    const state = ensureCountries(JSON.parse(row.state), [...new Set([...(access?.humans||[]),m.country])]);
     const beats = await db
       .prepare(
         "SELECT country,heartbeat FROM broadcast_heartbeats WHERE room_id=?",
@@ -239,7 +239,7 @@ export async function handlePOST(r: Request, db: any, uid: string | null, access
     }
     if (a.type === "signal") {
       if (
-        !countries.some((c) => c.id === a.to) ||
+        !Object.hasOwn(state.countries,a.to) ||
         !a.payload ||
         JSON.stringify(a.payload).length > 12000
       )

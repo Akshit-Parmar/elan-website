@@ -1,4 +1,4 @@
-import {vectorTileURL} from './mapSource';
+import {vectorTileURL} from './mapSource.ts';
 import {gamePath} from './gamePath.ts';
 import type {StyleSpecification} from 'maplibre-gl';
 import {DEM_URL,TERRAIN_CREDIT} from '../lib/terrain.ts';
@@ -19,11 +19,12 @@ export function terrainStyle(origin=typeof location==='undefined'?'https://elans
  {id:'road-names',type:'symbol',source:'world','source-layer':'transportation_name',minzoom:14,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:en'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':11},paint:{'text-color':'#46504a','text-halo-color':'#fff9e9','text-halo-width':1.5}},
  {id:'water-names',type:'symbol',source:'world','source-layer':'water_name',minzoom:7,layout:{'text-field':['coalesce',['get','name:en'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':11},paint:{'text-color':'#246b8e','text-halo-color':'#ebf7ff','text-halo-width':1}},
  {id:'river-names',type:'symbol',source:'world','source-layer':'waterway',minzoom:11,layout:{'symbol-placement':'line','text-field':['coalesce',['get','name:en'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':11},paint:{'text-color':'#246b8e','text-halo-color':'#ebf7ff','text-halo-width':1}},
- {id:'facility-names',type:'symbol',source:'world','source-layer':'poi',minzoom:16,layout:{'text-field':['coalesce',['get','name:en'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':11,'text-padding':8},paint:{'text-color':'#374f46','text-halo-color':'#fff9e9','text-halo-width':1.5}},
+ {id:'facility-names',type:'symbol',source:'world','source-layer':'poi',minzoom:14,layout:{'text-field':['coalesce',['get','name:en'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':11,'text-padding':8},paint:{'text-color':'#374f46','text-halo-color':'#fff9e9','text-halo-width':1.5}},
  {id:'rail',type:'line',source:'world','source-layer':'transportation',minzoom:11,filter:['==',['get','class'],'rail'],paint:{'line-color':'#667c76','line-width':1,'line-dasharray':[3,3]}},
  {id:'borders',type:'line',source:'world','source-layer':'boundary',filter:['<=',['get','admin_level'],4],paint:{'line-color':'#62776e','line-width':1,'line-dasharray':[3,3]}},
  {id:'local-region-outline',type:'line',source:'local-region',paint:{'line-color':'#1e777b','line-width':2}},
  {id:'selection',type:'line',source:'selection',maxzoom:9,paint:{'line-color':'#ba7441','line-width':2}},
+ {id:'building-footprints',type:'fill',source:'world','source-layer':'building',minzoom:13,paint:{'fill-color':'#c8bdae','fill-outline-color':'#a99b89'}},
  {id:'buildings',type:'fill-extrusion',source:'world','source-layer':'building',minzoom:15,paint:{'fill-extrusion-color':'#d3cabb','fill-extrusion-height':['coalesce',['get','render_height'],4],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.85}},
  {id:'places',type:'symbol',source:'world','source-layer':'place',filter:['in',['get','class'],['literal',['country','state','city','town','village','hamlet','suburb','neighbourhood']]],layout:{'text-field':['coalesce',['get','name:en'],['get','name:latin'],['get','name']],'text-font':['Noto Sans Regular'],'text-size':['interpolate',['linear'],['zoom'],3,11,10,13],'text-padding':14},paint:{'text-color':'#263e3c','text-halo-color':'#f4f1de','text-halo-width':1.4}},
  {id:'peak-names',type:'symbol',source:'world','source-layer':'mountain_peak',minzoom:9,layout:{'text-field':['concat',['coalesce',['get','name:en'],['get','name']],'\n',['to-string',['get','ele']],' m'],'text-font':['Noto Sans Regular'],'text-size':11,'text-padding':16},paint:{'text-color':'#374f46','text-halo-color':'#f7f2db','text-halo-width':1.5}},

@@ -1,7 +1,9 @@
+import {useAtlasData} from './useAtlasData';
+import indicatorCatalog from '../data/indicator-catalog.json';
 import {gamePath} from "./gamePath";
 import { ArrowUpRight, Download } from "lucide-react";
 import baselines from "../data/country-baselines.json";
-import { countries } from "../lib/game/engine";
+import { countryCatalogue as countries } from "../lib/game/engine";
 type Metric = {
   value: number;
   year: string;
@@ -18,6 +20,17 @@ const data = baselines as unknown as Record<
   string,
   Record<string, Metric | null>
 >;
+function useBaseline(country:string){
+ const request=useAtlasData<{indicators:Record<string,{value:number;year:string;indicator:string;retrieved?:string;footnote?:string}>}>(data[country]?'':country);
+ if(data[country])return data[country];
+ const rows:Record<string,Metric|null>={};
+ for(const key of Object.keys(data.IN)){
+  const indicator=data.IN[key]?.indicator;const definition=indicatorCatalog.find(c=>c.indicator===indicator);
+  const value=Object.values(request.data?.indicators||{}).find(v=>v?.indicator===indicator);
+  rows[key]=value&&definition?{...value,label:definition.label,unit:definition.unit,sourceUrl:`https://data.worldbank.org/indicator/${indicator}?locations=${country}`,sourceUpdated:'',observationStatus:'',footnote:value.footnote||'',retrieved:value.retrieved||''}:null;
+ }
+ return rows;
+}
 const number = (x: number) =>
   x.toLocaleString("en-US", { maximumFractionDigits: 2 });
 function format(m: Metric | null) {
@@ -43,6 +56,7 @@ function format(m: Metric | null) {
   );
 }
 export function BaselineStrip({ country }: { country: string }) {
+  const baseline=useBaseline(country);
   return (
     <div className="baseline-wrap">
       <div className="baseline-caption">
@@ -56,7 +70,7 @@ export function BaselineStrip({ country }: { country: string }) {
       </div>
       <div className="baseline-strip">
         {["gdp", "population", "growth", "inflation"].map((key) => {
-          const m = data[country]?.[key];
+          const m = baseline[key];
           return (
             <a
               key={key}
@@ -81,10 +95,11 @@ export function BaselineStrip({ country }: { country: string }) {
   );
 }
 export function MiniBaseline({ country }: { country: string }) {
+  const baseline=useBaseline(country);
   return (
     <div className="mini-baseline">
       {["gdp", "population"].map((k) => {
-        const m = data[country]?.[k];
+        const m = baseline[k];
         return (
           <div key={k}>
             <span>{m?.label}</span>
@@ -97,6 +112,7 @@ export function MiniBaseline({ country }: { country: string }) {
   );
 }
 export function DataPanel({ country }: { country: string }) {
+  const baseline=useBaseline(country);
   const name = countries.find((c) => c.id === country)?.name;
   return (
     <section className="data-panel">
@@ -109,7 +125,7 @@ export function DataPanel({ country }: { country: string }) {
             figure.
           </p>
         </div>
-        <a className="secondary" href={gamePath("/country-baselines.json")} download>
+        <a className="secondary" href={gamePath(data[country]?"/country-baselines.json":`/atlas-data/${country}.json`)} download>
           Download source data <Download size={14} />
         </a>
       </div>
@@ -117,7 +133,7 @@ export function DataPanel({ country }: { country: string }) {
       <details className="data-details">
         <summary>Explore all 15 national indicators and sources</summary>
         <p className="footnote">
-          Snapshot retrieved {data[country]?.gdp?.retrieved || "date unavailable"}. Figures use the latest non-empty
+          Snapshot retrieved {baseline.gdp?.retrieved || "date unavailable"}. Figures use the latest non-empty
           observation available per indicator and country. Reporting years
           differ; these are not live measurements. GDP is annual economic
           output, not government cash. Unemployment is an ILO modelled estimate.
@@ -134,7 +150,7 @@ export function DataPanel({ country }: { country: string }) {
               </tr>
             </thead>
             <tbody>
-              {Object.entries(data[country] || {}).map(([k, m]) => (
+              {Object.entries(baseline).map(([k, m]) => (
                 <tr key={k}>
                   <td>
                     {m?.label || k}

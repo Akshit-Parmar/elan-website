@@ -1,3 +1,4 @@
+import {geographicCountries} from './countryCatalogue.ts';
 import type { World } from './engine.ts';
 export type RegionalCrisis = {
  foodAidUntil?:number;
@@ -108,11 +109,11 @@ export function settleRegional(w:World,humans:string[]){
  w.news=w.news.slice(0,100);
 }
 export function validateRegional(value:any){
- if(!Array.isArray(value)||value.length<locations.length||value.length>30)throw Error('Invalid regional save.');
+ if(!Array.isArray(value)||value.length<locations.length||value.length>geographicCountries.length*3)throw Error('Invalid regional save.');
  const ids=new Set();for(const c of value){if(!c||typeof c!=='object')throw Error('Invalid regional location.');const model=createRegional().find(m=>m.id===c.id);
  if(!c||ids.has(c.id))throw Error('Invalid regional location.');
  if(model){if(c.origin!==undefined||c.country!==model.country||c.name!==model.name||c.hazard!==model.hazard||c.lat!==model.lat||c.lon!==model.lon||c.exposed!==model.exposed||c.end!==c.start+3||c.severity!==undefined)throw Error('Invalid regional location.');}
- else if(c.origin!=='organiser'||!/^custom-[a-f0-9-]{36}$/.test(c.id)||!locations.some(l=>l[0]===c.country)||typeof c.name!=='string'||c.name.length<3||c.name.length>80||!Object.hasOwn(hazardDamage,c.hazard)||!Number.isFinite(c.lat)||Math.abs(c.lat)>85||!Number.isFinite(c.lon)||Math.abs(c.lon)>180||![.5,1,1.5].includes(c.severity)||!Number.isInteger(c.exposed)||c.exposed<1000||c.exposed>10000000||!Number.isInteger(c.end)||c.end-c.start<1||c.end-c.start>4||c.end>23)throw Error('Invalid regional custom scenario.');
+ else if(c.origin!=='organiser'||!/^custom-[a-f0-9-]{36}$/.test(c.id)||!geographicCountries.some(l=>l.id===c.country)||typeof c.name!=='string'||c.name.length<3||c.name.length>80||!Object.hasOwn(hazardDamage,c.hazard)||!Number.isFinite(c.lat)||Math.abs(c.lat)>85||!Number.isFinite(c.lon)||Math.abs(c.lon)>180||![.5,1,1.5].includes(c.severity)||!Number.isInteger(c.exposed)||c.exposed<1000||c.exposed>10000000||!Number.isInteger(c.end)||c.end-c.start<1||c.end-c.start>4||c.end>23)throw Error('Invalid regional custom scenario.');
  if(c.withdrawn!==undefined&&(typeof c.withdrawn!=='boolean'||c.origin!=='organiser'||c.phase!=='Resolved'))throw Error('Invalid regional withdrawal.');
  ids.add(c.id);
  if(!['Forecast','Impact','Recovery','Resolved'].includes(c.phase)||!Number.isInteger(c.start)||c.start<0||c.start>27||!Number.isInteger(c.displaced)||c.displaced<0||c.displaced>c.exposed||![0,.25].includes(c.protection))throw Error('Invalid regional state.');

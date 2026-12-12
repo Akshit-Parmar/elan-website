@@ -1,7 +1,8 @@
 import {useState} from 'react';
-import {countries,type World} from '../lib/game/engine';
+import {activeCountries,type World} from '../lib/game/engine';
 import {consequenceFields} from '../lib/game/admin';
 export default function AdminConsole({world,busy,onAction,humans}:{world:World;busy:boolean;humans:string[];onAction:(a:any,close?:boolean)=>Promise<any>}){
+ const countries=activeCountries(world);
  const [country,setCountry]=useState('IN'),[field,setField]=useState<string>('welfare'),[delta,setDelta]=useState(-5),[reason,setReason]=useState(''),[review,setReview]=useState(false),[section,setSection]=useState('Overview');
  const c=world.countries[country],before=(c as any)[field] as number,after=Math.round((before+delta)*100)/100;
  const invalid=!Number.isFinite(delta)||delta===0||Math.abs(delta)>100||after<0||(['welfare','trust','employment','power'].includes(field)&&after>100)||reason.trim().length<8||reason.trim().length>500;

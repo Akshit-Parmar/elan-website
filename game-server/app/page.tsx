@@ -56,14 +56,14 @@ import Atlas from "./Atlas";
 const Intelligence = lazy(() => import("./Intelligence"));
 import { BaselineStrip, DataPanel, MiniBaseline } from "./DataPanel";
 import {
-  countries,
+  countryCatalogue, activeCountries,
   catalogue,
   total,
   score,
   initial,
 } from "../lib/game/engine";
 const meta = (id: string) =>
-  countries.find((c) => c.id === id) || {
+  countryCatalogue.find((c) => c.id === id) || {
     id: "WORLD",
     name: "World desk",
     full: "World desk",
@@ -448,6 +448,7 @@ export default function Game() {
       />
     );
   const w = data.state,
+    countries = activeCountries(w),
     c = w.countries[data.country],
     m = meta(data.country),
     focus = w.countries[selected] || c,
@@ -656,7 +657,7 @@ export default function Game() {
               )}
               <BaselineStrip country={data.country} />
               <div className="atlas-switch"><div><span className="eyebrow">OPERATIONS THEATRE</span><strong>{meta(selected).name}</strong></div><div className="segmented"><button className={atlasMode ? "selected" : ""} onClick={()=>setAtlasMode(true)}>Terrain & places</button><button className={!atlasMode ? "selected" : ""} onClick={()=>setAtlasMode(false)}>Strategy map</button></div></div>
-              {atlasMode && <Suspense fallback={<p role="status">Loading this panel…</p>}><Atlas manager={data.admin} workspaceScope={`${data.room}:${data.country}`} crisisFocus={regionalFocus} incidents={w.regional||[]} onCrisis={cr=>{setRegionalFocus(cr);setTab("crisis")}} country={selected} cabinetCountry={data.country} onCountry={setSelected}/></Suspense>}
+              {atlasMode && <Suspense fallback={<p role="status">Loading this panel…</p>}><Atlas activeCountryIds={Object.keys(w.countries)} manager={data.admin} workspaceScope={`${data.room}:${data.country}`} crisisFocus={regionalFocus} incidents={w.regional||[]} onCrisis={cr=>{setRegionalFocus(cr);setTab("crisis")}} country={selected} cabinetCountry={data.country} onCountry={setSelected}/></Suspense>}
               <div className={"world-grid " + (atlasMode ? "atlas-active" : "")}>
                 <section className="map-card">
                   <div className="map-top">

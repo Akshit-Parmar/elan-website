@@ -1,3 +1,4 @@
+import {geographicCountries} from './countryCatalogue.ts';
 import {adminCommand,type AdminEvent} from './admin.ts';
 import {requestAid,sendAid,cancelAid,settleAid,type AidRequest} from './mutualAid.ts';
 import {publishScenario,withdrawScenario,updateScenario} from './scenarios.ts';
@@ -104,6 +105,18 @@ export const countries = [
     regions: ["Eastern states", "Southern states", "Western Australia"],
   },
 ];
+export const countryCatalogue=geographicCountries.map(c=>({...c,...countries.find(d=>d.id===c.id)}));
+export function activeCountries(w:{countries:Record<string,unknown>}){return countryCatalogue.filter(c=>Object.hasOwn(w.countries,c.id));}
+// Materialise only assigned countries, preserving all existing game progress.
+export function ensureCountries(w:World,ids:string[]){
+ for(const id of ids){
+  if(Object.hasOwn(w.countries,id))continue;
+  const meta=countryCatalogue.find(c=>c.id===id);
+  if(!meta)throw Error('Unsupported country assignment.');
+  w.countries[id]={id,treasury:160,food:65,medicine:28,fuel:45,materials:45,welfare:72,trust:68,employment:74,power:85,tax:20,budget:[12,10,12,8],projects:[],loans:[],regions:meta.regions.map((name,i)=>({name,population:[40,35,25][i],welfare:72,food:100})),scoreHistory:[],fulfilled:0,due:0,aid:0};
+ }
+ return w;
+}
 export const catalogue = [
   {
     id: "logistics",
@@ -916,12 +929,12 @@ export function settle(w: World, humans: string[]) {
     }
   }
   for (const v of w.votes) {
-    for (const c of countries)
+    for (const c of activeCountries(w))
       if (!humans.includes(c.id) && v.status === "Open") v.votes[c.id] = "Yes";
     if (w.tick >= v.end && v.status === "Open") {
       let vals = Object.values(v.votes);
       v.status =
-        vals.length >= 7 &&
+        vals.length >= Math.ceil(Object.keys(w.countries).length * 2 / 3) &&
         vals.filter((x) => x === "Yes").length >
           vals.filter((x) => x === "No").length
           ? "Passed"

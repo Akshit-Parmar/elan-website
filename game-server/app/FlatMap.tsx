@@ -1,4 +1,4 @@
-import {vectorTileURL} from './mapSource';
+import {vectorTileURL} from './mapSource.ts';
 import {useEffect,useRef,useState} from 'react';
 import L from 'leaflet';
 import {coastalCountry} from './regionCountries';
@@ -39,7 +39,7 @@ export default function FlatMap({incidents=[],onCrisis,lat,lon,zoom,reset=0,laye
    const places:MapPlace[]=[];const vectorLayer=vector.current;
    if(vectorLayer){const z=m.getZoom(),pixel=m.project(e.latlng,z),index=vectorLayer.labelers?.getIndex(z);const labels=index?.searchBbox({minX:pixel.x-4,minY:pixel.y-4,maxX:pixel.x+4,maxY:pixel.y+4},Infinity)||[];for(const label of labels){const info=labelPlaces.get(label.draw);if(!info)continue;const ll=m.unproject(L.point(label.anchor.x,label.anchor.y),z);const owner=boundaries.features.find(f=>containsPoint(f.geometry,ll.lng,ll.lat));places.push({...info,lat:ll.lat,lon:ll.lng,country:owner?.properties.code||hit?.properties.code||coastalCountry(ll.lng,ll.lat),source:'Map tiles'})}places.sort((a,b)=>m.latLngToContainerPoint([a.lat,a.lon]).distanceTo(e.containerPoint)-m.latLngToContainerPoint([b.lat,b.lon]).distanceTo(e.containerPoint))}
 
-   if(!places.length&&m.getZoom()>=15&&vectorLayer){
+   if(!places.length&&m.getZoom()>=14&&vectorLayer){
     const hits=vectorLayer.queryTileFeaturesDebug?.(e.latlng.lng,e.latlng.lat,2);
     for(const features of hits?.values()||[])for(const item of features){if(item.layerName!=='building')continue;const p=item.feature.props;places.push({name:String(p['name:en']||p.name||'Mapped building'),kind:String(p.class||'building'),facility:true,lat:e.latlng.lat,lon:e.latlng.lng,country:hit?.properties.code||coastalCountry(e.latlng.lng,e.latlng.lat),source:'Map tiles'});break}
    }

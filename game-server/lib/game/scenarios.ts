@@ -6,7 +6,7 @@ export type ScenarioDraft={country:string;name:string;hazard:string;lat:number;l
 export function scenarioError(w:World,d:ScenarioDraft):string{
  if(w.status==='Closed')return 'The session is closed.';
  if(!d||typeof d!=='object')return 'Scenario details are required.';
- if(!createRegional().some(c=>c.country===d.country))return 'Select a playable country.';
+ if(!Object.hasOwn(w.countries,d.country))return 'Select a playable country.';
  if(typeof d.name!=='string'||d.name.trim().length<3||d.name.trim().length>80)return 'Use a location name between 3 and 80 characters.';
  if(!Object.hasOwn(hazardDamage,d.hazard))return 'Choose a supported hazard.';
  if(!Number.isFinite(d.lat)||!Number.isFinite(d.lon)||Math.abs(d.lat)>85||Math.abs(d.lon)>180)return 'Enter valid latitude and longitude.';
@@ -15,7 +15,7 @@ export function scenarioError(w:World,d:ScenarioDraft):string{
  if(!Number.isInteger(d.start)||d.start<w.tick+2||!Number.isInteger(d.duration)||d.duration<1||d.duration>4||d.start+d.duration>23)return 'Allow two warning ticks, 1–4 impact ticks, and at least one recovery tick before tick 24.';
  if(!Number.isInteger(d.exposed)||d.exposed<1000||d.exposed>10000000)return 'Scenario exposure must be 1,000–10,000,000 whole residents.';
  if(![.5,1,1.5].includes(d.severity))return 'Choose low, standard or high intensity.';
- if((w.regional||[]).length>=30)return 'This session supports 20 additional incidents.';
+ if((w.regional||[]).length>=Math.max(30,Object.keys(w.countries).length*3))return 'This room has reached its scenario history limit (three per active country, minimum 30).';
  if((w.regional||[]).filter(c=>c.country===d.country&&c.phase!=='Resolved').length>=3)return 'A country may have at most three unresolved incidents.';
  return '';
 }
