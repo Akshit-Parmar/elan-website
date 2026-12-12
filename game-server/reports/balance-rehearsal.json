@@ -1,0 +1,76 @@
+{
+  "scope": "Controlled deterministic model checks; not a multiplayer fairness verdict",
+  "cases": [
+    {
+      "label": "No construction",
+      "welfare": 68,
+      "treasury": 122.34,
+      "materials": 93,
+      "incidentLoss": 16,
+      "avoidedLoss": 0,
+      "constructionBudget": 0
+    },
+    {
+      "label": "Early nearby barrier",
+      "welfare": 73.6,
+      "treasury": 104.34,
+      "materials": 81,
+      "incidentLoss": 10.4,
+      "avoidedLoss": 5.6,
+      "constructionBudget": 18
+    },
+    {
+      "label": "Late nearby barrier",
+      "welfare": 68,
+      "treasury": 104.34,
+      "materials": 81,
+      "incidentLoss": 16,
+      "avoidedLoss": 0,
+      "constructionBudget": 18
+    },
+    {
+      "label": "Distant barrier",
+      "welfare": 68,
+      "treasury": 104.34,
+      "materials": 81,
+      "incidentLoss": 16,
+      "avoidedLoss": 0,
+      "constructionBudget": 18
+    },
+    {
+      "label": "Early barrier; severe flood",
+      "welfare": 68.4,
+      "treasury": 104.34,
+      "materials": 81,
+      "incidentLoss": 15.6,
+      "avoidedLoss": 8.4,
+      "constructionBudget": 18
+    },
+    {
+      "label": "Two nearby barriers",
+      "welfare": 78.4,
+      "treasury": 86.34,
+      "materials": 69,
+      "incidentLoss": 5.6,
+      "avoidedLoss": 10.4,
+      "constructionBudget": 36
+    },
+    {
+      "label": "Three nearby barriers",
+      "welfare": 78.4,
+      "treasury": 68.34,
+      "materials": 57,
+      "incidentLoss": 5.6,
+      "avoidedLoss": 10.4,
+      "constructionBudget": 54
+    }
+  ],
+  "findings": [
+    "Early local protection reduces loss but costs resources.",
+    "A barrier completed after impact provides no retrospective protection.",
+    "A distant barrier provides no protection to this incident.",
+    "Severe floods still cause damage despite a barrier.",
+    "Protection caps make a third overlapping barrier unproductive in this particular scenario.",
+    "A human group rehearsal is still needed to assess difficulty, negotiation time, recoverability and enjoyment."
+  ]
+}

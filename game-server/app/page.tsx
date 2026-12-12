@@ -1,3 +1,8 @@
+const AttentionDesk=lazy(()=>import('./SessionExperience').then(m=>({default:m.AttentionDesk})));
+const PracticeDesk=lazy(()=>import('./SessionExperience').then(m=>({default:m.PracticeDesk})));
+const Debrief=lazy(()=>import('./SessionExperience').then(m=>({default:m.Debrief})));
+const GuidedTour=lazy(()=>import('./SessionExperience').then(m=>({default:m.GuidedTour})));
+const SpendingReview=lazy(()=>import('./SessionExperience').then(m=>({default:m.SpendingReview})));
 import WorldTime,{gameDate} from './WorldTime';
 const WorldOperations=lazy(()=>import('./WorldOperations'));
 import {gamePath} from "./gamePath";
@@ -79,6 +84,9 @@ const n = (v: any) =>
     ? v.toLocaleString("en", { maximumFractionDigits: 1 })
     : "—";
 const tabs = [
+  ["attention", "Your desk", Bell],
+  ["practice", "Practice & tutorial", BookOpen],
+  ["debrief", "Session debrief", FileText],
   ["world", "World overview", Globe2],
   ["country", "My country", Landmark],
   ["economy", "Economy", Coins],
@@ -90,6 +98,9 @@ const tabs = [
   ["records", "National record", BookOpen],
 ] as const;
 export default function Game() {
+  const [tourOpen,setTourOpen]=useState(false),[tourSuggested,setTourSuggested]=useState(false),[pendingReview,setPendingReview]=useState<any>(null);
+  const pendingReviewRef=useRef<any>(null);
+  useEffect(()=>()=>{pendingReviewRef.current?.resolve(false)},[]);
   const [regionalFocus,setRegionalFocus]=useState<RegionalCrisis|null>(null);
   const [data, setData] = useState<any>(null),
     [error, setError] = useState(""),
@@ -110,6 +121,7 @@ export default function Game() {
     [watching, setWatching] = useState<string | null>(null),
     [mediaError, setMediaError] = useState(""),
     [remote, setRemote] = useState<MediaStream | null>(null);
+  useEffect(()=>{if(!data)return;try{setTourSuggested(!localStorage.getItem(`elan-tour-v1:${data.room}:${data.country}:${data.access?.seat||'admin'}`))}catch{setTourSuggested(true)}},[data?.room,data?.country,data?.access?.seat]);
   const previewRef = useRef(false);
   const roomRef = useRef(""),
     dataRef = useRef<any>(null),
@@ -164,7 +176,7 @@ export default function Game() {
     if (data) setBudget(data.state.countries[data.country].pendingBudget || data.state.countries[data.country].budget);
   }, [data?.country, JSON.stringify(data?.state.countries[data.country]?.pendingBudget || data?.state.countries[data.country]?.budget)]);
   useEffect(() => {
-    if (!modal) return;
+    if (!modal||pendingReview) return;
     const prior = document.activeElement as HTMLElement;
     const dialog = document.querySelector(".modal") as HTMLElement;
     if (!dialog) return;
@@ -211,14 +223,15 @@ export default function Game() {
       document.body.style.overflow = old;
       prior?.focus();
     };
-  }, [modal?.type]);
+  }, [modal?.type,pendingReview]);
   useEffect(() => {
     if (localVideo.current) localVideo.current.srcObject = stream;
   }, [stream, modal]);
   useEffect(() => {
     if (remoteVideo.current) remoteVideo.current.srcObject = remote;
   }, [remote, watching]);
-  async function act(a: any, close = true) {
+  async function act(a: any, close = true, reviewed=false):Promise<boolean> {
+    if(tourOpen){setToast("Finish or leave the tour before submitting a live decision. Practice has separate sample resources.");return false;}
     if (previewRef.current) {
       setToast("Interface preview: enter an event room to make decisions.");
       setTimeout(() => setToast(""), 3500);
@@ -226,6 +239,13 @@ export default function Game() {
     }
     if(dataRef.current?.access&&!mayCommand(dataRef.current.access,a.type)){setToast("This action belongs to another cabinet seat. Coordinate with your team.");return false;}
     if (busy) return false;
+    if(!reviewed&&['project','buildStructure','sendAid','accept'].includes(a.type)){
+      const {spendingPreview}=await import('../lib/game/experience');
+      if(spendingPreview(dataRef.current.state,dataRef.current.country,a,!!dataRef.current.admin)){
+      if(pendingReviewRef.current)return false;
+      return new Promise<boolean>(resolve=>{const review={a,close,version:dataRef.current.state.version,resolve};pendingReviewRef.current=review;setPendingReview(review)});
+      }
+    }
     setBusy(true);
     try {
       const d = dataRef.current;
@@ -271,6 +291,8 @@ export default function Game() {
       });
     }
   }, [now]);
+  function cancelReview(){const review=pendingReviewRef.current;pendingReviewRef.current=null;setPendingReview(null);review?.resolve(false)}
+  async function confirmReview(){const review=pendingReviewRef.current;if(!review)return;if(review.version!==dataRef.current.state.version){const updated={...review,version:dataRef.current.state.version};pendingReviewRef.current=updated;setPendingReview(updated);return}pendingReviewRef.current=null;setPendingReview(null);review.resolve(await act(review.a,review.close,true))}
   async function signal(to: string, payload: any) {
     if (previewRef.current) return;
     await fetch(gamePath("/api/game"), {
@@ -546,6 +568,7 @@ export default function Game() {
           ))}
         </nav>
         <div className="sidebar-bottom">
+          <button className="nav" aria-label="Start guided tour" title="Start guided tour" onClick={()=>{setModal(null);setTourOpen(true)}}><BookOpen size={18}/><span>Guided tour</span></button>
           <button className="nav" aria-label="Field guide" title="Field guide" onClick={() => setModal({ type: "guide" })}>
             <BookOpen size={18} />
             Field guide
@@ -644,7 +667,11 @@ export default function Game() {
           </div>
         )}
         <main className="main-content">
-          <WorldTime world={w}/>
+          {tab!=='practice'&&<WorldTime world={w}/>}
+          {tourSuggested&&!tourOpen&&<aside className="tutorial-invite"><div><strong>New to Crisis Command?</strong><p>Take the guided tour or practise with sample resources.</p></div><button onClick={()=>{setModal(null);setTourOpen(true)}}>Show me around</button><button onClick={()=>{setTab('practice');setTourSuggested(false)}}>Open practice</button><button aria-label="Dismiss tutorial invitation" onClick={()=>{setTourSuggested(false);try{localStorage.setItem(`elan-tour-v1:${data.room}:${data.country}:${data.access?.seat||'admin'}`,'dismissed')}catch{}}}>Not now</button></aside>}
+          {tab==='attention'&&<Suspense fallback={<p>Loading your desk…</p>}><AttentionDesk world={w} country={data.country} onNavigate={setTab}/></Suspense>}
+          {tab==='practice'&&<Suspense fallback={<p>Preparing isolated practice…</p>}><PracticeDesk onTour={()=>setTourOpen(true)}/></Suspense>}
+          {tab==='debrief'&&<Suspense fallback={<p>Loading session record…</p>}><Debrief world={w} country={data.country} admin={!!data.admin}/></Suspense>}
           {tab === "world" && (
             <>
               {heading(
@@ -2265,6 +2292,8 @@ export default function Game() {
           </button>
         </div>
       )}
+      {tourOpen&&<Suspense fallback={<p role="status">Opening guide…</p>}><GuidedTour room={data.room} role={`${data.country}:${data.access?.seat||'admin'}`} onNavigate={setTab} onClose={()=>{setTourOpen(false);setTourSuggested(false)}}/></Suspense>}
+      {pendingReview&&<Suspense fallback={<p role="status">Preparing commitment review…</p>}><SpendingReview world={w} country={data.country} admin={!!data.admin} action={pendingReview.a} stale={pendingReview.version!==w.version} onConfirm={confirmReview} onCancel={cancelReview} busy={busy}/></Suspense>}
       {modal && (
         <div
           className="modal-backdrop"
@@ -2824,8 +2853,8 @@ export default function Game() {
                     Full audited settlement and scoring, shipping loss and route
                     capacity, richer bot strategy, control handoff, joint
                     projects, intelligence, recording and managed media,
-                    automatic background ticks, security load tests and country
-                    balancing remain release work. All remain in the product
+                    security load tests, richer international dependencies and
+                    country balancing still require event rehearsal. Server-driven time is available in world-clock mode. All remain in the product
                     scope.
                   </p>
                 </div>

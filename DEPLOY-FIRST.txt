@@ -1,3 +1,13 @@
+ÉLAN — GUIDED TUTORIAL AND CABINET EXPERIENCE — 12 DECEMBER 2026
+
+Read EXPERIENCE-AND-TUTORIAL-START-HERE.md. Full website package; replace matching files and push yourself. Wait for BOTH Workers. No new SQL.
+
+New: replayable guided tour, isolated practice exercise, cabinet attention desk, resource confirmations, session debrief, and seven automated balance scenarios. Practice actions never change the live room. A live clock continues independently while you view the tour or practice.
+
+Prepared and tested locally; not pushed or deployed. Human multiplayer rehearsal is still needed before event use.
+
+Earlier notes:
+
 ÉLAN — WORLD OPERATIONS UPDATE — 12 DECEMBER 2026
 
 Read WORLD-OPERATIONS-START-HERE.md for activation and controls.
