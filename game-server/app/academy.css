@@ -63,3 +63,21 @@
 @media(max-width:700px){.coach-speech{padding:14px;border-width:1px;border-radius:9px}.coach-speech h3{font-size:17px}.coach-speech .coach-dialogue{font-size:13px}.coach-signature strong{font-size:15px}}
 
 .public-tutorial{min-height:100dvh;background:#10232b;color:#eee5d5}.public-tutorial .academy-bar a{color:inherit;font-size:13px;text-decoration:none}.public-tutorial-note{max-width:1240px;margin:24px auto;padding:0 30px;font-size:14px;line-height:1.6;color:#b9c9c8}.public-tutorial-note a{color:#e0c298}
+
+/* Keep navigation and the active task usable on small and landscape screens. */
+.public-tutorial > .academy-bar{gap:16px;min-height:58px;height:auto;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+.public-tutorial .academy-bar a{min-height:32px;display:flex;align-items:center}
+.coach-speech .mira-tuck{min-width:32px;min-height:32px}
+@media(max-height:500px) and (min-width:701px){
+ .academy-coach,.academy-body[data-result="true"] .academy-coach{width:min(640px,calc(100% - 24px));grid-template-columns:140px minmax(0,1fr);bottom:6px;align-items:end}
+ .coach-scene,.academy-body[data-result="true"] .coach-scene{width:140px;height:140px}
+ .coach-speech,.academy-body[data-result="true"] .coach-speech{max-height:155px;margin:0 0 8px -12px;padding:10px 16px;gap:6px}
+ .coach-speech h3{font-size:17px}.coach-speech .coach-dialogue{font-size:13px;line-height:1.5}
+ .academy-coach:before{left:116px;bottom:65px;border-width:12px;border-left:0}
+ .training-stage{scroll-padding-bottom:180px}.training-stage .main-content{padding-bottom:220px!important}
+ .training-stage .modal{max-height:calc(100dvh - 80px)}
+ .academy-coach[data-tucked="true"]{width:240px;grid-template-columns:100px 140px}
+ .academy-coach[data-tucked="true"] .coach-scene{width:100px;height:100px}
+}
+
+.coach-speech > *{flex-shrink:0}
