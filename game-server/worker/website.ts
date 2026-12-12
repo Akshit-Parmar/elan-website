@@ -14,6 +14,19 @@ export async function websiteFetch(r:Request,env:any){
  const path=base?url.pathname.slice(base.length):url.pathname;
  if(path.startsWith('/map/'))return await mapFetch(path,base,url.origin)||json({error:'Map resource not found'},404);
  if(path==='/access')return new Response(landing(base),{headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
+ // Public practice serves only the application shell and static code/artwork.
+ // Live APIs and national dossiers still pass through the checks below.
+ const publicShell=path==='/tutorial'||path==='/tutorial/';
+ const publicAsset=/^\/assets\/[A-Za-z0-9_-]+-[A-Za-z0-9_-]+\.(js|css|woff2?)$/.test(path)||/^\/tutorial\/mira-(poses|guide)\.png$/.test(path);
+ if((r.method==='GET'||r.method==='HEAD')&&(publicShell||publicAsset)){
+  const assetUrl=new URL(r.url);assetUrl.pathname=publicShell?'/index.html':path;
+  const response=await env.ASSETS.fetch(new Request(assetUrl,r));
+  const h=new Headers(response.headers);Object.entries(headers).forEach(([k,v])=>h.set(k,v));
+  if(publicAsset&&(h.get('Content-Type')||'').includes('text/html'))return json({error:'Asset not found'},404);
+  h.set('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+  if(publicAsset&&response.ok&&path.startsWith('/assets/'))h.set('Cache-Control','private, max-age=31536000, immutable');
+  return new Response(response.body,{status:response.status,headers:h});
+ }
  if(!env.CRISIS_ACCESS_URL||!env.SUPABASE_PUBLISHABLE_KEY)return json({error:'Website access is not configured.'},503);
  const check=(token:string):Promise<Access>=>{const key=env.CRISIS_ACCESS_URL+'|'+token;const pending=pendingChecks.get(key);if(pending)return pending;const task=(async()=>{const response=await fetch(env.CRISIS_ACCESS_URL,{method:'POST',headers:{Authorization:'Bearer '+token,apikey:env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{"action":"access"}',signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error('Website session expired or access unavailable. Return to the website and sign in.');return await response.json() as Access})().finally(()=>pendingChecks.delete(key));pendingChecks.set(key,task);return task};
  try{

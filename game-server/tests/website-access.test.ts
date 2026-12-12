@@ -58,3 +58,16 @@ test('concurrent asset checks share one authority request, subsequent checks rev
  try{const request=()=>new Request('https://game.test/assets/main.js',{headers:{cookie:'elan_website=concurrent-test'}});const a=websiteFetch(request(),env),b=websiteFetch(request(),env);await Promise.resolve();assert.equal(count,1);release();assert.equal((await a).status,200);assert.equal((await b).status,200);await websiteFetch(request(),env);assert.equal(count,2)}finally{globalThis.fetch=original}
 });
 test('only fingerprinted code receives private caching; records remain no-store',async()=>{const original=globalThis.fetch;globalThis.fetch=async()=>Response.json(base);try{const assetEnv={...env,ASSETS:{fetch:async()=>new Response('export {};',{headers:{'Content-Type':'application/javascript'}})}};for(const [path,cached] of [['/assets/Atlas-abc123.js',true],['/atlas-data/local-IN-index.json',false],['/assets/plain.js',false]] as const){const r=await websiteFetch(new Request('https://game.test'+path,{headers:{cookie:'elan_website=cache-test'}}),assetEnv);assert.match(r.headers.get('Cache-Control')!,cached?/private, max-age=31536000, immutable/:/no-store/)}}finally{globalThis.fetch=original}});
+
+test('public tutorial serves only static shell and assets without opening live access',async()=>{
+ let paths:string[]=[];
+ const e={...env,WEBSITE_ORIGIN:'https://elansummit.com',WEBSITE_BASE_PATH:'/crisis-command',ASSETS:{fetch:async(r:Request)=>{paths.push(new URL(r.url).pathname);return new Response('sample shell or code',{headers:{'Content-Type':new URL(r.url).pathname.endsWith('.js')?'application/javascript':'text/html'}})}}};
+ const origin='https://elansummit.com/crisis-command';
+ for(const route of ['/tutorial','/tutorial/','/assets/main-abc123.js'])assert.equal((await websiteFetch(new Request(origin+route),e)).status,200);
+ assert.deepEqual(paths,['/index.html','/index.html','/assets/main-abc123.js']);
+ for(const route of ['/api/game','/api/teams'])for(const method of ['GET','POST'])assert.equal((await websiteFetch(new Request(origin+route,{method}),e)).status,401);
+ for(const route of ['/','/atlas-data/local-IN.json','/atlas-data/towns-JP.json'])assert.equal((await websiteFetch(new Request(origin+route),e)).status,302);
+ assert.equal((await websiteFetch(new Request(origin+'/access/create-room',{method:'POST'}),e)).status,403);
+ assert.equal((await websiteFetch(new Request(origin+'/tutorial',{method:'POST'}),e)).status,302);
+ const missing=await websiteFetch(new Request(origin+'/assets/missing-abc.css'),e);assert.equal(missing.status,404);
+});

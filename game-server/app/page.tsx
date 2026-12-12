@@ -1,3 +1,4 @@
+import MiraHelp from './MiraHelp';
 import type {TrainingSession} from './training-contract';
 const CabinetDesk=lazy(()=>import('./CabinetDesk'));
 const PressDesk=lazy(()=>import('./PressDesk'));
@@ -2299,6 +2300,7 @@ export default function Game({training}:{training?:TrainingSession}={}) {
               {w.version}
             </span>
           </footer>
+          {!training&&tab!=='practice'&&!modal&&<MiraHelp tab={tab} seat={data.access?.seat} onPractice={()=>{setTab('practice');setTourSuggested(false)}}/>}
         </main>
       </div>
       {toast && (

@@ -1,3 +1,47 @@
+ÉLAN — PUBLIC PLAYABLE TUTORIAL
+
+The public preview now includes Try the interactive tutorial. Route: /crisis-command/tutorial. Visitors can choose all five cabinet roles without signing in. The tutorial uses local sample data and cannot submit live decisions. Live event APIs, participant information, national dossiers and management controls remain protected.
+
+Replace matching files, commit and push. BOTH website and game Worker builds must deploy. No SQL changes. This update has not been deployed by the assistant.
+
+Earlier notes:
+
+ÉLAN — PROFESSIONAL CABINET ADVISER
+
+Mira now uses contemporary professional clothing, restrained gestures and neutral procedural language across role orientation and contextual help. Action gates, role permissions and practice isolation remain in place.
+
+Full website package: replace matching files, commit and push. Wait for BOTH website and game Worker deployments. No SQL changes. Not deployed by the assistant.
+
+Earlier notes:
+
+ÉLAN — SEMI-REALISTIC MIRA
+
+Character artwork refined to natural adult proportions and facial features. Same three poses, speech bubbles and interactive tutorial. Full package: replace matching files and push; wait for both website and game deployments. No SQL changes. Not deployed by the assistant.
+
+ÉLAN — EXPRESSIVE MIRA
+
+New original stylised character with three poses; compact speech bubbles; shorter role dialogue; optional consequence details; minimise/restore guidance. Tutorial actions still use isolated practice. Ask Mira remains available in the live game.
+
+Replace matching files, commit and push. Wait for BOTH website and game Worker deployments. No new SQL. This package has not been deployed by the assistant.
+
+Earlier notes:
+
+ÉLAN — MIRA IN THE COMMAND ROOM
+
+Mira now stands over the game in the bottom corner with a speech bubble beside her. No separate adviser column. All five role tutorials retain action gates and local practice consequences. Ask Mira provides role-specific guidance from the live screen; it does not submit decisions or pause time.
+
+Full website package: replace matching files, commit and push. Wait for BOTH website and game Worker deployments. No new SQL. Not deployed by the assistant.
+
+Earlier release notes:
+
+ÉLAN — FULL-BODY TUTORIAL ADVISER
+
+Mira now appears as a complete standing game character beside an HTML speech bubble, on desktop and phone. The character is a static illustration, not an animated model. The interactive, action-gated role tutorials are unchanged.
+
+Full website package. Replace matching files, commit and push. Wait for BOTH website and game Worker deployments. No new SQL. Not deployed by the assistant.
+
+Earlier release notes:
+
 ÉLAN — INTERACTIVE FIELD TRAINING
 
 Read INTERACTIVE-FIELD-TRAINING-START-HERE.md. Full website package. Replace matching files, commit and push; wait for BOTH website and game Worker deployments. No new SQL. Not deployed by the assistant.
