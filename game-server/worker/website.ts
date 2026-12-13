@@ -1,3 +1,4 @@
+import {tutorialResponses} from './tutorial-responses.ts';
 import {mapFetch} from './maps.ts';
 import {handleGET,handlePOST} from '../lib/game/server.ts';
 import {allowed,denial,mayCommand,type Access} from './access-policy.ts';
@@ -12,6 +13,7 @@ export async function websiteFetch(r:Request,env:any){
  if(base&&url.pathname===base)return Response.redirect(url.origin+base+'/',308);
  if(base&&!url.pathname.startsWith(base+'/'))return json({error:'Not found'},404);
  const path=base?url.pathname.slice(base.length):url.pathname;
+ if(path==='/tutorial-records'||path.startsWith('/tutorial-responses/'))return tutorialResponses(r,env,path);
  if(path.startsWith('/map/'))return await mapFetch(path,base,url.origin)||json({error:'Map resource not found'},404);
  if(path==='/access')return new Response(landing(base),{headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
  // Public practice serves only the application shell and static code/artwork.

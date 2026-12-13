@@ -36,6 +36,13 @@ for path,doc in docs.items():
     for tag,key,ref in doc.links:
         url=urlsplit(ref)
         if url.scheme or url.netloc:continue
+        # This same-origin route is served by the game Worker, not a static HTML file.
+        # tests/site-game-routing.mjs and game-server/tests/tutorial-runtime-browser.mjs
+        # exercise the proxy and real Workers Assets response.
+        if url.path.rstrip('/') == '/crisis-command/tutorial':
+            worker=(ROOT/'game-server/worker/website.ts').read_text()
+            if "path==='/tutorial'" not in worker:errors.append('Missing tutorial Worker route')
+            continue
         if not url.path:target=path
         elif url.path.startswith('/'):target=OUT/url.path.lstrip('/')
         else:target=path.parent/unquote(url.path)
