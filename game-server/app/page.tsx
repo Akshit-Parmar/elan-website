@@ -2300,7 +2300,7 @@ export default function Game({training}:{training?:TrainingSession}={}) {
               {w.version}
             </span>
           </footer>
-          {!training&&tab!=='practice'&&!modal&&<MiraHelp tab={tab} seat={data.access?.seat} onPractice={()=>{setTab('practice');setTourSuggested(false)}}/>}
+          {tab!=='practice'&&!modal&&<MiraHelp tab={tab} seat={data.access?.seat} manager={!!data.admin} training={!!training} onOpenChange={training?.onHelp} scope={()=>document.querySelector(training?'.training-stage':'main')} onNavigate={next=>{if(training)return next===tab;setTab(next);return true}} onPractice={training?undefined:()=>{setTab('practice');setTourSuggested(false)}}/>}
         </main>
       </div>
       {toast && (

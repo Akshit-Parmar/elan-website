@@ -308,3 +308,11 @@ print(f"Prepared {prepare_content(OUT)} editable content fields.")
 
 from app_build import build_apps
 build_apps(ROOT)
+
+# Shared prepared help also covers independently generated app/offline pages.
+for name in ['mira-site-help.js','mira-site-topics.js','mira-site-help.css']:
+    shutil.copyfile(SRC/name,OUT/'assets'/name)
+for doc in OUT.rglob('*.html'):
+    text=doc.read_text()
+    if '/assets/mira-site-help.js' not in text:
+        doc.write_text(text.replace('</body>','<script type="module" src="/assets/mira-site-help.js"></script></body>'))

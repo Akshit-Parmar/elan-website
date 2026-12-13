@@ -99,3 +99,17 @@
 .mira-anchor{position:fixed;z-index:120;max-width:250px;transform:translateY(-100%);pointer-events:none;background:#e6c696;color:#183139;border:1px solid #b48e55;border-radius:5px;padding:5px 9px;font:600 11px/1.35 'DM Sans',sans-serif;box-shadow:0 3px 10px #0003}.coach-help[hidden]{display:none!important}
 
 .outcome-strip{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:700px){.outcome-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Prepared, local-only navigation help. */
+.academy-coach[hidden]{display:none!important}
+.mira-prepared-help .coach-speech{max-height:min(620px,75dvh);overflow:auto;width:min(490px,calc(100vw - 32px));box-sizing:border-box}
+.mira-search-label{display:flex;flex-direction:column;gap:7px;font-size:12px;color:#30494b}
+.mira-search-label input{width:100%;min-width:0;box-sizing:border-box;padding:12px;border:1px solid #879b96;border-radius:6px;background:#fffdf7;color:#203b40;font:inherit;font-size:16px}
+.mira-help-results{display:grid;gap:6px}.mira-help-results>button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:10px!important;white-space:normal}.mira-help-results span{font-size:11px;color:#52696c}.mira-help-results strong{font-size:13px}.mira-help-answer{font-size:13px;line-height:1.65;color:#30494b}.mira-help-answer h4{font-size:18px;line-height:1.35;margin:10px 0}.mira-help-answer ol{padding-left:22px}.mira-help-answer li{margin:9px 0}.mira-role-note{border-left:2px solid #b79765;padding-left:10px}.mira-help-notice{font-size:12px!important;color:#425d5b!important;line-height:1.5}.mira-help-notice:empty{display:none}
+[data-mira-help-target="true"]{outline:3px solid #dda35f!important;outline-offset:5px;scroll-margin:24px}
+.academy .mira-prepared-help .academy-coach{z-index:80}.academy .mira-prepared-help .mira-summon{bottom:12px;right:12px;z-index:70}
+@media(max-width:700px){.mira-prepared-help .coach-speech{max-height:52dvh;width:calc(100vw - 24px)}.mira-prepared-help .coach-scene{display:none}}
+@media(max-height:500px){.mira-prepared-help .coach-speech{max-height:calc(100dvh - 100px)}.mira-prepared-help .coach-scene{display:none}}
+
+.academy .mira-prepared-help{left:auto;right:12px;bottom:12px}.mira-prepared-help .coach-speech{grid-column:2}@media(max-width:700px){.mira-prepared-help .academy-coach{display:block;left:12px;width:calc(100vw - 24px)}.mira-prepared-help .coach-speech{margin:0}}
+.mira-prepared-help .coach-signature{position:sticky;top:-1px;z-index:2;background:#f7f4eb;min-height:34px;padding:5px 0;flex-shrink:0}.mira-prepared-help .coach-signature strong{font-size:14px}

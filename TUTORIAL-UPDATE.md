@@ -1,10 +1,32 @@
-# Tutorial responses and clearer guidance
+# Site-wide prepared Mira help and guided tutorials
 
 ## Install
 
 This is the complete website source package. Extract it into the existing repository, replacing matching files, then commit and push as usual. Do not upload the ZIP itself as the website.
 
 Both the website and the Crisis Command Worker must finish deploying. The website build copies the two new admin/session modules; the game build includes the recording endpoints and revised tutorial. Keep the existing GAME service binding, D1 DB binding, website origin and Supabase settings. Do not delete the game Worker. No new keys or separate Supabase SQL migration are required: the Worker creates its separate tutorial tables on first use.
+
+## Site-wide help
+
+Ask Mira is now included on every generated website page, including the main website, sign-in page, applicant/participant pages, organiser workspace and admin portal. Crisis Command retains its existing prepared game help and tutorial integration, with no duplicate launcher.
+
+Public topics explain accounts, password reset, OC applications, application status, organiser access, the next edition, public tutorials, live-game access, the archive and contact. Organiser and admin topics appear only when their corresponding workspace navigation is present. If that navigation disappears, the open help topic is removed. This visibility check is only for the help interface; existing server permissions remain the authority.
+
+Show me activates only a fixed, known navigation button. It never clicks a save, publish, approve, payment, role-change or send control. Public topics use normal same-origin page links. Draft form values are not read or changed, and search text is neither recorded nor sent to an AI service. Users still need to save work before navigating away where applicable.
+
+The site widget uses an isolated style scope and a keyboard-accessible dialog. Escape/Close returns to the launcher. It requires JavaScript and its assets to load; offline availability is not guaranteed. There is no AI provider or new credential setup.
+
+Validation: all generated HTML pages (excluding the Google verification file) include the shared help module; public/organiser/admin topic visibility, removal after navigation changes, safe search-text display, navigation without changing a draft and five responsive viewport sizes were checked in Chromium. The full release checks also passed. No physical-device or Safari testing was performed.
+
+## Ask Mira: prepared game help
+
+Use **Ask Mira** inside the game or public role tutorial. Type a question such as “Where do I change taxes?”, “How do I evacuate?” or “How do we win?”. Select a matching prepared topic to read short steps, the responsible role, and any conditions. Browse all topics when unsure what to search for.
+
+**Show me** opens the relevant game screen and highlights an available control. It never clicks an action, fills a form or submits a decision. In the tutorial it highlights only the screen already open; navigate using the lesson’s menu instructions so the exercise cannot be skipped. A missing conditional control is explained instead of treated as a successful highlight. Close help to carry out the action.
+
+Twenty reviewed topics cover resources, taxes, budgets, loans, evacuation, construction, map search, directives, cabinet assessments/approval/implementation, diplomacy, trade, statements, broadcasts, press answers/corrections, time, scoring and role permissions. Other-role procedures explain who is responsible without granting access. Search text stays in the browser and is not stored. Asking for help during an independent tutorial task marks that task as assisted when its response is saved.
+
+This is prepared local help only: no generative AI, API key, external chat service or per-question AI charge. Existing hosting costs remain unchanged by any AI service because none is used. Unknown questions show matching-topic suggestions or a clear no-match message.
 
 ## Read responses
 
@@ -37,13 +59,15 @@ A visible status reports successful saving or a failure. If saving fails, leave 
 ## Validation performed
 
 - Website and game production builds, plus the complete website release-check suite.
-- 41 targeted unit/security tests covering role actions, access gates, exact response storage, wrong-recipient access denial and retry idempotency.
+- 44 targeted unit/security/search tests covering role actions, access gates, exact response storage, wrong-recipient access denial and retry idempotency.
 - All five role walkthroughs in Chromium, including independent decisions, explanations and saved assistance status: actual controls, action gates, consequences, scoring, exit and replay; no live commands or camera access.
 - Responsive entry, guidance and directive forms at seven viewport sizes from 320 px to 1920 px, including landscape.
 - Admin viewer test: exact text, partial attempts, role filtering and safe display of HTML-like text.
 - Local Cloudflare Workers Assets and D1: table creation, real response writes, retry, public tutorial routes and unauthorised read denial.
 
 These checks ran locally. This package is not deployed by this chat. Physical devices and Safari were not tested for this update.
+
+Prepared-help browser checks also cover seven viewport sizes, unknown questions, tutorial navigation restrictions and live navigation without action submissions.
 
 ## After deployment
 
