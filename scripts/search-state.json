@@ -60,16 +60,16 @@
     "lastmod": "2026-12-11"
   },
   "index.html": {
-    "sha256": "9bc084368c737d96f4267c424acffeb64aa3af8dbd63b240dd9c65418f2a4c9d",
-    "lastmod": "2026-12-11"
+    "sha256": "9bbfe12dc31d5ad2cda35641a5334834ca81b10714b0e2bbb468f5a143a080a7",
+    "lastmod": "2026-12-13"
   },
   "join-oc-2027.html": {
     "sha256": "38d0e9cd146d2b4ebc484c7a471f0bcf7654864c11b48c10842e97b1bd51c84d",
     "lastmod": "2026-12-11"
   },
   "next-edition.html": {
-    "sha256": "0a464b470dcdf0857768bdcf23a1a2ef2fb7d0d834719f52ce03991f7f2fa31f",
-    "lastmod": "2026-12-11"
+    "sha256": "cb7f5c8f867d5da3670312adc39c871f572d737fc947d33e201aa230c112b9d6",
+    "lastmod": "2026-12-13"
   },
   "oc-2026.html": {
     "sha256": "a11514932edfd3014e628ef43a7b62ab37e2efbd810be0e3f563398c123f64cd",
@@ -126,5 +126,13 @@
   "crisis-preview.html": {
     "sha256": "4bb694f6c0f9cd861e48693e6ba494fbcd2d31955fc0df844bf6933d5d39cd37",
     "lastmod": "2026-12-12"
+  },
+  "discover-role.html": {
+    "sha256": "dc23b1138b58b9ffd0923c7fba250b5afa8d626c85301608c09a42382db5beb4",
+    "lastmod": "2026-12-13"
+  },
+  "find-team.html": {
+    "sha256": "ac6740a7d990f1997ac2ad4ad2ebf67028881cdfee45a372d318dd28c48ebaf7",
+    "lastmod": "2026-12-13"
   }
 }

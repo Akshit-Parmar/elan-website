@@ -3,7 +3,7 @@ import {inviteOrganiser} from './invitations.mjs';
 import {deleteAccount} from './accounts.mjs';
 import {sendAcknowledgement,emailConfigured} from './acknowledgement.mjs';
 import {createClient} from 'npm:@supabase/supabase-js@2.118.0';
-import {ApiError,text,uuid,integer,oneOf,email,slug,safeImage,attendees,validSignature,capturedPayment} from './validation.mjs';
+import {validateTeamInterest,ApiError,text,uuid,integer,oneOf,email,slug,safeImage,attendees,validSignature,capturedPayment} from './validation.mjs';
 const env=(k:string)=>Deno.env.get(k)||'';
 const url=env('SUPABASE_URL');
 const db=createClient(url,env('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false,autoRefreshToken:false}});
@@ -52,6 +52,7 @@ Deno.serve(async req=>{
    if(!b.consent)throw new ApiError('Please consent to being contacted about your enquiry.');
    const details=b.details;if(!details||Array.isArray(details)||typeof details!=='object'||JSON.stringify(details).length>12000)throw new ApiError('Invalid enquiry details.');
    if(details.intent==='2027 organising committee application'||String(details.application_version)==='2'){text(details.study_year,'Grade or year of study',160,1);text(details.instagram,'Instagram username',80,1);if(details.linkedin){const link=text(details.linkedin,'LinkedIn profile',300,1);let parsed;try{parsed=new URL(link);}catch{throw new ApiError('Enter a valid LinkedIn profile URL.');}if(parsed.protocol!=='https:'||!['linkedin.com','www.linkedin.com'].includes(parsed.hostname))throw new ApiError('Use an https://www.linkedin.com profile link.');}}
+   if(details.intent==='2027 cabinet matching')validateTeamInterest(details);
    await rate('enquiry:'+em,3,3600);await rate('ip:'+(req.headers.get('x-forwarded-for')||'unknown').split(',')[0],10,3600);
    if(env('TURNSTILE_SECRET_KEY')){const v=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env('TURNSTILE_SECRET_KEY'),response:String(b.captchaToken||'')})});const result=await v.json();if(!result.success)throw new ApiError('Please complete the verification.');}
    const submissionId=b.submission_id?uuid(b.submission_id):crypto.randomUUID();
@@ -154,6 +155,7 @@ Deno.serve(async req=>{
    const allowed=['elan_registrations','elan_enquiries','elan_support','elan_submissions','elan_announcements','elan_schedule','elan_guests','elan_media','elan_editions','elan_registration_settings','elan_audit'];oneOf(b.table,allowed);
    if(b.table==='elan_audit'&&role!=='admin')throw new ApiError('Administrator access required.',403);
    const offset=integer(b.offset||0,'Offset',0,1000000);let q=db.from(b.table).select(b.table==='elan_registrations'?'*,elan_attendees(*),elan_payments(*)':'*',{count:'exact'});
+   if(b.intent!==undefined){if(role!=='admin'||b.table!=='elan_enquiries'||b.intent!=='2027 cabinet matching')throw new ApiError('Invalid enquiry filter.',403);q=q.eq('details->>intent',b.intent);}
    const sort=['elan_editions','elan_guests'].includes(b.table)?'slug':b.table==='elan_registration_settings'?'edition_slug':b.table==='elan_media'?'sort_order':b.table==='elan_schedule'?'starts_at':'created_at';
    const result=await q.order(sort,{ascending:false}).range(offset,offset+49);checked(result);return respond({rows:result.data,total:result.count,offset});
   }

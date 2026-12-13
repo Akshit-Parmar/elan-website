@@ -113,3 +113,5 @@
 
 .academy .mira-prepared-help{left:auto;right:12px;bottom:12px}.mira-prepared-help .coach-speech{grid-column:2}@media(max-width:700px){.mira-prepared-help .academy-coach{display:block;left:12px;width:calc(100vw - 24px)}.mira-prepared-help .coach-speech{margin:0}}
 .mira-prepared-help .coach-signature{position:sticky;top:-1px;z-index:2;background:#f7f4eb;min-height:34px;padding:5px 0;flex-shrink:0}.mira-prepared-help .coach-signature strong{font-size:14px}
+
+.tutorial-recap{font-size:12px;line-height:1.6;color:#30494b}.tutorial-recap article{padding:12px 0;border-bottom:1px solid #cdbf9d}.tutorial-recap summary{font-weight:bold;cursor:pointer}.tutorial-recap h4{margin:6px 0}.tutorial-recap small{display:block}

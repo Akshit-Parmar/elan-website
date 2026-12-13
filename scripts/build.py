@@ -246,6 +246,14 @@ for slug,label,title,description in portal_pages:
 
 page('pay.html','Payment',status_main('ÉLAN / REGISTRATION','Your next chapter.<br>Your next <em>pass.</em>','Payments for the new edition are not open. No payment is required to explore this preview.','<div class="status-panel"><h2>Need help with a 2026 payment?</h2><p>Contact the organising team with your registration reference. The original pass details and payment policies remain available.</p><a class="button solid" href="/contact.html">Contact the team <span aria-hidden="true">↗</span></a><p style="margin-top:20px"><a class="text-link" href="/tickets.html">2026 pass details →</a> &nbsp; <a class="text-link" href="/refund.html">Refund policy →</a></p></div>'))
 page('admin.html','Organiser access',status_main('ÉLAN / ORGANISER AREA','Behind the <em>scenes.</em>','The organiser dashboard is reserved for authorised team members. Administration for this new project has not been activated.','<div class="status-panel"><h2>New project, new access.</h2><p>Existing administrator accounts have not been transferred. Contact the director for access once the new edition opens.</p><a class="button outline" href="/contact.html">Contact the director <span aria-hidden="true">↗</span></a></div>'))
+page('discover-role.html','Find your Crisis Command role','<main id="main" class="wrap"><header class="participation-intro"><p class="eyebrow">FIVE ROLES / ONE CABINET</p><h1>Where would you start?</h1><p>Five short situations. Choose what interests you, then try a suggested role with Mira. There are no right or wrong answers. Your choices stay in this browser tab.</p></header><section class="participation-card" data-role-discovery><p>Enable JavaScript to try the role finder.</p></section><nav class="participation-links"><a href="/find-team.html">Find your cabinet →</a><a href="/crisis-command/tutorial">Browse all role tutorials →</a></nav></main>')
+page('find-team.html','Find your Crisis Command cabinet',(SRC/'find-team.html').read_text())
+for name in ['role-discovery.js','team-interest.js','team-matching.js','participation.css','school-workspace.js']:
+    shutil.copyfile(SRC/name,OUT/'assets'/name)
+for route,module in [('discover-role.html','role-discovery.js'),('find-team.html','team-interest.js')]:
+    doc=OUT/route;text=doc.read_text();doc.write_text(text.replace('</head>','<link rel="stylesheet" href="/assets/participation.css"></head>').replace('</body>','<script type="module" src="/assets/'+module+'"></script></body>'))
+
+
 for route,(mode,title,description) in ROUTES.items():
     page(route,title,app_page(mode,title,description))
 
@@ -306,6 +314,7 @@ print(f"Prepared {prepare_content(OUT)} editable content fields.")
 
 (OUT/'_redirects').write_text('/organiser-desk /organisers 301\n/organiser-desk.html /organisers 301\n')
 
+
 from app_build import build_apps
 build_apps(ROOT)
 
@@ -314,5 +323,6 @@ for name in ['mira-site-help.js','mira-site-topics.js','mira-site-help.css']:
     shutil.copyfile(SRC/name,OUT/'assets'/name)
 for doc in OUT.rglob('*.html'):
     text=doc.read_text()
+    if '</head>' in text and '/assets/participation.css' not in text:text=text.replace('</head>','<link rel="stylesheet" href="/assets/participation.css"></head>')
     if '/assets/mira-site-help.js' not in text:
         doc.write_text(text.replace('</body>','<script type="module" src="/assets/mira-site-help.js"></script></body>'))

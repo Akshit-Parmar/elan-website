@@ -55,6 +55,8 @@ for path,doc in docs.items():
     if path.name=='crisis-preview.html':expected.insert(-1,'/assets/crisis-preview.js')
     if path.name=='app.html':expected=['/assets/pwa.js','/assets/app-home.js']
     if path.name=='offline.html':expected=[]
+    if path.name=='discover-role.html':expected.insert(-1,'/assets/role-discovery.js')
+    if path.name=='find-team.html':expected.insert(-1,'/assets/team-interest.js')
     expected.append('/assets/mira-site-help.js')
     if scripts!=expected:errors.append(f'Unexpected script in {path.name}: {scripts}')
     if not any(tag=='link' and a.get('rel')=='icon' for tag,a in doc.tags):errors.append(f'No favicon on {path.name}')
