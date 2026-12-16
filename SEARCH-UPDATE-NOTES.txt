@@ -1,0 +1,26 @@
+Élan search and visitor-page update — 16 December 2026
+
+Deployment
+Extract this complete package into the existing website repository, preserving its folder structure. Review the changed files, commit and push as usual. No new Supabase migration, API key or Cloudflare binding is required for this update. The existing Crisis Command Worker and GAME binding must remain in place.
+
+Changes
+- More descriptive search titles for the next edition, Crisis Command, public tutorial and schools.
+- Public preview description now explains that the tutorial needs no sign-in.
+- Main navigation participation link now leads to the next edition, not archived 2026 tickets.
+- Clearer student simulation introduction; direct tutorial links from the overview, next-edition and school pages.
+- School page explains the five cabinet roles. Existing enquiry and application forms retained, including mandatory Instagram.
+- OC introduction identifies the 2027 committee; leadership wording uses Co-director.
+- Removed an unconfirmed two-day duration claim from the current Crisis Command cover.
+- Existing canonical URLs, sitemap, robots instructions, private-page noindex and authorisation retained.
+
+Verification
+Full offline release checks passed: build, preserved routes and assets, local links, module syntax, search metadata/schema/sitemap checks, 114 unit tests, DOM checks and local database regression checks. Browser layout tests were extended to schools, flagship and preview. They could not run here because the browser executable is missing; a browser installation attempt failed. This is not a claim of cross-device validation.
+Live browser observation: public preview loaded, with tutorial link and no sign-in requirement advertised. HTTP /schools.html reached HTTPS /schools. No forms were submitted. Other live routes were not exhaustively tested.
+
+After deployment
+Open /next-edition, /flagship, /crisis-preview, /schools and /join-oc-2027. Check the participation navigation and tutorial links on desktop and mobile.
+In Google Search Console, inspect these five clean URLs. Submit https://elansummit.com/sitemap.xml if it is not already submitted. Request indexing for changed public pages where appropriate; Google controls crawl timing and indexing.
+Export the Page indexing report with exclusion reasons and sample URLs, and the single non-HTTPS URL. Those are needed to distinguish genuine problems from correct exclusions. Do not attempt to index admin, organiser, account or private game pages.
+
+Limits
+The screenshots do not establish why 88 URLs are excluded. No indexing or traffic increase is guaranteed. Dates, venue, prices and eligibility have not been invented. This package is prepared for your push; it has not been deployed by the assistant.

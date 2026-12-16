@@ -9,7 +9,7 @@ SHARE_ALT='Élan Summit. Make your move. Student leadership, creativity and conn
 DESCRIPTIONS={
 'discover-role.html':'Explore five short scenarios and find a starting role for your Crisis Command cabinet. Try any role in the public tutorial.',
 'find-team.html':'Express interest in joining Crisis Command alone, with an incomplete cabinet or as a full team. Élan follows up privately.',
-'crisis-preview.html':'Explore the Crisis Command game preview and access your assigned cabinet when the event opens.',
+'crisis-preview.html':'Try the Crisis Command interactive tutorial without signing in. Explore five cabinet roles and practise decisions with sample resources before joining Élan.',
 'winners-2026.html':'Meet the winners of Élan Summit 2026, explore their awards in Crisis Command and Cent$ible, and read their memories of the first edition.',
 'cabinet-preview.html':'Try one fictional Crisis Command decision and explore what your cabinet might ask next.',
 'oc-2026.html':'Explore the departments and members of the Élan Summit 2026 organising committee in Mulshi.',
@@ -42,12 +42,14 @@ DESCRIPTIONS={
 'refund.html':'Read the refund policy published for Élan Summit 2026. Refer to the applicable edition’s terms before making a payment.',
 'code-of-conduct.html':'Read the Élan Summit code of conduct for participants and the event community.',
 }
-TITLES={'index.html':'Élan Summit | Student Leadership & Crisis Command','founders.html':'Founder & Co-founders | Élan Summit','archive.html':'2026 Archive | Élan Summit','first-edition.html':'Élan Summit 2026 in Pictures','next-edition.html':'Next Edition & Registration Updates | Élan Summit','tickets.html':'2026 Passes & Prices (Archived) | Élan Summit','schedule.html':'2026 Programme (Archived) | Élan Summit'}
+TITLES={'index.html':'Élan Summit | Student Leadership & Crisis Command','founders.html':'Founder & Co-founders | Élan Summit','archive.html':'2026 Archive | Élan Summit','first-edition.html':'Élan Summit 2026 in Pictures','next-edition.html':'Élan Summit 2027 | Next Edition & Registration Updates','tickets.html':'2026 Passes & Prices (Archived) | Élan Summit','schedule.html':'2026 Programme (Archived) | Élan Summit'}
 TITLES.update({
+'crisis-preview.html':'Try Crisis Command | Interactive Tutorial | Élan Summit',
+'schools.html':'School Delegations & Student Participation | Élan Summit',
 'about.html':'About Élan Summit | The Event',
 'mission-and-vision.html':'Mission & Vision | Élan Summit',
 'founders-note.html':'Founder’s Note from Akshit Parmar | Élan Summit',
-'flagship.html':'Crisis Command | Élan Summit',
+'flagship.html':'Crisis Command | Student Cabinet Simulation | Élan Summit',
 'gallery.html':'Photo Gallery | Élan Summit',
 'guests.html':'2026 Guests & Judges | Élan Summit',
 'oc-2026.html':'2026 Organising Committee | Élan Summit',

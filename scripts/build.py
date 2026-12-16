@@ -55,7 +55,7 @@ def original_nav(path):
     def link(url,label):
         return f'<a href="{url}"'+(' aria-current="page"' if url=='/'+path else '')+f'>{label}</a>'
     archive=[('/first-edition.html','The first edition'),('/guests.html','Guests & judges'),('/winners-2026.html','Winners & awards'),('/oc-2026.html','Organising committee'),('/gallery.html','Photo journal'),('/centsible.html','Cent$ible · 2026'),('/archive.html','Explore the archive')]
-    join=[('/tickets.html','Tickets & participation'),('/schools.html','Students & schools'),('/school-collaboration.html','School collaboration'),('/volunteers.html','Volunteer'),('/join-oc-2027.html','Apply for the 2027 OC'),('/application-status.html','Track your OC application'),('/organisers.html','Organiser control panel'),('/faqs.html','FAQs')]
+    join=[('/next-edition.html','Next edition & participation'),('/schools.html','Students & schools'),('/school-collaboration.html','School collaboration'),('/volunteers.html','Volunteer'),('/join-oc-2027.html','Apply for the 2027 OC'),('/application-status.html','Track your OC application'),('/organisers.html','Organiser control panel'),('/faqs.html','FAQs')]
     def group(label,kicker,items):
         active=' nav-group-current' if any(url=='/'+path for url,_ in items) else ''
         return '<details class="nav-group'+active+'"><summary>'+label+'<span aria-hidden="true">+</span></summary><div class="nav-dropdown"><small>'+kicker+'</small>'+''.join(link(*item) for item in items)+'</div></details>'
