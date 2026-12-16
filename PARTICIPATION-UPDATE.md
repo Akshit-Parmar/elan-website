@@ -30,3 +30,7 @@ Website release checks and production builds; all five game-role walkthroughs; a
 2. Submit one clearly labelled test team-interest request with your own email. Check its reference and the Cabinet matching inbox, then mark it resolved.
 3. Use two dedicated coordinator test accounts with separate school registrations. Save a draft as its owner; confirm the other account cannot open it. Do not use real students for testing.
 4. Complete a tutorial, expand the final recap and check the next-step links.
+
+## Admin response overview
+
+The Overview now lists all stored enquiry types, including OC applications and cabinet matching, with dedicated filters. Shortcuts open registrations, help desk, submitted reports and (for the authorised tutorial owner only) tutorial responses. This interface update needs a website push only; the Supabase participation migration and API were deployed separately. Quiz answers remain uncollected, as promised to visitors. No historical unsubmitted responses can be recovered.
