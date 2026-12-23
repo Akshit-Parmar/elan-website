@@ -61,19 +61,19 @@ export async function handleGET(
         },
         403,
       );
-    const people = await db
+    const people = access ? {results: []} : await db
       .prepare("SELECT country FROM memberships WHERE room_id=?")
       .bind(row.id)
       .all();
     if(access)row = await syncRoomRoster(db,row,access.humans);
     row = await syncRoomClock(db,row);
     const state = ensureCountries(JSON.parse(row.state), [...new Set([...(access?.humans||people.results.map((p:any)=>p.country)),m.country])]);
-    const beats = await db
+    const beats = state.broadcasts.length ? await db
       .prepare(
         "SELECT country,heartbeat FROM broadcast_heartbeats WHERE room_id=?",
       )
       .bind(row.id)
-      .all();
+      .all() : {results: []};
     for (const b of state.broadcasts) {
       const beat = beats.results.find((x: any) => x.country === b.country);
       b.end = Math.min(b.end, (beat?.heartbeat || b.start) + 30000);

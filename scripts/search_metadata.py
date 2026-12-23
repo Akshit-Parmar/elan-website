@@ -7,6 +7,10 @@ ORIGIN='https://elansummit.com'
 SHARE_IMAGE='/assets/social/elan-share-2026-11.png'
 SHARE_ALT='Élan Summit. Make your move. Student leadership, creativity and connection.'
 DESCRIPTIONS={
+'crisis-command-vs-mun.html':'Compare Élan’s five-person cabinet simulation with Model United Nations: roles, decisions, diplomacy and preparation. Try the public tutorial before joining.',
+'prepare-for-crisis-command.html':'Prepare for your first Crisis Command simulation: understand your role, read the briefing, check resources, coordinate decisions and practise with the tutorial.',
+'five-person-cabinet.html':'Understand each Crisis Command cabinet role and how five teammates coordinate evidence, budgets, diplomacy, decisions and public communication.',
+
 'discover-role.html':'Explore five short scenarios and find a starting role for your Crisis Command cabinet. Try any role in the public tutorial.',
 'find-team.html':'Express interest in joining Crisis Command alone, with an incomplete cabinet or as a full team. Élan follows up privately.',
 'crisis-preview.html':'Try the Crisis Command interactive tutorial without signing in. Explore five cabinet roles and practise decisions with sample resources before joining Élan.',
@@ -44,6 +48,10 @@ DESCRIPTIONS={
 }
 TITLES={'index.html':'Élan Summit | Student Leadership & Crisis Command','founders.html':'Founder & Co-founders | Élan Summit','archive.html':'2026 Archive | Élan Summit','first-edition.html':'Élan Summit 2026 in Pictures','next-edition.html':'Élan Summit 2027 | Next Edition & Registration Updates','tickets.html':'2026 Passes & Prices (Archived) | Élan Summit','schedule.html':'2026 Programme (Archived) | Élan Summit'}
 TITLES.update({
+'crisis-command-vs-mun.html':'Crisis Command vs MUN | Student Guide | Élan Summit',
+'prepare-for-crisis-command.html':'How to Prepare for a Crisis Simulation | Élan Summit',
+'five-person-cabinet.html':'The Five Crisis Command Cabinet Roles | Élan Summit',
+
 'crisis-preview.html':'Try Crisis Command | Interactive Tutorial | Élan Summit',
 'schools.html':'School Delegations & Student Participation | Élan Summit',
 'about.html':'About Élan Summit | The Event',

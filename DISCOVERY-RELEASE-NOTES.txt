@@ -1,0 +1,25 @@
+Élan discovery release — 16 December 2026
+
+Deploy by extracting this complete package into your existing website repository, reviewing changes, then committing and pushing. No new Supabase migration, account, API key or game Worker deployment is required. Keep the existing GAME binding and Worker.
+
+New public pages:
+/crisis-command-vs-mun
+/prepare-for-crisis-command
+/five-person-cabinet
+
+The three guides have readable static HTML, unique titles and descriptions, clean canonical URLs, social metadata, structured breadcrumbs and sitemap entries. The shared Crisis Command menu links to each guide. The event overview, public preview and next-edition page also link to them. Guides link to the existing tutorial, interest form and school enquiries.
+
+Included in docs/discovery:
+- OUTREACH-AND-MEASUREMENT.md: personalised-message templates, accurate listing copy, candidate listing checks and Search Console review instructions.
+- SEARCH-BASELINE.md: actual baseline from the supplied Search Console export, separating total traffic from visible query groups.
+- ROLLOUT-TRACKER.csv: deployment, outreach and review checklist.
+
+scripts/search-discovery-report.py can generate the same baseline from later English Search Console ZIP exports. It is offline and does not use credentials.
+
+Validation: full release checks passed, including build, retained routes/assets, internal links, syntax, sitemap/canonical/metadata/schema verification, 114 unit tests and existing DOM/database regression checks. Additional checks passed for each guide's single H1, unique IDs, section anchors, tutorial links and stylesheet reference. Website/game routing regression passed. The report parser was checked with a small synthetic export to ensure omitted queries do not get treated as disclosed non-brand clicks.
+
+Responsive CSS is included and the browser test list covers the three new guides. Browser layout tests could not be executed in this environment because no usable browser binary is available. Physical-device checks and live checks of the new URLs remain to be done after deployment. No claim of universal browser validation is made.
+
+External work remains: choose outreach recipients, send approved messages, confirm directory eligibility and submit eligible listings. Search Console account settings have not been changed. No external messages were sent, no listings published and no rankings guaranteed.
+
+Measurements: existing admin interest submissions and optional consent-based analytics remain unchanged. The new guides appear in Search Console when Google reports them; they were not added to the database analytics allowlist. Search queries are not linked to individual form submissions.

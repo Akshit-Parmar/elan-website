@@ -1,138 +1,150 @@
 {
   "about.html": {
-    "sha256": "5b03f059c909df18cc0deb2157237806152707a6ae31359facc9f53fa77aa690",
+    "sha256": "6553f2fa5eb46c267d2621efc3e0fec970cad98e286c3aa93b0c813435628db1",
     "lastmod": "2026-12-16"
   },
   "archive.html": {
-    "sha256": "96389f215b5c4b7a9006d296ac0bea6541e8f8f90ce697ef78a53d27f81f6b17",
+    "sha256": "148563222e6d59d00b62aaba31b54d2696d3e169ebf0de9e32a868d861ed5955",
     "lastmod": "2026-12-16"
   },
   "cabinet-preview.html": {
-    "sha256": "1ef9e56b2366462312457891fd9f62b6c1d3a6b7160decc5912fb15221484e1a",
+    "sha256": "3fd2e0561cf223da682e83111e9e8d21d73ec52804af8874a076bb80c632d7ec",
     "lastmod": "2026-12-16"
   },
   "centsible.html": {
-    "sha256": "72f15617c363a58b98f137f1492bd7441af01813a97e5a5f07af1e773649d6bd",
+    "sha256": "01688f8a214f30dc0936696e7481e7de1c51db8f743fc1f696aac543aded4ed9",
     "lastmod": "2026-12-16"
   },
   "code-of-conduct.html": {
-    "sha256": "0550f38e2cac92f78c72854b5e192a85cde6e0075450d33162bfe6c6ee44f7c3",
+    "sha256": "5a863f5444ad4327088bb8f6a4faf2749f80ffea22cd87b7d9e81fb1706860b2",
     "lastmod": "2026-12-16"
   },
   "contact.html": {
-    "sha256": "8694dbd0c10dd062172a36c1fbcc69a0de69ad78b4fb06af53483ff8bbe51948",
+    "sha256": "d11190617f67b695d4fdfb1498c87a4ca5c2538b7fe5416085188d047fdc995e",
     "lastmod": "2026-12-16"
   },
   "event-details.html": {
-    "sha256": "44ef462fbad556bf830aa46a48822f6a09ef0fb1fcb3d7d052382d02bba5fa17",
+    "sha256": "05b77d68c5288e2d0304f548be033331697365e7d4760cedcb7f75351bf98091",
     "lastmod": "2026-12-16"
   },
   "event-flow.html": {
-    "sha256": "79ffe99e6f3023c45f6a1db0b128c1e51984a1af6dce21410c3ec17500c2f78a",
+    "sha256": "1052d9d5b78051a44b883a1c9f36aa75c14118f0a88b87fb70545694e2293916",
     "lastmod": "2026-12-16"
   },
   "faqs-2026.html": {
-    "sha256": "33e61f0f391c9d386e827c4430817c5ccddbd7b9dc87176b68b448cee0295847",
+    "sha256": "1a0cc02de4cd4e4c8612ca8a2b680e4bade26b46168f5e6b4dd40d775795055d",
     "lastmod": "2026-12-16"
   },
   "faqs.html": {
-    "sha256": "a9cfee739a8e94fe9446bcf39985145d0496fad40fb3b99179c7a7b621030e0a",
+    "sha256": "07b271359720754fd5af7a26cc6595c3f57facb59a672b568eeda87be7bff0b6",
     "lastmod": "2026-12-16"
   },
   "first-edition.html": {
-    "sha256": "d14367a4ae8c22020e36ec74f923a612bf93bb409b279be4027a4331a1674c60",
+    "sha256": "2b9ff788738909d50f2f5e0d7de141bc0f7340344569d725af68b2100f117810",
     "lastmod": "2026-12-16"
   },
   "flagship.html": {
-    "sha256": "97e4e4aeb135e35c565fa99975045a0d34a201a27bebcbaf393d188c7d09c096",
+    "sha256": "07c7b25a2c2724248159e562775946d261bbbbf5fd9ba287432b3f48c91addda",
     "lastmod": "2026-12-16"
   },
   "founders.html": {
-    "sha256": "6721f8078fffbe1e9bfd877b1ae5d9f5f4a1909ad407cb91a40058c87f083ca1",
+    "sha256": "6f8a709956a0ae1abff7257d26fc57a8a326c4d83e878248116eb2ff5582ad15",
     "lastmod": "2026-12-16"
   },
   "gallery.html": {
-    "sha256": "4a76b2aa179138752b13df4fc922a6c2c79dd930ee6217ab40681c8e96dc10be",
+    "sha256": "92e7cb71a16808520283cc7033ca2968258b3335e6f27754323dd85f2400c7d3",
     "lastmod": "2026-12-16"
   },
   "guests.html": {
-    "sha256": "df6693d826dddd2daa934c6dce6231997fa490b3a3ff23c226b05cecca143c51",
+    "sha256": "67834307bfe2f980ffc4d6d4a01819b3ffaad93b834646f6ac2196e81de8b1bf",
     "lastmod": "2026-12-16"
   },
   "index.html": {
-    "sha256": "f24b36a7cda54a74e1a8326d2da1eac1a9cf213ce2fc48e47d1dc263a988183d",
+    "sha256": "802a60669d773bd936c18e212360df077a348bbd18b7c6112c4c51ad8aa04ab6",
     "lastmod": "2026-12-16"
   },
   "join-oc-2027.html": {
-    "sha256": "ffea97ad8c7cf10b5b9ff5c9a408c51d9ff6d5e2fc118e3a46e11f4a2f70a0d2",
+    "sha256": "c2b49f391d9477c8162394594ed5796b503baa3a470e84002615d485838341f2",
     "lastmod": "2026-12-16"
   },
   "next-edition.html": {
-    "sha256": "fda357054fa51e5129e453ba5e58648e2f3ff8e7ca831ea1c9154425cc3a0248",
+    "sha256": "a1bb3916c8632e4b34b051ca570b6e21359e050cbe3b578bb414a187d2fc351b",
     "lastmod": "2026-12-16"
   },
   "oc-2026.html": {
-    "sha256": "f68ce27fc9da7ef1e83579d01134ec0c4d62d9b1c9be8f6df779a2c8d677fc39",
+    "sha256": "9ad01dcdb7a9f75be5843ac85e0310e20bb8da382217db458a99f75949fb13b7",
     "lastmod": "2026-12-16"
   },
   "partners.html": {
-    "sha256": "685c4d30251367a5612091ea9f65a58499a254fb4260248ceb4e423cdaa9bc5d",
+    "sha256": "cb02deed69e42f379f7389e360dd68d586c6412678ca95a57ee559bb197dc54b",
     "lastmod": "2026-12-16"
   },
   "privacy.html": {
-    "sha256": "c58f10ccb40f94bf7b60dbd2456fbc1ee076463b2a3f4577e6f5a815590889c2",
+    "sha256": "dafdd3bc99c657080a227916ccba0d2a0c12ca1e30c45a3ba8436514a84d7ac2",
     "lastmod": "2026-12-16"
   },
   "refund.html": {
-    "sha256": "738a8fc6787764526ea4313d790e16c764d4f0bd07d3c317db02eb4baee45366",
+    "sha256": "05da0423d08c9995c6d292b9a8756a9d5dc5eb4ba301f80f9b6d3f32ab2a7406",
     "lastmod": "2026-12-16"
   },
   "schedule.html": {
-    "sha256": "fa7ed8940de472ab00c8746aaed325ab63b53cf9d53f7f0ddb2eb134d1f665c7",
+    "sha256": "368deb20fa8a42ab62ecdac5d8c54998a0ba2bad66126fb9b406d56531c8bf88",
     "lastmod": "2026-12-16"
   },
   "school-collaboration.html": {
-    "sha256": "eaa90bfbe209f6e2cb9c5a73309e220b4c18861a4ceb4a4113deef4930501a38",
+    "sha256": "ad53c61aa57a84174b659bee542cfde74e1d9fb61d29352849d4cc9a40540aa3",
     "lastmod": "2026-12-16"
   },
   "schools.html": {
-    "sha256": "5bc3995653880fa9a070ac720b754269dc1f2bdd9b203119bb867fa28a764777",
+    "sha256": "db4d699ee702093a9c91bae7c619c95d4bd982e2e36978c2da283794ae01ed86",
     "lastmod": "2026-12-16"
   },
   "terms.html": {
-    "sha256": "f384b8cfa6a9647b780171e6a2f1025821bf9d395422f2ab054f15f46efa9811",
+    "sha256": "64637d6aa0dee36dcdcd7621bc82cf576a858f45a8d6fc333dc24496628e0cb1",
     "lastmod": "2026-12-16"
   },
   "tickets.html": {
-    "sha256": "871dcc990ac632e4775e7d22fe0559c4a27d9015011bdd139e8962d7874cd554",
+    "sha256": "273910a88935a7035575f725763f1c8463975cc9a4c1efdb684fb82536c13ddd",
     "lastmod": "2026-12-16"
   },
   "volunteers.html": {
-    "sha256": "c74b1b051db2fd85869ce11fdeb1a7735382f9443ffd9fb535225798479f1050",
+    "sha256": "75441ff42cf87edfb06eb8381b4e13433589c2714f884f9768e626f79894a411",
     "lastmod": "2026-12-16"
   },
   "winners-2026.html": {
-    "sha256": "2b9365422e619c054a9d60b9bffeca0df64983a27f8c8944fc49e16d3cb3be2b",
+    "sha256": "a72888297e5b4dfc1134e44b798ac4d4107a6d98f7cf8205ad64f5ddad42a9ba",
     "lastmod": "2026-12-16"
   },
   "founders-note.html": {
-    "sha256": "66072edb7be12c6a003c346d1bcb8c7d589e8ca67161fd76143d914f4f7c0a59",
+    "sha256": "6916473b669732fa9eaf8865caaeee08005ec26c8e3d4dc325025f748f8d4857",
     "lastmod": "2026-12-16"
   },
   "mission-and-vision.html": {
-    "sha256": "f9083fe15d6bc714f984fa6987068aa33425784cd683a7e487add06401b3cdf5",
+    "sha256": "43bb1a6f7fb32afd6b14918c224f9abde5c8449535de09292058bd76e8f31de0",
     "lastmod": "2026-12-16"
   },
   "crisis-preview.html": {
-    "sha256": "d0e7adc9fdd8320cb7ab0766b0a339c0aaeb5fa56bdbec9b8b9cf79e3f0ba16e",
+    "sha256": "57bf0c7c5cd5c07be5957681696a4d1e7fbc9da87edd283836f2657e7d9a9382",
     "lastmod": "2026-12-16"
   },
   "discover-role.html": {
-    "sha256": "7061578e3a3adefbd45f60f30d8dccffc27d3a4fc9b07da24e4d9bcef9f4998d",
+    "sha256": "44dfc424c860c9f9aecf451155c7215e6356e6d41f6a056b6b0d7234987bf73c",
     "lastmod": "2026-12-16"
   },
   "find-team.html": {
-    "sha256": "5b0b09e80f2d046d946b98bd33dca4271f4f99124155f2914b6080e7483d8876",
+    "sha256": "39e469e769d3f6e45ec1c65447904add87adc09968646141b03c810dcc8e9a5c",
+    "lastmod": "2026-12-16"
+  },
+  "crisis-command-vs-mun.html": {
+    "sha256": "b3c86130184f9f6250cb3974b674888d299e2197c77683124e14b138e55bfb1e",
+    "lastmod": "2026-12-16"
+  },
+  "five-person-cabinet.html": {
+    "sha256": "3506425f4b4b356ff3ea385c4b30253a697077b320a0b31b8147f3ecd76ba427",
+    "lastmod": "2026-12-16"
+  },
+  "prepare-for-crisis-command.html": {
+    "sha256": "ba2f5e38359012886a3b37a5f81f26addae5741a3c901fe068d07153439d6a31",
     "lastmod": "2026-12-16"
   }
 }

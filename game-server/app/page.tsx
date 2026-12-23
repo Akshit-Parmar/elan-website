@@ -143,11 +143,23 @@ export default function Game({training}:{training?:TrainingSession}={}) {
     tickLock = useRef(false);
   useEffect(() => { window.scrollTo({top:0,behavior:"instant"}); }, [tab]);
   useEffect(()=>{if(training){setData(trainingData);dataRef.current=trainingData}},[training?.world]);
-  async function load() {
+  const loadFlight = useRef<Promise<void> | null>(null);
+  async function load(afterDecision = false):Promise<void> {
+    if (loadFlight.current) {
+      await loadFlight.current;
+      if (afterDecision) return load(true);
+      return;
+    }
+    const task = fetchState();
+    loadFlight.current = task;
+    try { await task; } finally { if (loadFlight.current === task) loadFlight.current = null; }
+  }
+  async function fetchState() {
     if (training||previewRef.current) return;
     try {
       let r = await fetch(
         gamePath("/api/game") + (roomRef.current ? "?room=" + roomRef.current : ""),
+        {signal: AbortSignal.timeout(15000)},
       );
       let v: any = await r.json();
       if ([401,403].includes(r.status)) {
@@ -173,10 +185,13 @@ export default function Game({training}:{training?:TrainingSession}={}) {
     fetch(gamePath("/world.json"))
       .then((r) => r.json())
       .then((v: any) => setGeo(v));
-    const p = setInterval(load, 4000),
+    const refresh = () => { if (!document.hidden) void load(); };
+    document.addEventListener("visibilitychange", refresh);
+    const p = setInterval(refresh, 4000),
       t = setInterval(() => setNow(Date.now()), 1000);
     return () => {
       clearInterval(p);
+      document.removeEventListener("visibilitychange", refresh);
       clearInterval(t);
       streamRef.current?.getTracks().forEach((t) => t.stop());
       Object.values(peers.current).forEach((p) => p.close());
@@ -273,7 +288,7 @@ export default function Game({training}:{training?:TrainingSession}={}) {
       });
       const v: any = await r.json();
       if (!r.ok) throw Error(v.error);
-      await load();
+      await load(true);
       if (close) setModal(null);
       setToast(
         a.type === "tick" ? "World settlement complete." : "Decision recorded.",
@@ -282,7 +297,7 @@ export default function Game({training}:{training?:TrainingSession}={}) {
       return true;
     } catch (e: any) {
       setToast(e.message);
-      await load();
+      await load(true);
       return false;
     } finally {
       setBusy(false);
@@ -338,7 +353,11 @@ export default function Game({training}:{training?:TrainingSession}={}) {
   }
   useEffect(() => {
     if (training||!data || previewRef.current) return;
+    let signalsPending = false;
     const timer = setInterval(async () => {
+      // Only broadcasters and viewers need WebRTC signalling.
+      if (signalsPending || (!publishedRef.current && !watchingRef.current)) return;
+      signalsPending = true;
       try {
         const r = await fetch(gamePath("/api/game"), {
           method: "POST",
@@ -348,6 +367,7 @@ export default function Game({training}:{training?:TrainingSession}={}) {
             room: roomRef.current,
             after: signalCursor.current,
           }),
+          signal: AbortSignal.timeout(10000),
         });
         const v: any = await r.json();
         for (const s of v.signals || []) {
@@ -379,7 +399,7 @@ export default function Game({training}:{training?:TrainingSession}={}) {
           else if (x.ice && peers.current[s.sender]?.remoteDescription)
             await peers.current[s.sender].addIceCandidate(x.ice);
         }
-      } catch {}
+      } catch {} finally { signalsPending = false; }
     }, 1500);
     return () => clearInterval(timer);
   }, [data?.room]);
@@ -679,7 +699,7 @@ export default function Game({training}:{training?:TrainingSession}={}) {
         {error && (
           <div className="connection-error">
             {error} Your last confirmed state remains visible.{" "}
-            <button onClick={load}>Retry</button>
+            <button onClick={() => load()}>Retry</button>
           </div>
         )}
         <main className="main-content">

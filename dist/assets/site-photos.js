@@ -4,8 +4,7 @@ import {safeMediaURL,selectPhotoOverride} from './media-rules.js';
  if(document.querySelector('[data-app="admin"]'))return;
  try{
  const config=await fetch('/assets/public-config.json').then(r=>r.json());
- const settings=await fetchPhotoSettings(config).catch(()=>new Map());
- const response=await fetch(config.supabaseUrl+'/rest/v1/elan_media?select=credit,image_url,alt_text&published=eq.true&or=(credit.like.site-image:*,credit.like.site-slot:*)',{headers:{apikey:config.publishableKey},signal:AbortSignal.timeout(8000)});
+ const [settings,response]=await Promise.all([fetchPhotoSettings(config).catch(()=>new Map()),fetch(config.supabaseUrl+'/rest/v1/elan_media?select=credit,image_url,alt_text&published=eq.true&or=(credit.like.site-image:*,credit.like.site-slot:*)',{headers:{apikey:config.publishableKey},signal:AbortSignal.timeout(8000)})]);
  if(!response.ok)return;const rows=(await response.json()).filter(r=>safeMediaURL(r.image_url,config.supabaseUrl));
  function apply(){for(const img of document.querySelectorAll('img')){
  if(img.dataset.editorLocked)continue;

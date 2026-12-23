@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 // Test the built site without contacting Supabase, sending mail, or creating accounts.
-const pages=['/index.html','/about.html','/next-edition.html','/join-oc-2027.html','/faqs.html','/app.html','/application-status.html','/organisers.html','/admin.html','/portal/login.html','/mission-and-vision.html','/founders-note.html','/contact.html','/schools.html','/flagship.html','/crisis-preview.html'];
+const pages=['/index.html','/about.html','/next-edition.html','/join-oc-2027.html','/faqs.html','/app.html','/application-status.html','/organisers.html','/admin.html','/portal/login.html','/mission-and-vision.html','/founders-note.html','/contact.html','/schools.html','/flagship.html','/crisis-preview.html','/crisis-command-vs-mun.html','/prepare-for-crisis-command.html','/five-person-cabinet.html'];
 for(const width of [320,390,768,1440])for(const path of pages){
  test(`${width}px ${path}`,async({page})=>{
   await page.setViewportSize({width,height:844});
