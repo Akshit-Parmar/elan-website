@@ -25,3 +25,15 @@ test('100 concurrent authenticated reads preserve cabinet views without redundan
  assert.equal(queries.filter(q=>q.includes('FROM memberships')).length,0);
  assert.equal(queries.filter(q=>q.includes('FROM broadcast_heartbeats')).length,0);
 });
+
+test('unchanged polls avoid payloads; changed state and changed roles are delivered',async()=>{
+ const db=database(),seed:any=await(await handleGET(new Request('https://test/api/game'),db,'owner',true)).json();
+ const context={room:seed.room,country:'IN',admin:false,seat:'finance',humans:['IN']};
+ const req=(tag='')=>new Request('https://test/api/game?room='+seed.room,{headers:tag?{'If-None-Match':tag}:{}});
+ const first=await handleGET(req(),db,'player',true,context),tag=first.headers.get('etag')!;assert.ok(tag);
+ const next=await handleGET(req(tag),db,'player',true,context);assert.equal(next.status,304);assert.equal(await next.text(),'');
+ assert.equal((await handleGET(req(tag),db,'player',true,{...context,seat:'science'})).status,200);
+ assert.equal((await handleGET(req(tag),db,null,true,context)).status,401);
+ await db.prepare("UPDATE rooms SET version=version+1,state=json_set(state,'$.version',version+1) WHERE id=?").bind(seed.room).run();
+ assert.equal((await handleGET(req(tag),db,'player',true,context)).status,200);
+});

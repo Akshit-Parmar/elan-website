@@ -1,3 +1,4 @@
+import {roomRequest} from './room-coordinator.ts';
 import {tutorialResponses} from './tutorial-responses.ts';
 import {mapFetch} from './maps.ts';
 import {handleGET,handlePOST} from '../lib/game/server.ts';
@@ -19,19 +20,21 @@ export async function websiteFetch(r:Request,env:any){
  // Public practice serves only the application shell and static code/artwork.
  // Live APIs and national dossiers still pass through the checks below.
  const publicShell=path==='/tutorial'||path==='/tutorial/';
+ const publicGeography=['/world.json','/country-baselines.json','/elan-horse-logo-512.png','/elan-logo-full.png','/favicon-32.png'].includes(path);
  const publicAsset=/^\/assets\/[A-Za-z0-9_-]+-[A-Za-z0-9_-]+\.(js|css|woff2?)$/.test(path)||/^\/tutorial\/mira-(poses|guide)\.png$/.test(path);
- if((r.method==='GET'||r.method==='HEAD')&&(publicShell||publicAsset)){
+ if((r.method==='GET'||r.method==='HEAD')&&(publicShell||publicAsset||publicGeography)){
   const assetUrl=new URL(r.url);// Use the canonical asset URL: /index.html redirects to / in Workers Assets.
   assetUrl.pathname=publicShell?'/':path;
   const response=await env.ASSETS.fetch(new Request(assetUrl,r));
   const h=new Headers(response.headers);Object.entries(headers).forEach(([k,v])=>h.set(k,v));
-  if(publicAsset&&(h.get('Content-Type')||'').includes('text/html'))return json({error:'Asset not found'},404);
+  if((publicAsset||publicGeography)&&(h.get('Content-Type')||'').includes('text/html'))return json({error:'Asset not found'},404);
   h.set('Permissions-Policy','camera=(), microphone=(), geolocation=()');
+  if(publicGeography&&response.ok)h.set('Cache-Control','public, max-age=86400');
   if(publicAsset&&response.ok&&path.startsWith('/assets/'))h.set('Cache-Control','private, max-age=31536000, immutable');
   return new Response(response.body,{status:response.status,headers:h});
  }
  if(!env.CRISIS_ACCESS_URL||!env.SUPABASE_PUBLISHABLE_KEY)return json({error:'Website access is not configured.'},503);
- const check=(token:string):Promise<Access>=>{const key=env.CRISIS_ACCESS_URL+'|'+token;const pending=pendingChecks.get(key);if(pending)return pending;const task=(async()=>{const response=await fetch(env.CRISIS_ACCESS_URL,{method:'POST',headers:{Authorization:'Bearer '+token,apikey:env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{"action":"access"}',signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error('Website session expired or access unavailable. Return to the website and sign in.');return await response.json() as Access})().finally(()=>pendingChecks.delete(key));pendingChecks.set(key,task);return task};
+ const check=(token:string):Promise<Access>=>{const authority=env.CRISIS_ACCESS_RPC_URL||env.CRISIS_ACCESS_URL;const key=authority+'|'+token;const pending=pendingChecks.get(key);if(pending)return pending;const task=(async()=>{const response=await fetch(authority,{method:'POST',headers:{Authorization:'Bearer '+token,apikey:env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:env.CRISIS_ACCESS_RPC_URL?'{}':'{"action":"access"}',signal:AbortSignal.timeout(10000)});if(!response.ok)throw Error('Website session expired or access unavailable. Return to the website and sign in.');return await response.json() as Access})().finally(()=>pendingChecks.delete(key));pendingChecks.set(key,task);return task};
  try{
   if(r.method==='OPTIONS'&&path==='/access/create-room'&&r.headers.get('origin')===env.WEBSITE_ORIGIN)return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Origin':env.WEBSITE_ORIGIN,'Access-Control-Allow-Headers':'authorization,content-type','Access-Control-Allow-Methods':'POST'}});
   if(path==='/access/logout'){if(r.method!=='POST'||r.headers.get('origin')!==url.origin)return json({error:'Origin rejected'},403);return new Response('{}',{headers:{...headers,'Set-Cookie':`elan_website=; Path=${base||''}/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`}})}
@@ -70,11 +73,11 @@ export async function websiteFetch(r:Request,env:any){
   let result:Response;
   if(path==='/api/auth')return json({error:'Use your Élan website account.'},403);
   if(path==='/api/game'){
-   if(r.method==='GET'){url.searchParams.set('room',context.room);result=await handleGET(new Request(url,r),env.DB,'website:'+access.uid,false,context)}
+   if(r.method==='GET'){url.searchParams.set('room',context.room);result=await roomRequest(new Request(url,r),env,'website:'+access.uid,context)}
    else if(r.method==='POST'){
     if(r.headers.get('origin')!==url.origin)return json({error:'Origin rejected'},403);
     const raw=await r.text();if(raw.length>16000)return json({error:'Request too large'},413);const a=JSON.parse(raw);if(!mayCommand(access,a.type))return json({error:'This action is not available for your cabinet seat or staff role.'},403);if(a.room!==context.room||['create','join'].includes(a.type))return json({error:'Event room access denied'},403);
-    result=await handlePOST(new Request(url,{method:'POST',headers:r.headers,body:raw}),env.DB,'website:'+access.uid,context);
+    result=await roomRequest(new Request(url,{method:'POST',headers:r.headers,body:raw}),env,'website:'+access.uid,context);
    }else return json({error:'Method not allowed'},405);
   }else if(path.startsWith('/api/'))return json({error:'Not found'},404);
   else {const assetUrl=new URL(r.url);assetUrl.pathname=path;result=await env.ASSETS.fetch(new Request(assetUrl,r));}
@@ -85,5 +88,5 @@ export async function websiteFetch(r:Request,env:any){
    h.set('Cache-Control','private, max-age=31536000, immutable');
   }
   return new Response(result.body,{status:result.status,headers:h});
- }catch{return json({error:'Access could not be verified. Return to the website and sign in again.'},503)}
+ }catch(e){console.error('Game request failed',path,e instanceof Error?e.name:'Error');return json({error:'The game service is temporarily unavailable. Your last action may have completed; refresh before trying a different action.'},503)}
 }

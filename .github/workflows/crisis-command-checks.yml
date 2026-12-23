@@ -26,3 +26,4 @@ jobs:
       - run: npm run test:atlas
       - run: npm run test:website
       - run: npm run build
+      - run: npm run test:load

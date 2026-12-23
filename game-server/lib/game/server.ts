@@ -78,14 +78,20 @@ export async function handleGET(
       const beat = beats.results.find((x: any) => x.country === b.country);
       b.end = Math.min(b.end, (beat?.heartbeat || b.start) + 30000);
     }
-    return json({
+    const isAdmin=access?access.admin:row.owner===uid;
+    // Validate access and settle due time before conditional responses. Active
+    // broadcasts need fresh heartbeat data even when the world version is unchanged.
+    const tag='"'+[row.id,state.version,m.country,isAdmin?'manager':access?.seat||'cabinet',access?.observer?'observer':'player',...(access?.humans||people.results.map((p:any)=>p.country))].join(':')+'"';
+    if(!state.broadcasts.length&&r.headers.get('if-none-match')===tag)return new Response(null,{status:304,headers:{'Cache-Control':'private, no-store','ETag':tag}});
+    const response=json({
       room: row.id,
-      admin: (access?access.admin:row.owner === uid),
+      admin: isAdmin,
       country: m.country,
       access:access?{manager:access.admin,observer:!!access.observer,seat:access.seat}:undefined,
       humans: access?access.humans:people.results.map((x:any)=>x.country),
-      state: view(state, m.country, (access?access.admin:row.owner === uid)),
+      state: view(state, m.country, isAdmin),
     });
+    response.headers.set('ETag',tag);return response;
   } catch (e: any) {
     return json(
       {

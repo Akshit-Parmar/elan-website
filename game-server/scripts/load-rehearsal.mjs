@@ -27,7 +27,7 @@ try {
  const created=await request('/access/create-room','manager',{});if(created.status!==200)throw Error(JSON.stringify(created));room=created.data.room;
  const warm=await request('/api/game','manager');if(warm.status!==200)throw Error(JSON.stringify(warm));
  function stats(rows){const ms=rows.map(x=>x.ms).sort((a,b)=>a-b),counts={};for(const r of rows)counts[r.status]=(counts[r.status]||0)+1;return {requests:rows.length,statuses:counts,p50_ms:Math.round(ms[Math.floor(ms.length*.5)]),p95_ms:Math.round(ms[Math.min(ms.length-1,Math.floor(ms.length*.95))]),max_ms:Math.round(ms.at(-1))};}
- const results={environment:'Local workerd + local D1, simulated access service; excludes production network and Supabase latency',readStages:[]};
+ const results={environment:'Local workerd + persistent SQLite Durable Object, D1 import, simulated access service; excludes production network and Supabase latency',readStages:[]};
  for(const count of [1,10,25,50,100]){const rows=await Promise.all(Array.from({length:count},(_,i)=>request('/api/game','player.'+i)));for(let i=0;i<rows.length;i++){if(rows[i].status!==200||rows[i].data.country!==countries[Math.floor(i/5)%20])throw Error('Read/identity failure');const other=countries[(Math.floor(i/5)+1)%20];if(rows[i].data.state.countries[other].treasury!==undefined)throw Error('Privacy failure');}results.readStages.push(stats(rows));}
  const state=(await request('/api/game','manager')).data.state;
  const commands=Array.from({length:100},(_,i)=>({room,version:state.version,requestId:crypto.randomUUID(),...[
@@ -48,18 +48,25 @@ try {
  if(after.version!==state.version+100)throw Error('Lost or duplicated version');
  const forbidden=await request('/api/game','player.4',{type:'tax',value:25,room,version:after.version,requestId:crypto.randomUUID()});
  if(forbidden.status!==403)throw Error('Role bypass');results.forbiddenRoleStatus=forbidden.status;
- results.finalVersion=(await request('/api/game','manager')).data.state.version;
- const sustained=[];
+ results.versionAfterFirstRound=(await request('/api/game','manager')).data.state.version;
+ const sustained=[],secondWrites=[];
+ const secondVersion=after.version;
  await Promise.all(Array.from({length:100},async(_,i)=>{
   await new Promise(r=>setTimeout(r,i*40));
   for(let turn=0;turn<15;turn++){
    const started=performance.now();sustained.push(await request('/api/game','player.'+i));
+   if(turn===5){const body={...commands[i],version:secondVersion,requestId:crypto.randomUUID()};if(i%5===0){body.type='message';body.to=countries[(Math.floor(i/5)+1)%20];body.text='Second-round cabinet coordination.';}if(i%5===1)body.value=25;if(i%5===3)body.project='solar';secondWrites.push(await request('/api/game','player.'+i,body));}
    if(turn<14)await new Promise(r=>setTimeout(r,Math.max(0,4000-(performance.now()-started))));
   }
  }));
- results.sustained100Players=stats(sustained);
+ results.sustained100Players=stats(sustained);results.decisionsDuringPolling=stats(secondWrites);
+ if(sustained.some(r=>r.status!==200)||secondWrites.some(r=>r.status!==200)){console.log(JSON.stringify({results,errors:secondWrites.filter(r=>r.status!==200)},null,2));throw Error('Sustained read/write failure');}
+ const final=(await request('/api/game','manager')).data.state;if(final.version!==after.version+100)throw Error('Lost second-round decision');
+ results.versionAfter200Decisions=final.version;results.persisted200Decisions=true;
+ for(const id of countries)if(final.countries[id].projects.filter(p=>p.id==='solar').length!==1||final.countries[id].pendingTax!==25)throw Error('Second-round state mismatch');
  const fresh=await request('/api/game','player.4');
  results.refreshedDecision=await request('/api/game','player.4',{type:'statement',room,version:fresh.data.state.version,requestId:crypto.randomUUID(),title:'Refreshed retry',body:'Local retry after refreshing the world.'});
+ if(results.refreshedDecision.status!==200)throw Error('Refreshed decision failed');
  delete results.refreshedDecision.data;
  writeFileSync('/tmp/elan-load-updated-results.json',JSON.stringify(results,null,2));console.log(JSON.stringify(results,null,2));
 } finally {child?.kill('SIGTERM');auth.close();rmSync(cfg,{force:true});}

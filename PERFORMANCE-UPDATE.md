@@ -1,35 +1,45 @@
-# Performance update
+# Performance verification — 23 December 2026
 
-This is the complete website package, with a targeted performance patch. Push through the existing deployment workflow; deploy both the website and the Crisis Command build. No Supabase migration or function deployment is required for this patch. Keep the existing game Worker and database.
+## Finding
 
-## Changes
+The previously deployed game did not satisfy the 100-player requirement. An isolated live room with 100 distinct Supabase Auth users across 20 countries and five roles produced 43 successful decision responses, 39 request timeouts at 35 seconds, and 18 HTTP 503 responses. A timed-out request may still have committed; these are response counts, not a claim that only 43 commands persisted.
 
-- Game-state requests cannot overlap. A refresh after a decision waits for any older read and then requests fresh state.
-- Background tabs stop scheduled world refreshes and refresh when made visible again.
-- WebRTC signalling is requested only while broadcasting or watching, with a single request in flight and a 10-second timeout.
-- Game-state reads have a 15-second timeout, retaining the existing state on transient failure.
-- Website-authorised state reads use the already verified country roster instead of querying legacy memberships again.
-- Rooms without broadcasts skip the heartbeat-table read.
-- Public photo metadata and image overrides load concurrently.
-- Admin recruitment priorities, team summary and mail health load concurrently.
+The write path serialized requests but performed several remote D1 calls per decision. This package replaces that path with a persistent SQLite Durable Object per room. D1 is retained for room creation, registry and one-time import. Current authorisation is still checked by Supabase before the Worker dispatches to the room. No completed authorisation cache was introduced.
 
-No changes were made to authentication, role checks, country-data redaction, or private response caching.
+## Measured results
 
-## Evidence and limits
+| Check | Environment | Result |
+| --- | --- | --- |
+| 100 simultaneous mixed decisions, old version | Live Worker + Supabase Auth + D1 | FAILED: 43 HTTP 200, 39 timeouts, 18 HTTP 503; p95 35,003 ms |
+| 100 simultaneous reads, old version | Same live room | 100/100 HTTP 200; p95 4,225 ms |
+| 100 direct access RPC checks | Live Supabase, 100 distinct accounts | 100/100 HTTP 200; identities and test-room scopes correct; p95 6,160 ms from test executor |
+| Admin overview and enquiry list | Signed-in live Chrome browser, 3 reloads | 2,875 / 1,490 / 1,403 ms to content ready |
+| 100 simultaneous mixed decisions, update | Local workerd + SQLite Durable Object, simulated authentication service | 100/100 HTTP 200; p95 371 ms, max 372 ms |
+| Duplicate replay of those decisions | Same local runtime | 100/100 duplicate receipts; no repeat spending; p95 386 ms |
+| 100 clients polling for approximately one minute | Same local runtime | 1,500/1,500 reads HTTP 200; p95 14 ms, max 77 ms |
+| Second 100 decisions during polling | Same local runtime | 100/100 HTTP 200; p95 12 ms, max 47 ms |
 
-The previous signalling timer ran every 1.5 seconds for every signed-in player regardless of video use. At 100 open player tabs this represented approximately 66.7 signalling requests/second, in addition to roughly 25 game refreshes/second. Idle signalling now makes zero requests. These are calculations from the code, not production load-test measurements.
+Both local decision rounds were checked against persisted state: exact version increments, one clinic and one solar project per country, and the expected tax setting. Country privacy and role denial were checked. Tests deliberately respect game rules: one pending directive per country and only supported tax settings. Earlier test fixtures attempted a second pending directive and an unsupported 21% tax; the application correctly rejected them, and the fixture was corrected rather than weakening the game rules.
 
-Supabase cumulative query statistics showed average SQL execution for elan_ops_desk around 24.53 ms, elan_login_portal 4.71 ms and elan_crisis_control 1.46 ms. These database measurements do not include browser/network latency, Edge Function execution or sequential request chains, and do not establish the cause of the reported 9–10-second delay.
+The local figures exclude production networking and Supabase latency and MUST NOT be represented as live performance. The live RPC burst remains slow from this executor. The live browser admin measurements use a different environment and are not directly comparable. These tests are HTTP clients with distinct identities, not 100 rendered browsers, physical devices or 100 simultaneous video streams.
 
-Validation: full website release checks passed; game build/type check passed; 153 game tests, 25 website-access tests, and one local concurrent-read test passed. The additional test performs 100 concurrent authenticated reads against local SQLite and verifies country identity and removal of another country's private treasury, while asserting redundant queries are absent. It is a functional concurrency check, NOT a production capacity benchmark. Vite still warns about some chunks above 500 kB.
+## Other validation
 
-## Verification after pushing
+- 153 core game tests passed.
+- Concurrency, idempotency, balance, stale-update and conditional-poll tests passed.
+- Four room-coordinator tests passed: legacy import and receipt preservation, object reconstruction, room isolation/304 responses, atomic batch rollback, and clock settlement/alarm deadline preservation.
+- 27 website/cabinet access tests passed.
+- Supabase access tests passed for anonymous denial, verified identity, revoked session, banned user, ordinary event/payment gate, and rehearsal expiry/isolation.
+- Admin overview tests passed: one initial RPC, pagination and debounced search without full-table Edge lists.
+- Full website release checks, TypeScript checks, game build, production configuration checks and Wrangler deployment dry run passed.
+- Dry run confirms the ROOMS Durable Object binding and migration are included; it does not deploy them.
 
-1. Confirm both Cloudflare builds succeeded on the new commit.
-2. Sign in as admin and a participant. Compare initial data load and ordinary refresh times, cold and warm. Record the Network waterfall for the slowest request without sharing cookies, tokens or authorization headers.
-3. With no video open, verify no `signals` requests are made. Watch a broadcast and verify signalling starts and the feed connects. Close it and verify polling stops.
-4. Apply a decision and verify the updated balance appears. Switch tabs during a slow request; there should be no parallel game-state GETs in that tab.
-5. Check admin summaries, photos, and participant country privacy.
-6. Rehearse 100 users in an isolated room with representative reads, decisions, maps and broadcasts. Measure p50/p95 request latency, errors, D1 contention and request volume before declaring event readiness. Do not stress-test the active event room.
+## Live rehearsal containment
 
-Still to investigate if slow: time spent in the Supabase access round trip on each protected game request, admin overview fetching full collections for summary counts, large JavaScript chunks, map-provider latency and real-device rendering. This patch does not claim these remaining issues are resolved or promise instant first loads.
+Room 40638608 used 100 test player accounts and one scoped test manager. No real registration or payment records were created, and no real participant messages were sent. All 101 rehearsal grants were expired afterward; an authenticated RPC check confirmed access is denied. Accounts remain available for a controlled retest. The real room 4F59D713 remains closed with the same assignment count (zero).
+
+## Deployment and remaining acceptance gate
+
+Follow START-HERE-100-PLAYERS.md. Supabase changes are already applied. Push the full package and verify BOTH website and game Worker deployment success. Keep the Worker and D1 resources. The new Durable Object is authoritative after import: do not revert to an old D1-only Worker after gameplay begins.
+
+Production readiness remains UNVERIFIED until the revised live Worker passes the 100-player mixed read/write rehearsal with acceptable latency and no lost decisions. No claim of instant loading, zero bugs, or guaranteed 100-player production capacity is made by this report.

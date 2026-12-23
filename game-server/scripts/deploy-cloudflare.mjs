@@ -18,4 +18,4 @@ for (const args of steps) {
   }
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
-console.log('\nServer deployed. Set gameOrigin in the website to the HTTPS origin printed by Cloudflare, then rebuild and publish the website.');
+console.log('\nGame deployed. Keep the website game URL under /crisis-command. Verify the 100-player rehearsal before opening participant access.');

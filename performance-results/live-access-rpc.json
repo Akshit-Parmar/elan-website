@@ -1,0 +1,10 @@
+{
+  "requests": 100,
+  "statuses": {
+    "200": 100
+  },
+  "p50Ms": 6045.5,
+  "p95Ms": 6160,
+  "maxMs": 6176,
+  "scopeCorrect": true
+}

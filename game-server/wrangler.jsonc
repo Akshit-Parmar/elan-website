@@ -1,5 +1,9 @@
 {
-  "triggers": {"crons": ["* * * * *"]},
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
   "name": "elan-crisis-command",
   "main": "worker/index.ts",
   "compatibility_date": "2026-05-22",
@@ -22,6 +26,23 @@
     "WEBSITE_ORIGIN": "https://elansummit.com",
     "CRISIS_ACCESS_URL": "https://aptaodflhiopzjibyyzn.supabase.co/functions/v1/elan-crisis-access",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_TzzdMGanAxC5O-5KceHlXg_pGUiu5tK",
-    "WEBSITE_BASE_PATH": "/crisis-command"
-  }
+    "WEBSITE_BASE_PATH": "/crisis-command",
+    "CRISIS_ACCESS_RPC_URL": "https://aptaodflhiopzjibyyzn.supabase.co/rest/v1/rpc/elan_game_access"
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ROOMS",
+        "class_name": "RoomCoordinator"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "room-sqlite-v1",
+      "new_sqlite_classes": [
+        "RoomCoordinator"
+      ]
+    }
+  ]
 }

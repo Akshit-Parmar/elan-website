@@ -79,3 +79,15 @@ test('tutorial avoids canonical HTML redirects from Workers Assets',async()=>{
   assert.equal(response.status,200);assert.equal(response.headers.get('Location'),null);
  }
 });
+
+test('public base geography needs no authority lookup; local dossiers still do',async()=>{
+ const original=globalThis.fetch;let checks=0;globalThis.fetch=async()=>{checks++;return Response.json(base)};
+ try{const e={...env,ASSETS:{fetch:async()=>new Response('{}',{headers:{'Content-Type':'application/json'}})}};
+ for(const file of ['/world.json','/country-baselines.json']){const r=await websiteFetch(new Request('https://game.test'+file),e);assert.equal(r.status,200);assert.match(r.headers.get('cache-control')!,/public/)}
+ assert.equal(checks,0);assert.equal((await websiteFetch(new Request('https://game.test/atlas-data/local-IN-index.json'),e)).status,302);
+ }finally{globalThis.fetch=original}
+});
+test('direct RPC verifies access without an extra edge hop',async()=>{
+ const original=globalThis.fetch;let url='',body='';globalThis.fetch=async(u,options)=>{url=String(u);body=String(options?.body);return Response.json(base)};
+ try{const r=await websiteFetch(new Request('https://game.test/assets/main.js',{headers:{cookie:'elan_website=direct-rpc-test'}}),{...env,CRISIS_ACCESS_RPC_URL:'https://db.test/rest/v1/rpc/elan_game_access'});assert.equal(r.status,200);assert.equal(url,'https://db.test/rest/v1/rpc/elan_game_access');assert.equal(body,'{}');}finally{globalThis.fetch=original}
+});

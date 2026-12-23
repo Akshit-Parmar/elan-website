@@ -1,0 +1,339 @@
+{
+  "room": "40638608",
+  "identities": 100,
+  "environment": "Live elansummit.com Worker, live Supabase Auth and live D1; isolated rehearsal grants; HTTP clients, not 100 rendered browsers",
+  "read10": {
+    "requests": 10,
+    "statuses": {
+      "200": 10
+    },
+    "p50Ms": 3500.0,
+    "p95Ms": 3772,
+    "maxMs": 3772
+  },
+  "read25": {
+    "requests": 25,
+    "statuses": {
+      "200": 25
+    },
+    "p50Ms": 4651,
+    "p95Ms": 4753,
+    "maxMs": 4754
+  },
+  "read50": {
+    "requests": 50,
+    "statuses": {
+      "200": 50
+    },
+    "p50Ms": 3757.0,
+    "p95Ms": 3940,
+    "maxMs": 4036
+  },
+  "read100": {
+    "requests": 100,
+    "statuses": {
+      "200": 100
+    },
+    "p50Ms": 3775.5,
+    "p95Ms": 4225,
+    "maxMs": 4335
+  },
+  "simultaneousDecisions": {
+    "requests": 100,
+    "statuses": {
+      "200": 43,
+      "0": 39,
+      "503": 18
+    },
+    "p50Ms": 34950.0,
+    "p95Ms": 35003,
+    "maxMs": 35003
+  },
+  "decisionErrors": [
+    {
+      "i": 1,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 2,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 4,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 5,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 6,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 8,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 11,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 12,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 14,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 16,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 17,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 19,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 21,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 22,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 25,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 26,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 27,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 28,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 29,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 31,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 34,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 37,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 41,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 42,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 43,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 47,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 48,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 50,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 51,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 53,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 57,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 58,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 60,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 64,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 65,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 66,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 68,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 70,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 72,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 75,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 78,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 79,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 80,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 82,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 85,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 86,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 87,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 88,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 89,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 90,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 92,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 94,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 95,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 96,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    },
+    {
+      "i": 97,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 98,
+      "status": 0,
+      "error": "Non-JSON response"
+    },
+    {
+      "i": 99,
+      "status": 503,
+      "error": "Access could not be verified. Return to the website and sign in again."
+    }
+  ]
+}

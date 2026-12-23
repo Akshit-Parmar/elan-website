@@ -10,9 +10,11 @@ Deno.serve(async req=>{
  try{
   const authorization=req.headers.get('authorization')||'';if(!authorization.startsWith('Bearer '))return reply({error:'Sign in required'},401);
   const sb=createClient(Deno.env.get('SUPABASE_URL')!,Deno.env.get('SUPABASE_ANON_KEY')!,{global:{headers:{Authorization:authorization}},auth:{persistSession:false}});
-  const {data,error}=await sb.auth.getUser(authorization.slice(7));if(error||!data.user)return reply({error:'Session expired'},401);
   const raw=await req.text();if(raw.length>4096)return reply({error:'Request too large'},413);const b=JSON.parse(raw);
-  const result=await sb.rpc('elan_crisis_control',{p_action:b.action||'access',p_data:b.data||{}});if(result.error)return reply({error:result.error.message},403);
+  // PostgREST verifies the bearer signature; elan_game_access checks the current
+  // verified user, active session and permissions in one database request.
+  if((b.action||'access')!=='access'){const {data,error}=await sb.auth.getUser(authorization.slice(7));if(error||!data.user)return reply({error:'Session expired'},401);}
+  const result=(b.action||'access')==='access'?await sb.rpc('elan_game_access'):await sb.rpc('elan_crisis_control',{p_action:b.action,p_data:b.data||{}});if(result.error)return reply({error:result.error.message},403);
   return reply(result.data);
  }catch{return reply({error:'Access check unavailable. Please retry.'},503)}
 });

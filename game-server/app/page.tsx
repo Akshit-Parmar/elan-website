@@ -144,6 +144,7 @@ export default function Game({training}:{training?:TrainingSession}={}) {
   useEffect(() => { window.scrollTo({top:0,behavior:"instant"}); }, [tab]);
   useEffect(()=>{if(training){setData(trainingData);dataRef.current=trainingData}},[training?.world]);
   const loadFlight = useRef<Promise<void> | null>(null);
+  const stateTag = useRef("");
   async function load(afterDecision = false):Promise<void> {
     if (loadFlight.current) {
       await loadFlight.current;
@@ -159,8 +160,9 @@ export default function Game({training}:{training?:TrainingSession}={}) {
     try {
       let r = await fetch(
         gamePath("/api/game") + (roomRef.current ? "?room=" + roomRef.current : ""),
-        {signal: AbortSignal.timeout(15000)},
+        {signal: AbortSignal.timeout(15000),headers:stateTag.current?{"If-None-Match":stateTag.current}:{}},
       );
+      if(r.status===304){setError("");return;}
       let v: any = await r.json();
       if ([401,403].includes(r.status)) {
         location.assign(gamePath("/access"));
@@ -169,6 +171,7 @@ export default function Game({training}:{training?:TrainingSession}={}) {
         return;
       }
       if (!r.ok) throw Error(v.error);
+      stateTag.current=r.headers.get("ETag")||"";
       if(!dataRef.current && v.country) setSelected(v.country);
       setData(v);
       dataRef.current = v;
@@ -187,7 +190,7 @@ export default function Game({training}:{training?:TrainingSession}={}) {
       .then((v: any) => setGeo(v));
     const refresh = () => { if (!document.hidden) void load(); };
     document.addEventListener("visibilitychange", refresh);
-    const p = setInterval(refresh, 4000),
+    const p = setInterval(refresh, 4000+Math.floor(Math.random()*1000)),
       t = setInterval(() => setNow(Date.now()), 1000);
     return () => {
       clearInterval(p);
