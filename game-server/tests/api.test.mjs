@@ -66,7 +66,7 @@ await test("participant cannot advance world", async () => {
   assert.equal(r.status, 400);
   assert.match(r.body.error, /organiser/);
 });
-await test("concurrent spending commits only one state revision", async () => {
+await test("independent purchases revalidate balances and both commit", async () => {
   const a = {
       type: "project",
       project: "clinic",
@@ -80,9 +80,9 @@ await test("concurrent spending commits only one state revision", async () => {
       requestId: crypto.randomUUID(),
     };
   const r = await Promise.all([post(owner, a), post(owner, b)]);
-  assert.deepEqual(r.map((x) => x.status).sort(), [200, 409]);
+  assert.deepEqual(r.map((x) => x.status).sort(), [200, 200]);
   const s = (await get(owner, room)).body.state;
-  assert.equal(s.countries.IN.projects.length, 1);
+  assert.equal(s.countries.IN.projects.length, 2);
   version = s.version;
 });
 await test("duplicate receipt returns original result without repeat charge", async () => {
@@ -98,18 +98,12 @@ await test("duplicate receipt returns original result without repeat charge", as
   assert.equal(s.countries.IN.loans.length, 1);
   version = s.version;
 });
-await test("stale version cannot submit economic mutation", async () =>
-  assert.equal(
-    (
-      await post(owner, {
-        type: "budget",
-        values: [12, 10, 12, 8],
-        version: 0,
-        requestId: crypto.randomUUID(),
-      })
-    ).status,
-    409,
-  ));
+await test("stale budget cannot overwrite a newer budget", async () => {
+ const fresh=(await get(owner,room)).body.state.version;
+ assert.equal((await post(owner,{type:'budget',values:[12,10,12,8],version:fresh,requestId:crypto.randomUUID()})).status,200);
+ assert.equal((await post(owner,{type:'budget',values:[10,10,10,10],version:fresh,requestId:crypto.randomUUID()})).status,409);
+ version=(await get(owner,room)).body.state.version;
+});
 await test("camera preview cannot be requested by another cabinet", async () =>
   assert.equal(
     (

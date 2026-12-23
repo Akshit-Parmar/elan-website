@@ -1,0 +1,83 @@
+{
+  "environment": "Local workerd + local D1, simulated access service; excludes production network and Supabase latency",
+  "readStages": [
+    {
+      "requests": 1,
+      "statuses": {
+        "200": 1
+      },
+      "p50_ms": 13,
+      "p95_ms": 13,
+      "max_ms": 13
+    },
+    {
+      "requests": 10,
+      "statuses": {
+        "200": 10
+      },
+      "p50_ms": 71,
+      "p95_ms": 74,
+      "max_ms": 74
+    },
+    {
+      "requests": 25,
+      "statuses": {
+        "200": 25
+      },
+      "p50_ms": 111,
+      "p95_ms": 112,
+      "max_ms": 113
+    },
+    {
+      "requests": 50,
+      "statuses": {
+        "200": 50
+      },
+      "p50_ms": 107,
+      "p95_ms": 146,
+      "max_ms": 147
+    },
+    {
+      "requests": 100,
+      "statuses": {
+        "200": 100
+      },
+      "p50_ms": 297,
+      "p95_ms": 340,
+      "max_ms": 340
+    }
+  ],
+  "simultaneousDecisions": {
+    "requests": 100,
+    "statuses": {
+      "200": 100
+    },
+    "p50_ms": 452,
+    "p95_ms": 769,
+    "max_ms": 793
+  },
+  "duplicateDecisions": {
+    "requests": 100,
+    "statuses": {
+      "200": 100
+    },
+    "p50_ms": 399,
+    "p95_ms": 585,
+    "max_ms": 595
+  },
+  "forbiddenRoleStatus": 403,
+  "finalVersion": 101,
+  "sustained100Players": {
+    "requests": 1500,
+    "statuses": {
+      "200": 1500
+    },
+    "p50_ms": 9,
+    "p95_ms": 13,
+    "max_ms": 85
+  },
+  "refreshedDecision": {
+    "status": 200,
+    "ms": 13.98924700000498
+  }
+}

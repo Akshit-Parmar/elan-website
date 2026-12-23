@@ -1,6 +1,7 @@
 // Pure state projection shared by authenticated delivery and isolated practice.
 export function view(state: any, country: string, admin: boolean) {
   const s = structuredClone(state);
+  delete s.decisionRevisions;
   if (!admin) {
     s.cabinetPlans=(s.cabinetPlans||[]).filter((p:any)=>p.country===country).map((p:any)=>({...p,audit:p.audit.map(({uid,...a}:any)=>a)}));
     s.pressQuestions=(s.pressQuestions||[]).filter((q:any)=>q.country===country);

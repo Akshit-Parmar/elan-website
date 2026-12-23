@@ -1,0 +1,12 @@
+import {JSDOM} from 'jsdom';import assert from 'node:assert/strict';
+import {openOverview} from '../src/admin-overview.js';
+const dom=new JSDOM('<div id="host"></div><div id="editor"></div>');globalThis.document=dom.window.document;
+let calls=[],resolveOld;
+const row=i=>({id:String(i),kind:'contact',full_name:'Person '+i,email:'test@invalid.test',details:{},status:'new',created_at:new Date().toISOString()});
+const summary={total:105,new:105,applications:[],matching:0,drafts:[{page:'home',change_count:2,updated_at:new Date().toISOString()}],revisions:[],audit:[],counts:[0,1,0,0,0]};
+const sb={rpc:async(name,args)=>{if(name!=='elan_admin_overview')return {error:Error('Fixture unavailable')};calls.push(args);if(!args)return {data:{rows:Array.from({length:20},(_,i)=>row(i)),total:105,summary}};return {data:{rows:[row(args.p_offset||105)],total:args.p_search?1:105}}},from:()=>({select:()=>({range:async()=>({data:[]})})})};
+const host=document.querySelector('#host');await openOverview({api:async()=>{throw Error('Unexpected Edge list')},sb,host,editor:document.querySelector('#editor'),status:()=>{},isCurrent:()=>true,onNavigate:()=>{}});
+assert.equal(host.querySelectorAll('.overview-enquiry').length,20);assert.match(host.textContent,/105 saved submissions/);assert.match(host.textContent,/2 changes/);
+[...host.querySelectorAll('button')].find(x=>x.textContent==='Next').click();await new Promise(r=>setTimeout(r,5));assert.equal(calls.at(-1).p_offset,20);
+const search=host.querySelector('#overview-search');search.value='Person 105';search.dispatchEvent(new dom.window.Event('input'));await new Promise(r=>setTimeout(r,300));assert.equal(calls.at(-1).p_search,'Person 105');assert.equal(calls.at(-1).p_offset,0);assert.match(host.querySelector('#overview-count').textContent,/1 matching/);
+dom.window.close();console.log('PASS admin overview: one initial RPC, 20 rows, pagination, debounced search, no full-table Edge lists');

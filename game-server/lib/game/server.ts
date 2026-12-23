@@ -97,7 +97,31 @@ export async function handleGET(
     );
   }
 }
+// Per-isolate admission queue reduces contention; D1 compare-and-swap remains
+// authoritative across isolates. Never use this queue as an authorization boundary.
+const queues = new WeakMap<object, Map<string, {tail: Promise<void>; size: number}>>();
 export async function handlePOST(r: Request, db: any, uid: string | null, access?:{room:string;country:string;admin:boolean;observer?:boolean;seat?:string;humans:string[]}) {
+  const raw=await r.clone().text();
+  if(raw.length>16000)return json({error:"Request too large."},413);
+  let body:any;try{body=JSON.parse(raw)}catch{return json({error:"Invalid request."},400)}
+  if(!uid || ['signals','signal','heartbeat'].includes(body.type))return executePOST(r,db,uid,access);
+  let rooms=queues.get(db);if(!rooms){rooms=new Map();queues.set(db,rooms)}
+  const key=access?.room||String(body.room||uid);
+  let queue=rooms.get(key);if(!queue){queue={tail:Promise.resolve(),size:0};rooms.set(key,queue)}
+  if(queue.size>=200)return json({error:"The room is busy. Your decision was not submitted; please retry."},429);
+  queue.size++;
+  const before=queue.tail;let release!:()=>void;
+  queue.tail=new Promise<void>(resolve=>{release=resolve});
+  try{await before;return await executePOST(r,db,uid,access)}
+  finally{release();if(--queue.size===0)rooms.delete(key)}
+}
+
+// These commands express an intention that the engine can validate on the latest
+// state (including balances, duplicate projects, deadlines and per-tick limits).
+// Plan revision and contribution scopes protect reviewed content; advancing time
+// still requires a fresh world view.
+const revalidatable = new Set(['statement','message','directive','motion','project','loan','trade','accept','reject','aid','requestAid','sendAid','cancelAid','buildStructure','evacuateWorldCrisis','pressQuestion','tax','budget','cabinetCreate','cabinetContribute','cabinetApprove','cabinetRevise','cabinetReopen','cabinetCancel','cabinetExecute','pressSchedule','pressPublish','pressCancel','pressCorrect']);
+async function executePOST(r: Request, db: any, uid: string | null, access?:{room:string;country:string;admin:boolean;observer?:boolean;seat?:string;humans:string[]}, attempt=0): Promise<Response> {
   try {
     if (!uid) return json({ error: "Sign in is required." }, 401);
     if (
@@ -108,6 +132,7 @@ export async function handlePOST(r: Request, db: any, uid: string | null, access
     const raw = await r.text();
     if (raw.length > 16000) return json({ error: "Request too large." }, 413);
     const a = JSON.parse(raw);
+    const retryRequest = new Request(r.url,{method:"POST",headers:r.headers,body:raw});
     if (a.type === "create") {
       const count = await db
         .prepare("SELECT COUNT(*) AS n FROM rooms WHERE owner=?")
@@ -254,15 +279,19 @@ export async function handlePOST(r: Request, db: any, uid: string | null, access
         );
       return json({ ok: true, duplicate: true });
     }
-    if (
-      a.version !== row.version &&
-      !state.receipts.some((x: any) => x.id === a.requestId)
-    )
-      return json(
-        { error: "The world changed. Review the updated state and try again." },
-        409,
-      );
-    const people = await db
+    if(!Number.isSafeInteger(a.version)||a.version<0||a.version>row.version)
+      return json({error:"Invalid world version. Refresh the room."},409);
+    const revisions = (state as any).decisionRevisions || {epoch:row.version,barrier:row.version,fields:{}};
+    const planKey=m.country+':plan:'+a.plan;
+    const field=['tax','budget'].includes(a.type)?m.country+':'+a.type:
+      a.type==='cabinetContribute'?planKey+':'+((access?access.admin:row.owner===uid)?a.role:access?.seat):
+      ['cabinetApprove','cabinetRevise','cabinetCancel','cabinetReopen'].includes(a.type)?planKey:
+      a.type==='pressCorrect'?m.country+':briefing:'+a.briefing:null;
+    const changedSinceReview = a.version < revisions.epoch || a.version < revisions.barrier || (revisions.tick!==undefined && revisions.tick!==state.tick) ||
+      (field && a.version < (revisions.fields[field] || 0));
+    if(a.version!==row.version && (!revalidatable.has(a.type)||changedSinceReview))
+      return json({error:"This decision's context changed. Review the updated state and try again."},409);
+    const people = access ? {results:[]} : await db
       .prepare("SELECT country FROM memberships WHERE room_id=?")
       .bind(row.id)
       .all();
@@ -274,6 +303,8 @@ export async function handlePOST(r: Request, db: any, uid: string | null, access
       (access?access.humans:people.results.map((p:any)=>p.country)) as string[],
       {seat:access?.seat,uid},
     );
+    (s as any).decisionRevisions={...revisions,tick:state.tick,fields:{...revisions.fields,...(field?{[field]:s.version}:{}),...(a.type==='cabinetContribute'?{[planKey]:s.version}:{})},
+      barrier:revalidatable.has(a.type)?revisions.barrier:s.version};
     const writes = [
       db
         .prepare(
@@ -282,7 +313,7 @@ export async function handlePOST(r: Request, db: any, uid: string | null, access
         .bind(JSON.stringify(s), s.version, Date.now(), row.id, row.version),
       db
         .prepare(
-          "INSERT INTO command_receipts(room_id,request_id,actor,payload) SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM rooms WHERE id=? AND version=? AND state=?)",
+          "INSERT INTO command_receipts(room_id,request_id,actor,payload) SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM rooms WHERE id=? AND version=? AND state=?) ON CONFLICT(room_id,request_id) DO NOTHING",
         )
         .bind(
           row.id,
@@ -310,11 +341,13 @@ export async function handlePOST(r: Request, db: any, uid: string | null, access
           ),
       );
     const result = await db.batch(writes);
-    if (!result[0].meta.changes)
-      return json(
-        { error: "Another action committed first. Please retry." },
-        409,
-      );
+    if (!result[0].meta.changes) {
+      if(attempt<24){
+        await new Promise(resolve=>setTimeout(resolve,10+Math.random()*Math.min(200,20*(attempt+1))));
+        return executePOST(retryRequest,db,uid,access,attempt+1);
+      }
+      return json({error:"The room is busy. Refresh and retry this decision."},409);
+    }
     return json({ ok: true });
   } catch (e: any) {
     return json(

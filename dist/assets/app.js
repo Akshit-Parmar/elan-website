@@ -159,7 +159,7 @@ if(shell){try{if(invite){try{await acceptInviteSession(sb.auth,invite);}catch{if
   throw new PortalStop();
  }
  $('#sign-out').hidden=false;$('#sign-out').onclick=async()=>{result(await sb.auth.signOut());location.reload();};
- me=await api('me');
+ me=actualPortal==='admin'?{user:{id:session.user.id,email:session.user.email},role:actualPortal,profile:null}:await api('me');
  }
  const mode=shell.dataset.app;
  if(mode==='password'&&['application','organisers'].includes(new URLSearchParams(location.search).get('next'))){

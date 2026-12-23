@@ -1,0 +1,19 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> elan-crisis-command@0.8.0 test:concurrency
+> node --experimental-strip-types --test tests/decision-concurrency.test.ts tests/performance.test.ts
+
+✔ separate isolate queues converge through D1 CAS without losing 100 independent messages (166.749695ms)
+✔ parallel duplicate IDs debit once; another actor cannot reuse the receipt (39.928917ms)
+✔ parallel purchases cannot overspend shared treasury (29.666445ms)
+✔ unrelated statements do not block tax, but stale tax cannot overwrite newer tax (3.990673ms)
+✔ cabinet contributions from different seats merge; approval must review both (32.868244ms)
+✔ 100 concurrent authenticated reads preserve cabinet views without redundant membership or heartbeat queries (64.941831ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 504.043535

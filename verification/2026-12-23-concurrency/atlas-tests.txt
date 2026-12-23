@@ -1,0 +1,32 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> elan-crisis-command@0.8.0 test:atlas
+> node --experimental-strip-types --test tests/atlas-workspace.test.ts tests/national-indicators.test.mjs tests/atlas-permissions.test.ts tests/map-proxy.test.ts tests/map-edge.test.ts tests/expanded-countries.test.ts
+
+✔ foreign operational dossiers are removed server-side, own and admin remain (2.048396ms)
+✔ crisis updates require organiser role and preserve an audit trail (1.115941ms)
+✔ forecast edits validate before modifying and cannot rewrite an active incident (1.320689ms)
+✔ foreign relief requests remain actionable without disclosing operational dossiers (1.002591ms)
+✔ bookmarks reject malformed locations and discard untrusted URLs and notes (1.154439ms)
+✔ history keeps genuine zero values and compares only common reporting years (0.472522ms)
+✔ local source records are unique and never combine incompatible geographic levels (79.984301ms)
+✔ country cabinets expand beyond ten without resetting existing resources or loading all countries (4.166427ms)
+✔ every catalogued country can be materialised, saved and advanced (12.983611ms)
+✔ new country scenarios survive save import and country-specific access remains enforced (13.700972ms)
+✔ legacy ten-country saves still load; malformed added countries fail (1.259868ms)
+✔ public tiles reuse the site edge cache; private routes and errors never do (4.409744ms)
+✔ map proxy restricts provider paths and rewrites tile URLs to the summit origin (5.252584ms)
+✔ tile provider failure does not return a misleading successful page (0.449548ms)
+✔ versioned tiles preserve compression and are reusable without revalidation (0.638322ms)
+✔ rewritten TileJSON must not retain upstream compression or immutable caching (0.513764ms)
+✔ renderers use the same versioned tiles without serial TileJSON discovery (20.551263ms)
+✔ national indicators retain series, units, vintage and finite observations (11.415749ms)
+✔ birth and death rates use per-population denominators; GPI stays national (0.238329ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 246.255886
