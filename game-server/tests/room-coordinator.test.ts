@@ -13,3 +13,27 @@ test('internal context cannot cross rooms and conditional responses survive rout
 test('local batches roll back atomically',async()=>{const s=storage();s.sql.exec('CREATE TABLE x(id TEXT PRIMARY KEY)');const db=localDatabase(s);await assert.rejects(db.batch([db.prepare('INSERT INTO x VALUES (?)').bind('same'),db.prepare('INSERT INTO x VALUES (?)').bind('same')]));assert.equal((await db.prepare('SELECT * FROM x').all()).results.length,0)});
 
 test('room clock and alarms settle once and preserve their deadline during polls',async()=>{const f=await fixture();const state=f.initial.state;state.status='Running';state.worldClock={epoch:Date.UTC(2027,5,1),minutesPerHour:1,lastReal:Date.now()-125000,fraction:0,humanCountries:['IN','JP']};await f.db.prepare('UPDATE rooms SET state=? WHERE id=?').bind(JSON.stringify(state),f.initial.room).run();const first:any=await(await f.call(f.object)).json();assert.equal(first.state.tick,2);const deadline=await f.ctx.storage.getAlarm();assert.ok(deadline);await f.call(f.object);assert.equal(await f.ctx.storage.getAlarm(),deadline);await f.object.alarm();const next:any=await(await f.call(f.object)).json();assert.equal(next.state.tick,2);});
+
+test('100 concurrent decisions return scoped snapshots and replay exactly once through the coordinator',async()=>{
+ const f=await fixture();
+ const humans=['IN','JP','US','GB','BR','ZA','CN','AU','SA','AE','FR','DE','CA','IT','ES','MX','ID','KR','TR','AR'];
+ const baseline:any=await(await f.call(f.object,undefined,{context:{room:f.initial.room,country:'IN',admin:true,humans}})).json();
+ const commands=Array.from({length:100},(_,i)=>({type:'message',to:humans[(i%20+1)%20],text:'Concurrent decision '+i,version:baseline.state.version,requestId:crypto.randomUUID()}));
+ const call=(i:number)=>f.call(f.object,commands[i],{uid:'player-'+i,headers:{prefer:'return=representation'},context:{room:f.initial.room,country:humans[i%20],admin:false,seat:'foreign',humans}});
+ const results=await Promise.all(commands.map((_,i)=>call(i)));
+ for(let i=0;i<100;i++){
+  assert.equal(results[i].status,200);const v:any=await results[i].json();assert.ok(v.ok);assert.equal(v.snapshot.country,humans[i%20]);
+  assert.equal(typeof v.snapshot.state.countries[humans[i%20]].treasury,'number');assert.equal(v.snapshot.state.countries[humans[(i%20+1)%20]].treasury,undefined);
+ }
+ const final:any=await(await f.call(f.object)).json();assert.equal(final.state.messages.length,100);assert.equal(final.state.version,baseline.state.version+100);
+ const replays=await Promise.all(commands.map((_,i)=>call(i)));
+ for(const response of replays){assert.equal(response.status,200);assert.equal((await response.json()).duplicate,true);}
+ const after:any=await(await f.call(f.object)).json();assert.deepEqual(after.state,final.state);
+});
+
+test('website-to-room transport forwards representation preference',async()=>{
+ const {roomRequest}=await import('../worker/room-coordinator.ts');let payload:any;
+ const env={ROOMS:{idFromName:(s:string)=>s,get:()=>({fetch:async(_:string,options:any)=>{payload=JSON.parse(options.body);return Response.json({ok:true})}})}};
+ await roomRequest(new Request('https://test/api/game',{method:'POST',headers:{Prefer:'return=representation'},body:'{}'}),env,'owner',{room:'TESTROOM'});
+ assert.equal(payload.headers.prefer,'return=representation');
+});

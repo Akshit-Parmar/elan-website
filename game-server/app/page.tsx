@@ -1,4 +1,5 @@
 import MiraHelp from './MiraHelp';
+import {acceptsSnapshot} from './snapshot-order';
 import type {TrainingSession} from './training-contract';
 const CabinetDesk=lazy(()=>import('./CabinetDesk'));
 const PressDesk=lazy(()=>import('./PressDesk'));
@@ -155,6 +156,12 @@ export default function Game({training}:{training?:TrainingSession}={}) {
     loadFlight.current = task;
     try { await task; } finally { if (loadFlight.current === task) loadFlight.current = null; }
   }
+  function applySnapshot(v:any,tag:string) {
+    if(!acceptsSnapshot(dataRef.current,v))return;
+    stateTag.current=tag;
+    if(!dataRef.current && v.country)setSelected(v.country);
+    setData(v);dataRef.current=v;roomRef.current=v.room;setError("");
+  }
   async function fetchState() {
     if (training||previewRef.current) return;
     try {
@@ -171,12 +178,7 @@ export default function Game({training}:{training?:TrainingSession}={}) {
         return;
       }
       if (!r.ok) throw Error(v.error);
-      stateTag.current=r.headers.get("ETag")||"";
-      if(!dataRef.current && v.country) setSelected(v.country);
-      setData(v);
-      dataRef.current = v;
-      roomRef.current = v.room;
-      setError("");
+      applySnapshot(v,r.headers.get("ETag")||"");
     } catch (e: any) {
       setError(e.message);
     }
@@ -281,7 +283,7 @@ export default function Game({training}:{training?:TrainingSession}={}) {
       const d = dataRef.current;
       const r = await fetch(gamePath("/api/game"), {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Prefer": "return=representation" },
         body: JSON.stringify({
           ...a,
           room: d.room,
@@ -291,7 +293,8 @@ export default function Game({training}:{training?:TrainingSession}={}) {
       });
       const v: any = await r.json();
       if (!r.ok) throw Error(v.error);
-      await load(true);
+      if(v.snapshot?.room===d.room && v.snapshot?.state)applySnapshot(v.snapshot,v.stateTag||"");
+      else await load(true);
       if (close) setModal(null);
       setToast(
         a.type === "tick" ? "World settlement complete." : "Decision recorded.",

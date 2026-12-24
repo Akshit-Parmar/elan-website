@@ -47,7 +47,7 @@ export class RoomCoordinator {
 }
 export async function roomRequest(r:Request,env:any,uid:string,context:any){
  if(!env.ROOMS)return r.method==='GET'?handleGET(r,env.DB,uid,false,context):handlePOST(r,env.DB,uid,context);
- return env.ROOMS.get(env.ROOMS.idFromName(context.room)).fetch('https://room.internal/game',{method:'POST',body:JSON.stringify({room:context.room,uid,context,url:r.url,method:r.method,headers:{'if-none-match':r.headers.get('if-none-match')||''},body:r.method==='POST'?await r.text():undefined})});
+ return env.ROOMS.get(env.ROOMS.idFromName(context.room)).fetch('https://room.internal/game',{method:'POST',body:JSON.stringify({room:context.room,uid,context,url:r.url,method:r.method,headers:{'if-none-match':r.headers.get('if-none-match')||'',prefer:r.headers.get('prefer')||''},body:r.method==='POST'?await r.text():undefined})});
 }
 // Discovers existing rooms on first deployment. DO storage becomes authoritative.
 export async function scheduledRooms(env:any){let cursor='';for(let page=0;page<100;page++){

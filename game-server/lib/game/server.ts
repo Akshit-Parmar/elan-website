@@ -119,7 +119,20 @@ export async function handlePOST(r: Request, db: any, uid: string | null, access
   queue.size++;
   const before=queue.tail;let release!:()=>void;
   queue.tail=new Promise<void>(resolve=>{release=resolve});
-  try{await before;return await executePOST(r,db,uid,access)}
+  try{
+    await before;
+    const result=await executePOST(r,db,uid,access);
+    // Reuse the authenticated, redacted read path. A committed decision remains
+    // successful even if its optional representation cannot be produced.
+    if(result.ok && body.room && r.headers.get('prefer')?.split(',').some(v=>v.trim()==='return=representation')){
+      try{
+        const url=new URL(r.url);url.searchParams.set('room',access?.room||body.room);
+        const snapshot=await handleGET(new Request(url),db,uid,false,access);
+        if(snapshot.ok)return json({...(await result.clone().json() as Record<string,unknown>),snapshot:await snapshot.json(),stateTag:snapshot.headers.get('etag')||''});
+      }catch{ /* Client falls back to a normal authenticated read. */ }
+    }
+    return result;
+  }
   finally{release();if(--queue.size===0)rooms.delete(key)}
 }
 
