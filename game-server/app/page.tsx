@@ -1,3 +1,4 @@
+import {takeInitialRoomResponse} from './initial-room';
 import MiraHelp from './MiraHelp';
 import {acceptsSnapshot} from './snapshot-order';
 import type {TrainingSession} from './training-contract';
@@ -165,7 +166,7 @@ export default function Game({training}:{training?:TrainingSession}={}) {
   async function fetchState() {
     if (training||previewRef.current) return;
     try {
-      let r = await fetch(
+      let r = await takeInitialRoomResponse() || await fetch(
         gamePath("/api/game") + (roomRef.current ? "?room=" + roomRef.current : ""),
         {signal: AbortSignal.timeout(15000),headers:stateTag.current?{"If-None-Match":stateTag.current}:{}},
       );

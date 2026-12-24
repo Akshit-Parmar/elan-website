@@ -1,1 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#101619"/><title>Élan | Crisis Command</title><link rel="icon" href="/favicon-32.png"/></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#101619"/><title>Élan | Crisis Command</title><link rel="icon" href="/favicon-32.png"/><script id="elan-room-bootstrap">
+// Start only the authenticated live room request. Public practice never calls it.
+if(location.pathname==='/crisis-command/'||location.pathname==='/crisis-command'){
+  window.__elanRoomLoad={started:Date.now(),response:fetch('/crisis-command/api/game',{credentials:'same-origin',signal:AbortSignal.timeout(15000)}).catch(function(){return null})};
+}
+</script></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>

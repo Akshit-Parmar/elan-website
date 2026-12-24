@@ -10,7 +10,7 @@ const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nos
 const json=(body:unknown,status=200)=>Response.json(body,{status,headers});
 const landing=(base:string)=>`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Élan · Game access</title><style>body{background:#13292f;color:#ecdfc7;font:18px/1.6 system-ui;max-width:700px;margin:12vh auto;padding:24px}h1{line-height:1.2}a{color:inherit;display:inline-block;margin:12px 20px 0 0}small{display:block;color:#b7c8c9}</style></head><body><main><h1>Élan Crisis Command</h1><p id="status" role="status">Use your existing Élan website account to open the game.</p><small>No separate game account or cabinet password is needed.</small><nav aria-label="Return to Élan"><a href="/admin?section=crisis_command">Return to admin portal</a><a href="/crisis-preview.html">Check participant access</a></nav></main><script>const p=new URLSearchParams(location.hash.slice(1));const token=p.get('token');history.replaceState(null,'',location.pathname);if(token){document.querySelector('#status').textContent='Checking your Élan access…';fetch('${base}/access/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:AbortSignal.timeout(15000)}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'Access could not be verified.');location.replace('${base}/')}).catch(e=>document.querySelector('#status').textContent=e.name==='TimeoutError'?'The access check timed out. Return to your portal and open the game again.':e.message)}</script></body></html>`;
 export async function websiteFetch(r:Request,env:any){
- const started=performance.now();let accessMs=0,roomMs=0,stage='routing';const requestId=crypto.randomUUID();
+ const started=performance.now();let accessMs=0,roomMs=0,stage='routing';let stageStarted=started;const requestId=crypto.randomUUID();
  const url=new URL(r.url),base=env.WEBSITE_BASE_PATH||'';
  if(base&&url.origin!==env.WEBSITE_ORIGIN){const target=new URL(env.WEBSITE_ORIGIN);target.pathname=url.pathname.startsWith(base+'/')?url.pathname:base+(url.pathname==='/'?'/':url.pathname);return Response.redirect(target.toString(),308)}
  if(base&&url.pathname===base)return Response.redirect(url.origin+base+'/',308);
@@ -22,7 +22,7 @@ export async function websiteFetch(r:Request,env:any){
  // Public practice serves only the application shell and static code/artwork.
  // Live APIs and national dossiers still pass through the checks below.
  const publicShell=path==='/tutorial'||path==='/tutorial/';
- const publicGeography=['/world.json','/country-baselines.json','/elan-horse-logo-512.png','/elan-logo-full.png','/favicon-32.png'].includes(path);
+ const publicGeography=['/world.json','/atlas-data/world-boundaries.json','/country-baselines.json','/elan-horse-logo-512.png','/elan-logo-full.png','/favicon-32.png'].includes(path);
  const publicAsset=/^\/assets\/[A-Za-z0-9_-]+-[A-Za-z0-9_-]+\.(js|css|woff2?)$/.test(path)||/^\/tutorial\/mira-(poses|guide)\.png$/.test(path);
  if((r.method==='GET'||r.method==='HEAD')&&(publicShell||publicAsset||publicGeography)){
   const assetUrl=new URL(r.url);// Use the canonical asset URL: /index.html redirects to / in Workers Assets.
@@ -54,7 +54,7 @@ export async function websiteFetch(r:Request,env:any){
   }
   const token=r.headers.get('cookie')?.match(/(?:^|;\s*)elan_website=([A-Za-z0-9_.-]+)(?:;|$)/)?.[1];
   if(!token)return path.startsWith('/api/')?json({error:'Open the game from your Élan website account.'},401):Response.redirect(url.origin+base+'/access',302);
-  stage='access';const accessStart=performance.now();const access=await check(token);accessMs=performance.now()-accessStart;if(!allowed(access))return json({error:denial(access)},403);
+  stage='access';stageStarted=performance.now();const accessStart=stageStarted;const access=await check(token);accessMs=performance.now()-accessStart;if(!allowed(access))return json({error:denial(access)},403);
   const context={room:access.room!,country:(access.manager||access.observer)?'IN':access.country!,admin:access.manager,observer:access.observer,seat:access.seat,humans:access.humans||[]};
   // Country-level public facts remain public; local dossiers require cabinet ownership.
   const decodedPath=decodeURIComponent(path);
@@ -72,7 +72,7 @@ export async function websiteFetch(r:Request,env:any){
    const result=await fetch(env.CRISIS_ACCESS_URL,{method:'POST',headers:{Authorization:'Bearer '+token,apikey:env.SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)});
    return new Response(result.body,{status:result.status,headers:{...headers,'Content-Type':'application/json'}});
   }
-  let result:Response;stage='game';const roomStart=performance.now();
+  let result:Response;stage='game';stageStarted=performance.now();const roomStart=stageStarted;
   if(path==='/api/auth')return json({error:'Use your Élan website account.'},403);
   if(path==='/api/game'){
    if(r.method==='GET'){url.searchParams.set('room',context.room);result=await roomRequest(new Request(url,r),env,'website:'+access.uid,context)}
@@ -92,9 +92,11 @@ export async function websiteFetch(r:Request,env:any){
   }
   return new Response(result.body,{status:result.status,headers:h});
  }catch(e){
+  if(stage==='access')accessMs=performance.now()-stageStarted;
+  if(stage==='game')roomMs=performance.now()-stageStarted;
   console.error(JSON.stringify({event:'game_request_failed',requestId,path,stage,error:e instanceof Error?e.name:'Error',accessMs,elapsedMs:Math.round(performance.now()-started)}));
   const status=e instanceof AccessFailure?e.status:503;
   const response=json({error:e instanceof AccessFailure?e.message:r.method==='GET'?'The game could not refresh. Your last confirmed state remains available. Please retry.':'The game service is temporarily unavailable. Your last action may have completed; refresh before trying a different action.',requestId},status);
-  response.headers.set('X-Request-ID',requestId);if(status===503)response.headers.set('Retry-After','1');return response;
+  response.headers.set('X-Request-ID',requestId);response.headers.set('X-Game-Stage',stage);response.headers.set('Server-Timing',`access;dur=${accessMs.toFixed(1)}, game;dur=${roomMs.toFixed(1)}, total;dur=${(performance.now()-started).toFixed(1)}`);if(status===503)response.headers.set('Retry-After','1');return response;
  }
 }
