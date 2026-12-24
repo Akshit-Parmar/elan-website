@@ -1,5 +1,7 @@
+import {authTransport} from './auth-transport.js';
 import {createClient as supabaseClient} from './vendor/supabase.js';
 export function protectedFetch(base,notify=()=>{}){
+ const request=authTransport(base,{notify:detail=>window.dispatchEvent(new CustomEvent('elan:auth-retry',{detail}))});
  return async(input,init)=>{
   const url=new URL(typeof input==='string'?input:input.url);
   if(url.origin===new URL(base).origin && url.pathname.startsWith('/rest/v1/')){
@@ -8,7 +10,7 @@ export function protectedFetch(base,notify=()=>{}){
     notify();return new Response(JSON.stringify({code:'SESSION_REQUIRED',message:'Your session has ended. Please sign in again.'}),{status:401,headers:{'Content-Type':'application/json'}});
    }
   }
-  const response=await fetch(input,init);
+  const response=await request(input,init);
   if(url.origin===new URL(base).origin && url.pathname.startsWith('/rest/v1/') && response.status===401)notify();
   return response;
  };

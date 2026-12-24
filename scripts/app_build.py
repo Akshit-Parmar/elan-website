@@ -1,5 +1,5 @@
 from pathlib import Path
-import hashlib,json
+import hashlib,json,html
 from search_metadata import canonical,social_metadata
 
 def build_apps(root):
@@ -10,6 +10,9 @@ def build_apps(root):
  for name in ['app.html','offline.html']:
   page=out/name;text=page.read_text();url=canonical(name)
   extra='<link rel="icon" href="/favicon.ico"><link rel="canonical" href="'+url+'"><meta property="og:url" content="'+url+'">'+social_metadata('Élan Summit','Your event, application and team workspace.')
+  if name=='app.html':
+   origin=json.loads((src/'public-config.json').read_text()).get('supabaseUrl','')
+   extra+='<link rel="preconnect" href="'+html.escape(origin,quote=True)+'" crossorigin>'
   page.write_text(text.replace('</head>',extra+'</head>'))
  version=hashlib.sha256(b''.join(p.read_bytes() for p in sorted(src.rglob('*')) if p.is_file())).hexdigest()[:16]
  (out/'service-worker.js').write_text((src/'service-worker.js').read_text().replace('__VERSION__',version))

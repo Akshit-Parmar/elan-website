@@ -1,3 +1,4 @@
+import {retryMessage} from './auth-transport.js';
 // Only named destinations are accepted; never redirect to an arbitrary query URL.
 export function authDestination(search=''){
  const next=new URLSearchParams(search).get('next');
@@ -19,9 +20,11 @@ export function bindAuthForm(form,busyText,action){
   form.dataset.sending='true';form.setAttribute('aria-busy','true');
   const buttons=[...form.querySelectorAll('button[type=submit]')],labels=buttons.map(b=>b.textContent);
   buttons.forEach(b=>{b.disabled=true;b.textContent=busyText;});note.hidden=false;note.dataset.state='busy';note.textContent=busyText;
+  const retry=e=>{if(e.detail?.grant==='password')note.textContent=retryMessage(e.detail);};
+  window.addEventListener('elan:auth-retry',retry);
   try{const message=await action(Object.fromEntries(new FormData(form)));note.dataset.state='success';note.textContent=message||'Signed in. Opening your account…';}
   catch(err){note.dataset.state='error';note.textContent=err?.message||'We could not complete this request. Please try again.';}
-  finally{buttons.forEach((b,i)=>{b.disabled=false;b.textContent=labels[i];});delete form.dataset.sending;form.removeAttribute('aria-busy');note.focus({preventScroll:true});}
+  finally{window.removeEventListener('elan:auth-retry',retry);buttons.forEach((b,i)=>{b.disabled=false;b.textContent=labels[i];});delete form.dataset.sending;form.removeAttribute('aria-busy');note.focus({preventScroll:true});}
  });
 }
 

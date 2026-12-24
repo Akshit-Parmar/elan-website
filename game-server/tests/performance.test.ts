@@ -31,6 +31,9 @@ test('unchanged polls avoid payloads; changed state and changed roles are delive
  const context={room:seed.room,country:'IN',admin:false,seat:'finance',humans:['IN']};
  const req=(tag='')=>new Request('https://test/api/game?room='+seed.room,{headers:tag?{'If-None-Match':tag}:{}});
  const first=await handleGET(req(),db,'player',true,context),tag=first.headers.get('etag')!;assert.ok(tag);
+ assert.equal((await handleGET(req('W/'+tag),db,'player',true,context)).status,304);
+ assert.equal((await handleGET(req('"unrelated", W/'+tag),db,'player',true,context)).status,304);
+ assert.equal((await handleGET(req('"unrelated"'),db,'player',true,context)).status,200);
  const next=await handleGET(req(tag),db,'player',true,context);assert.equal(next.status,304);assert.equal(await next.text(),'');
  assert.equal((await handleGET(req(tag),db,'player',true,{...context,seat:'science'})).status,200);
  assert.equal((await handleGET(req(tag),db,null,true,context)).status,401);

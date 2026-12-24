@@ -82,7 +82,8 @@ export async function handleGET(
     // Validate access and settle due time before conditional responses. Active
     // broadcasts need fresh heartbeat data even when the world version is unchanged.
     const tag='"'+[row.id,state.version,m.country,isAdmin?'manager':access?.seat||'cabinet',access?.observer?'observer':'player',...(access?.humans||people.results.map((p:any)=>p.country))].join(':')+'"';
-    if(!state.broadcasts.length&&r.headers.get('if-none-match')===tag)return new Response(null,{status:304,headers:{'Cache-Control':'private, no-store','ETag':tag}});
+    const unchanged=(r.headers.get('if-none-match')||'').split(',').some(value=>value.trim().replace(/^W\//,'')===tag);
+    if(!state.broadcasts.length&&unchanged)return new Response(null,{status:304,headers:{'Cache-Control':'private, no-store','ETag':tag}});
     const response=json({
       room: row.id,
       admin: isAdmin,
