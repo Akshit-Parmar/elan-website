@@ -22,8 +22,9 @@
     "test:atlas": "node --experimental-strip-types --test tests/atlas-workspace.test.ts tests/national-indicators.test.mjs tests/atlas-permissions.test.ts tests/map-proxy.test.ts tests/map-edge.test.ts tests/expanded-countries.test.ts",
     "test:world": "node --experimental-strip-types --test tests/world-operations.test.ts",
     "test:balance": "node --experimental-strip-types scripts/balance-rehearsal.mjs",
-    "test:concurrency": "node --experimental-strip-types --test tests/decision-concurrency.test.ts tests/performance.test.ts tests/room-coordinator.test.ts",
-    "test:load": "node scripts/load-rehearsal.mjs"
+    "test:concurrency": "node --experimental-strip-types --test tests/decision-concurrency.test.ts tests/performance.test.ts tests/room-coordinator.test.ts tests/recovery.test.ts",
+    "test:load": "node scripts/load-rehearsal.mjs",
+    "test:reliability": "node --experimental-strip-types scripts/reliability-rehearsal.ts"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

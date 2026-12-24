@@ -1,9 +1,10 @@
+import {recover} from './recovery.ts';
 import {handleGET,handlePOST} from '../lib/game/server.ts';
 import {syncRoomClock} from '../lib/game/worldClock.ts';
 // This binding is internal: websiteFetch verifies fresh session and role first.
 export function localDatabase(storage:any){
  const prepare=(query:string,args:any[]=[]):any=>{
-  const execute=()=>{const results=storage.sql.exec(query,...args).toArray();const changes=storage.sql.exec('SELECT changes() AS n').one().n;return {results,meta:{changes}}};
+  const execute=()=>{const results=storage.sql.exec(query,...args).toArray();const changes=/^\s*SELECT\b/i.test(query)?0:storage.sql.exec('SELECT changes() AS n').one().n;return {results,meta:{changes}}};
   return {bind:(...a:any[])=>prepare(query,a),first:async()=>execute().results[0]||null,all:async()=>execute(),run:async()=>execute(),execute};
  };
  return {prepare,batch:async(statements:any[])=>storage.transactionSync(()=>statements.map(s=>s.execute()))};
@@ -17,10 +18,11 @@ CREATE TABLE IF NOT EXISTS broadcast_heartbeats(room_id TEXT NOT NULL,country TE
 `;
 export class RoomCoordinator {
  ctx:any;env:any;db:any;tail:Promise<any>=Promise.resolve();
+ reads=new Map<string,{version:number;body:string;tag:string;due:number}>();
  constructor(ctx:any,env:any){this.ctx=ctx;this.env=env;ctx.storage.sql.exec(schema);this.db=localDatabase(ctx.storage)}
  exclusive<T>(fn:()=>Promise<T>):Promise<T>{const job=this.tail.then(fn);this.tail=job.catch(()=>{});return job}
  async initialise(room:string){
-  const existing=await this.db.prepare('SELECT * FROM rooms LIMIT 1').first();
+  const existing=await this.db.prepare('SELECT id FROM rooms LIMIT 1').first();
   if(existing){if(existing.id!==room)throw Error('Room identity mismatch');return true}
   const tables=['rooms','memberships','signals','command_receipts','broadcast_heartbeats'];
   const snapshots=await this.env.DB.batch(tables.map(t=>this.env.DB.prepare(`SELECT * FROM ${t} WHERE ${t==='rooms'?'id':'room_id'}=?`).bind(room)));
@@ -35,19 +37,44 @@ export class RoomCoordinator {
   if(!/^[A-Z0-9]{8}$/.test(p.room||''))return Response.json({error:'Invalid room'},{status:400});
   if(!await this.initialise(p.room))return Response.json({error:'Room not found'},{status:404});
   let response:Response;
+  if(!p.clock&&(!p.uid||p.context?.room!==p.room))return Response.json({error:'Room access required'},{status:403});
+  const key=JSON.stringify([p.room,p.context?.country,p.context?.admin,p.context?.observer,p.context?.seat,p.context?.humans]);
+  if(p.method==='GET'&&!p.clock){
+   const cached=this.reads.get(key);
+   if(cached&&Date.now()<cached.due){
+    const row=await this.db.prepare('SELECT version FROM rooms WHERE id=?').bind(p.room).first();
+    if(row?.version===cached.version){
+     const unchanged=String(p.headers?.['if-none-match']||'').split(',').some(v=>v.trim().replace(/^W\//,'')===cached.tag);
+     return new Response(unchanged?null:cached.body,{status:unchanged?304:200,headers:{'Content-Type':'application/json','Cache-Control':'private, no-store',ETag:cached.tag}});
+    }
+    this.reads.clear();
+   }
+  }else this.reads.clear();
   if(p.clock){const row=await this.db.prepare('SELECT * FROM rooms WHERE id=?').bind(p.room).first();await syncRoomClock(this.db,row);response=Response.json({ok:true})}
   else {
    if(!p.uid||p.context?.room!==p.room)return Response.json({error:'Room access required'},{status:403});
    const r=new Request(p.url,{method:p.method,headers:p.headers,body:p.method==='POST'?p.body:undefined});
    response=p.method==='GET'?await handleGET(r,this.db,p.uid,false,p.context):p.method==='POST'?await handlePOST(r,this.db,p.uid,p.context):new Response(null,{status:405});
   }
-  await this.schedule();return response;
+  await this.schedule();
+  if(p.method==='GET'&&response.status===200){
+   const body=await response.clone().text();const data=JSON.parse(body);const w=data.state;
+   if(w&&!w.broadcasts?.length){
+    const due=w.status==='Running'&&w.worldClock?w.worldClock.lastReal+(1-w.worldClock.fraction)*w.worldClock.minutesPerHour*60000:Infinity;
+    if(this.reads.size>=128)this.reads.clear();this.reads.set(key,{body,tag:response.headers.get('etag')||'',version:w.version,due});
+   }
+  }
+  return response;
  })}
- async alarm(){return this.exclusive(async()=>{const row=await this.db.prepare('SELECT * FROM rooms LIMIT 1').first();if(row)await syncRoomClock(this.db,row);await this.schedule()})}
+ async alarm(){return this.exclusive(async()=>{this.reads.clear();const row=await this.db.prepare('SELECT * FROM rooms LIMIT 1').first();if(row)await syncRoomClock(this.db,row);await this.schedule()})}
 }
 export async function roomRequest(r:Request,env:any,uid:string,context:any){
  if(!env.ROOMS)return r.method==='GET'?handleGET(r,env.DB,uid,false,context):handlePOST(r,env.DB,uid,context);
- return env.ROOMS.get(env.ROOMS.idFromName(context.room)).fetch('https://room.internal/game',{method:'POST',body:JSON.stringify({room:context.room,uid,context,url:r.url,method:r.method,headers:{'if-none-match':r.headers.get('if-none-match')||'',prefer:r.headers.get('prefer')||''},body:r.method==='POST'?await r.text():undefined})});
+ const body=r.method==='POST'?await r.text():undefined;
+ let replaySafe=r.method==='GET';
+ if(body){try{const a=JSON.parse(body);replaySafe=typeof a.requestId==='string'&&a.requestId.length>0&&!['create','join','signals','signal','heartbeat'].includes(a.type)}catch{}}
+ const payload=JSON.stringify({room:context.room,uid,context,url:r.url,method:r.method,headers:{'if-none-match':r.headers.get('if-none-match')||'',prefer:r.headers.get('prefer')||''},body});
+ return recover(()=>env.ROOMS.get(env.ROOMS.idFromName(context.room)).fetch('https://room.internal/game',{method:'POST',body:payload}),replaySafe?2:1);
 }
 // Discovers existing rooms on first deployment. DO storage becomes authoritative.
 export async function scheduledRooms(env:any){let cursor='';for(let page=0;page<100;page++){

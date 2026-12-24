@@ -37,3 +37,21 @@ test('website-to-room transport forwards representation preference',async()=>{
  await roomRequest(new Request('https://test/api/game',{method:'POST',headers:{Prefer:'return=representation'},body:'{}'}),env,'owner',{room:'TESTROOM'});
  assert.equal(payload.headers.prefer,'return=representation');
 });
+
+test('unchanged views use a version check, but writes and role changes invalidate cached delivery',async()=>{
+ const f=await fixture();const first:any=await(await f.call(f.object)).json();
+ const original=f.object.db.prepare;const queries:string[]=[];f.object.db.prepare=(q:string)=>{queries.push(q);return original(q)};
+ const cached:any=await(await f.call(f.object)).json();assert.deepEqual(cached,first);
+ assert.equal(queries.filter(q=>q==='SELECT version FROM rooms WHERE id=?').length,1);
+ assert.equal(queries.filter(q=>q==='SELECT state FROM rooms LIMIT 1').length,0);
+ await f.call(f.object,{type:'tax',value:20,version:first.state.version,requestId:crypto.randomUUID()});
+ const next:any=await(await f.call(f.object)).json();assert.equal(next.state.countries.IN.pendingTax,20);
+ const restricted:any=await(await f.call(f.object,undefined,{context:{room:f.initial.room,country:'JP',admin:false,seat:'finance',humans:['IN','JP']}})).json();assert.equal(restricted.country,'JP');assert.equal(restricted.state.countries.IN.treasury,undefined);
+});
+test('cached running-world snapshot expires at settlement deadline',async()=>{
+ const f=await fixture();const state=f.initial.state;const now=Date.now();state.status='Running';state.worldClock={epoch:Date.UTC(2027,5,1),minutesPerHour:1,lastReal:now,fraction:0,humanCountries:['IN','JP']};
+ await f.db.prepare('UPDATE rooms SET state=? WHERE id=?').bind(JSON.stringify(state),f.initial.room).run();
+ const first:any=await(await f.call(f.object)).json();assert.equal(first.state.tick,0);
+ const original=Date.now;Date.now=()=>now+61000;
+ try{const next:any=await(await f.call(f.object)).json();assert.equal(next.state.tick,1);}finally{Date.now=original;}
+});

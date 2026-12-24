@@ -1,0 +1,45 @@
+{
+  "repeated_read_processing": {
+    "requests": 200,
+    "uncached_ms": 2101,
+    "cached_ms": 390
+  },
+  "environment": "Local HTTP gateway and SQLite room coordinator; simulated 120ms fresh authority checks",
+  "players": 100,
+  "decisions": {
+    "count": 100,
+    "statuses": {
+      "200": 100
+    },
+    "p50_ms": 4943,
+    "p95_ms": 4955,
+    "max_ms": 5157
+  },
+  "reads": {
+    "count": 1000,
+    "statuses": {
+      "200": 102,
+      "304": 898
+    },
+    "p50_ms": 425,
+    "p95_ms": 5781,
+    "max_ms": 7141
+  },
+  "duplicate_replays": {
+    "count": 100,
+    "statuses": {
+      "200": 100
+    },
+    "p50_ms": 2473,
+    "p95_ms": 2483,
+    "max_ms": 2483
+  },
+  "injected_failures": {
+    "authority": 4,
+    "room_reads": 4,
+    "lost_write_acknowledgements": 4
+  },
+  "authorityCalls": 1306,
+  "all_saved_once": true,
+  "private_country_checks": 100
+}

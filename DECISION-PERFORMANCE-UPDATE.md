@@ -27,6 +27,6 @@ World version advanced from 1 to 201, matching 200 accepted decisions. All 20 ca
 All rehearsal grants and sessions were expired after testing. Verification showed zero active test grants and sessions; a test refresh token was rejected with session_expired. Real participant assignments and the active event settings were not changed.
 
 ## Validation of the new update
-153 game regression tests and 27 website/access tests passed. Additional concurrency/performance tests cover 100 simultaneous decisions through the room coordinator, scoped snapshots, duplicate replay, snapshot fallback, transport forwarding and stale-poll ordering.
+153 game regression tests and 27 website/access tests passed. 16 concurrency/performance tests passed, covering 100 simultaneous decisions through the room coordinator, scoped snapshots, duplicate replay, snapshot fallback, transport forwarding and stale-poll ordering. TypeScript checks and the production game build also passed. The build retains existing large-chunk warnings for map/terrain data; those assets were not optimised in this change.
 
 The live measurements above are from the deployed version before this new optimisation. The code removes one network/authentication round trip per successful decision, but its live speed improvement must be measured after deployment. These results demonstrate this workload succeeded; they do not guarantee every device, map interaction, live broadcast, venue connection or prolonged event load. No claim of instant loading or zero possible future failures is made.
