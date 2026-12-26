@@ -100,3 +100,13 @@ test('failed access exposes timing stage and request ID without credentials',asy
   assert.doesNotMatch(await r.text(),/test-secret|network failure/);
  }finally{globalThis.fetch=original}
 });
+
+test('loading shell avoids duplicate checks; forged session cannot open private data',async()=>{
+ const original=globalThis.fetch;let checks=0;globalThis.fetch=async()=>{checks++;return new Response(null,{status:401})};
+ try{
+  const e={...env,ASSETS:{fetch:async()=>new Response('<div id="root"></div>',{headers:{'Content-Type':'text/html'}})}};const cookie={cookie:'elan_website=forged'};
+  const shell=await websiteFetch(new Request('https://game.test/',{headers:cookie}),e);assert.equal(shell.status,200);assert.equal(checks,0);assert.match(shell.headers.get('Cache-Control')!,/no-store/);assert.match(shell.headers.get('Permissions-Policy')!,/camera=\(self\)/);
+  for(const path of ['/api/game','/api/teams','/atlas-data/local-IN.json'])assert.equal((await websiteFetch(new Request('https://game.test'+path,{headers:cookie}),e)).status,401);
+  assert.equal(checks,3);assert.equal((await websiteFetch(new Request('https://game.test/'),e)).status,302);
+ }finally{globalThis.fetch=original}
+});
