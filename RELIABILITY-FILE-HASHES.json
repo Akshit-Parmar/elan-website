@@ -1,0 +1,9 @@
+{
+  "game-server/worker/access-authority.ts": "646a0f8cff0d53efc965df627b83e4233127a6bb94e8438a1ac0d2fb8b32bba8",
+  "game-server/worker/tutorial-responses.ts": "fca8a03348fbd2214e7db048bb3bda209896097750c2ec65d0bda09f8772acbf",
+  "src/team-panel.js": "007119454d98be4f6a823ced385df651efbb7ba15727d15b5cd0be4317eb5bfa",
+  "scripts/build.py": "de50ce34b992d24b6511d3524e0a26ef6a643262944688bc157e5c53c0aae634",
+  "scripts/startup_hints.py": "79fa6a261ca84f38bc08c7907ca9a613c974b41a9dd3df45c67d395df5fe734b",
+  "game-server/tests/access-runtime.test.mjs": "5c943bc7859db5ccc51269106d0cb6f129d131f7c6d82988ccf377499b3f264a",
+  "game-server/tests/room-coordinator.test.ts": "603b7be8391a63058063cc6daa5e0bad6b0af3348330a6b66c671ba7a83df00f"
+}

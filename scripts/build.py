@@ -325,6 +325,9 @@ print(f"Prepared {prepare_content(OUT)} editable content fields.")
 from app_build import build_apps
 build_apps(ROOT)
 
+from startup_hints import add_startup_hints
+print(f"Prepared parallel workspace loading for {add_startup_hints(OUT)} pages.")
+
 # Shared prepared help also covers independently generated app/offline pages.
 for name in ['mira-site-help.js','mira-site-topics.js','mira-site-help.css']:
     shutil.copyfile(SRC/name,OUT/'assets'/name)

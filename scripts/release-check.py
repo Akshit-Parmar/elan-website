@@ -6,6 +6,7 @@ def run(args,env=None):
  print('Checking: '+' '.join(args),flush=True)
  subprocess.run(args,cwd=root,check=True,env=env)
 run([sys.executable,'scripts/build.py'])
+run([sys.executable,'tests/startup_hints_test.py'])
 for script in ['verify.py','verify-modules.py','verify-search.py']:
  run([sys.executable,'scripts/'+script])
 run(['node','--test',*[str(p.relative_to(root)) for p in sorted((root/'tests').glob('*.test.mjs'))]])

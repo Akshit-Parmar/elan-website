@@ -55,3 +55,21 @@ test('cached running-world snapshot expires at settlement deadline',async()=>{
  const original=Date.now;Date.now=()=>now+61000;
  try{const next:any=await(await f.call(f.object)).json();assert.equal(next.state.tick,1);}finally{Date.now=original;}
 });
+
+test('20 cabinets with five seats save 100 mixed decisions and replay without duplicate spending',async()=>{
+ const f=await fixture();const humans=['IN','JP','US','GB','BR','ZA','CN','AU','SA','AE','FR','DE','CA','IT','ES','MX','ID','KR','TR','AR'];
+ const initial:any=await(await f.call(f.object,undefined,{context:{room:f.initial.room,country:'IN',admin:true,humans}})).json();
+ const seats=['head','finance','foreign','science','media'];
+ const commands=Array.from({length:100},(_,i)=>{
+  const country=humans[Math.floor(i/5)],seat=seats[i%5];
+  const action:any=[{type:'directive',title:'Cabinet plan',body:'Protect residents and coordinate resources.'},{type:'tax',value:20},{type:'message',to:humans[(Math.floor(i/5)+1)%20],text:'Request cabinet coordination.'},{type:'project',project:'clinic'},{type:'statement',title:'Public update',body:'Our cabinet is reviewing local requirements.'}][i%5];
+  return {country,seat,action:{...action,version:initial.state.version,requestId:crypto.randomUUID()}};
+ });
+ const call=(c:any,i:number)=>f.call(f.object,c.action,{uid:'mixed-player-'+i,headers:{prefer:'return=representation'},context:{room:f.initial.room,country:c.country,admin:false,seat:c.seat,humans}});
+ const results=await Promise.all(commands.map(call));
+ for(let i=0;i<100;i++){assert.equal(results[i].status,200,await results[i].clone().text());const v:any=await results[i].json();assert.equal(v.snapshot.country,commands[i].country);}
+ const saved:any=await(await f.call(f.object)).json();
+ for(const c of commands)assert.ok(saved.state.receipts.some((r:any)=>r.id===c.action.requestId&&r.country===c.country));
+ for(const r of await Promise.all(commands.map(call))){assert.equal(r.status,200);assert.equal((await r.json()).duplicate,true)}
+ const after:any=await(await f.call(f.object)).json();assert.deepEqual(after.state,saved.state);
+});

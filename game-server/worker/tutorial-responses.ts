@@ -4,14 +4,14 @@ import {roleLessons,validSeat} from '../lib/game/roleLessons.ts';
 const headers={'Content-Type':'application/json','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers});
 const OWNER='parmarakshit90@gmail.com'; // Same verified owner as admin-only-change-attribution.sql.
-const schema=new WeakMap<object,Promise<void>>();
+const schema=new WeakSet<object>();
 export async function initTutorial(db:any){
- let task=schema.get(db);if(!task){task=(async()=>{await db.batch([
+ if(!schema.has(db)){await db.batch([
  db.prepare('CREATE TABLE IF NOT EXISTS tutorial_attempts (id TEXT PRIMARY KEY, secret_hash TEXT NOT NULL, role TEXT NOT NULL, user_id TEXT, account_email TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, completed INTEGER NOT NULL DEFAULT 0)'),
  db.prepare('CREATE TABLE IF NOT EXISTS tutorial_responses (attempt_id TEXT NOT NULL REFERENCES tutorial_attempts(id) ON DELETE CASCADE, sequence INTEGER NOT NULL, lesson INTEGER NOT NULL, task TEXT NOT NULL, prompt TEXT NOT NULL, answer TEXT NOT NULL, received_at INTEGER NOT NULL, PRIMARY KEY(attempt_id,sequence))'),
  db.prepare('CREATE INDEX IF NOT EXISTS tutorial_attempts_recent ON tutorial_attempts(created_at DESC,id)'),
  db.prepare('CREATE TABLE IF NOT EXISTS tutorial_rate (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)')]);
- })().catch(e=>{schema.delete(db);throw e});schema.set(db,task)}await task;
+ schema.add(db);}
  const cutoff=Date.now()-90*86400000;await db.batch([db.prepare('DELETE FROM tutorial_responses WHERE attempt_id IN (SELECT id FROM tutorial_attempts WHERE created_at < ?)').bind(cutoff),db.prepare('DELETE FROM tutorial_attempts WHERE created_at < ?').bind(cutoff),db.prepare('DELETE FROM tutorial_rate WHERE expires < ?').bind(Date.now())]);
 }
 
