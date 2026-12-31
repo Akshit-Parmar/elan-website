@@ -1,0 +1,12 @@
+import {JSDOM} from 'jsdom';import assert from 'node:assert/strict';
+import {ocUpdates} from '../src/oc-updates.js';
+const dom=new JSDOM('<main></main>',{url:'https://example.invalid'});globalThis.document=dom.window.document;globalThis.confirm=()=>true;
+const people=[{id:'one',name:'Member One',department:'Design',seat:null,topics:[]},{id:'two',name:'Member Two',department:'Finance',seat:'delegate',topics:['tasks']}];let calls=[];const sb={rpc:async(name,args)=>{calls.push({name,args});if(name==='elan_oc_updates')return {data:{people,rows:[]}};return {data:'ok'};}};
+const host=document.querySelector('main');await ocUpdates({host,sb,admin:true});
+const f=host.querySelector('[data-send]');f.reportValidity=()=>true;f.elements.title.value='A useful update';f.elements.body.value='<script>unsafe</script>';f.querySelector('[value=one]').checked=true;f.elements.ack.checked=true;
+f.dispatchEvent(new dom.window.Event('submit',{cancelable:true}));await new Promise(r=>setTimeout(r,10));
+assert.deepEqual(calls.find(c=>c.name==='elan_oc_update_send').args.p_users,['one']);assert.equal(calls.find(c=>c.name==='elan_oc_update_send').args.p_ack,true);
+const card=host.querySelector('.updates-permission');card.querySelector('[name=manage]').checked=true;card.querySelector('form').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));await new Promise(r=>setTimeout(r,10));assert.equal(calls.find(c=>c.name==='elan_oc_update_settings').args.p_manage,true);
+const privateSb={rpc:async(name,args)=>{calls.push({name,args});return {data:{people:[],rows:[{id:'m',title:'<img src=x onerror=alert(1)>',body:'Private message',topic:'finance',created_at:new Date().toISOString(),ack_required:true,read_at:null,ack_at:null}]}};}};
+await ocUpdates({host,sb:privateSb});assert.equal(host.querySelector('img'),null);assert.equal(host.querySelector('[data-go]'),null);assert.ok(host.querySelector('[data-ack]'));assert.equal(host.querySelector('[data-admin]'),null);
+console.log('PASS: selected recipients, acknowledgement flag, explicit delegation, safe rendering and no unavailable workspace links');

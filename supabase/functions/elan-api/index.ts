@@ -69,7 +69,7 @@ Deno.serve(async req=>{
   const portal=checked(await scopedPortal.rpc('elan_login_portal'));
   if(action==='me')return respond({user:{id:uid,email:auth.user.email},role:portal,profile:portal==='participant'?checked(await db.from('elan_profiles').select('*').eq('user_id',uid).maybeSingle()):null});
   const recruitmentActions=['acknowledgement-config','application-mail-dispatch','application-mail-retry','acknowledgement-retry','resend-applicant-setup'];
-  const leader=portal==='organiser'&&recruitmentActions.includes(action)&&!!checked(await db.from('elan_oc_reviewers').select('seat').eq('user_id',uid).in('seat',['director','assistant']).maybeSingle());
+  const leader=portal==='organiser'&&recruitmentActions.includes(action)&&!!checked(await db.from('elan_oc_reviewers').select('seat').eq('user_id',uid).in('seat',['director','assistant','delegate']).maybeSingle());
   const canRecruit=role==='admin'||leader;
   if(leader&&action!=='acknowledgement-config'){
    let applicationId=uuid(b.id);
